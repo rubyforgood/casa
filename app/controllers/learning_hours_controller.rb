@@ -13,8 +13,7 @@ class LearningHoursController < ApplicationController
     if current_user.volunteer?
       @learning_hours = rows
     else
-      # Supervisor/admin roster: rows are one per volunteer (an array for supervisors, a
-      # relation for admins). Paginate uniformly as an array with Pagy.
+      # Supervisor/admin roster: rows are one per volunteer. Paginate uniformly as an array with Pagy.
       rows = rows.to_a
       @roster_names = rows.map(&:display_name).compact.uniq.sort
       if params[:search].present?
