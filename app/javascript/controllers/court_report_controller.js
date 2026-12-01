@@ -12,6 +12,17 @@ const localToday = () => {
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 }
 
+const PAGE_EXPIRED_MESSAGE = 'Your page expired. Please reload the page and try again.'
+const GENERIC_ERROR_MESSAGE = 'Something went wrong generating the report. Please try again.'
+
+// For an error response without error_messages. A 401 explains itself in `error` (not authorized, or
+// Devise's signed-out / session-expired message). Without a usable message, a 401 or a 422 (the stale
+// CSRF token page is HTML) means the modal was left open too long, which a reload fixes.
+const fallbackError = (status, data) => {
+  if (status === 401 && data.error) return data.error
+  return [401, 422].includes(status) ? PAGE_EXPIRED_MESSAGE : GENERIC_ERROR_MESSAGE
+}
+
 export default class extends Controller {
   static targets = ['form', 'timeZone', 'spinner', 'submit', 'error', 'startDate', 'endDate', 'caseSelect']
 
@@ -76,14 +87,14 @@ export default class extends Controller {
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
         body: JSON.stringify(Object.fromEntries(new window.FormData(form)))
       })
-      const data = await response.json()
+      const data = await response.json().catch(() => ({}))
       if (data.status !== 'ok') {
-        this.showError(data.error_messages)
+        this.showError(data.error_messages || fallbackError(response.status, data))
         return
       }
       window.open(data.link, '_blank')
     } catch (error) {
-      this.showError('Something went wrong generating the report. Please try again.')
+      this.showError(GENERIC_ERROR_MESSAGE)
     } finally {
       this.setBusy(false)
     }
