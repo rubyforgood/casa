@@ -170,6 +170,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
     t.boolean "show_driving_reimbursement", default: true
     t.boolean "show_fund_request", default: false
     t.string "slug"
+    t.string "time_zone", default: "America/New_York", null: false
     t.string "twilio_account_sid"
     t.string "twilio_api_key_secret"
     t.string "twilio_api_key_sid"
