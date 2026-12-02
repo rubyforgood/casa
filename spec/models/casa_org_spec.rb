@@ -28,13 +28,8 @@ RSpec.describe CasaOrg, type: :model do
       expect(described_class.new.time_zone).to eq("America/New_York")
     end
 
-    it "is valid with a valid IANA identifier like America/New_York" do
-      casa_org.time_zone = "America/New_York"
-      expect(casa_org).to be_valid
-    end
-
-    it "is valid with another valid IANA identifier like Asia/Kolkata" do
-      casa_org.time_zone = "Asia/Kolkata"
+    it "is valid with a valid IANA identifier" do
+      casa_org.time_zone = Faker::Address.time_zone
       expect(casa_org).to be_valid
     end
 
