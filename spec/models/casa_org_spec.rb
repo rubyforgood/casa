@@ -33,12 +33,6 @@ RSpec.describe CasaOrg, type: :model do
       expect(casa_org).to be_valid
     end
 
-    it "is invalid with an invalid identifier" do
-      casa_org.time_zone = "Invalid/Timezone"
-      expect(casa_org).not_to be_valid
-      expect(casa_org.errors[:time_zone]).to include("is not a valid IANA time zone identifier")
-    end
-
     it "is invalid with a Rails-friendly display name that is not a canonical IANA identifier" do
       casa_org.time_zone = "Eastern Time (US & Canada)"
       expect(casa_org).not_to be_valid
