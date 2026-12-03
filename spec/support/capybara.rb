@@ -17,6 +17,22 @@ Capybara.register_driver :selenium_chrome_in_container do |app|
     capabilities: [:chrome]
 end
 
+# Capybara 3.40's Chrome reset ends with Storage.clearDataForOrigin(origin: "*"), which recent Chrome
+# (seen on 158) rejects with "invalid argument: * is not a valid URL". That fails every :js example in
+# its after hook, whatever the example itself did. Fall back to clearing cookies, which is all this
+# call asked for. Remove once Capybara ships a fix.
+require "capybara/selenium/driver"
+require "capybara/selenium/driver_specializations/chrome_driver"
+module ChromeResetWildcardOriginCompat
+  def execute_cdp(cmd, **params)
+    super
+  rescue Selenium::WebDriver::Error::InvalidArgumentError => e
+    raise unless cmd == "Storage.clearDataForOrigin" && e.message.include?("* is not a valid URL")
+    super("Network.clearBrowserCookies")
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeResetWildcardOriginCompat)
+
 # disable CSS transitions and js animations
 Capybara.disable_animation = true
 

@@ -20,6 +20,8 @@ RSpec.describe "landing page options", type: :system do
       end
 
       it "lists only the organizations that have logos" do
+        # Some options reveal sections as they scroll into view, so scroll here before reading it.
+        scroll_to(find("#organizations", visible: :all), align: :center)
         expect(page).to have_text "CASA organizations powered by our app"
         within("#organizations") do
           expect(page).to have_css(".org_logo", count: 2)
