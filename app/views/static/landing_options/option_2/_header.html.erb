@@ -1,0 +1,38 @@
+<%# Sticky header. "Log in" and the primary "Get in touch" stay visible at every width (320px up). The
+    section links sit inline from lg and collapse into a native <details> menu below it (the lp2-menu
+    controller closes it after a pick, on Escape and on an outside click; without JS it still toggles). %>
+<% nav_links = [["Roles", "#roles"], ["Court reports", "#court-reports"], ["Features", "#features"], ["Privacy", "#privacy"], ["FAQ", "#faq"]] %>
+<header class="lp2-header sticky top-0 z-50 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+  <div class="mx-auto flex h-16 max-w-7xl items-center gap-1.5 px-4 sm:gap-3 sm:px-6 lg:px-8">
+    <a href="<%= request.path %>" class="lp2-focus -m-1 flex shrink-0 items-center gap-2.5 rounded-lg p-1">
+      <%= render "static/landing_options/option_2/mark", uid: "header" %>
+      <span class="sr-only sm:not-sr-only sm:text-[0.95rem] sm:font-bold sm:tracking-tight sm:text-slate-900">CASA Volunteer Tracker</span>
+    </a>
+
+    <nav aria-label="Sections" class="ml-6 hidden lg:block">
+      <ul class="flex items-center gap-1">
+        <% nav_links.each do |label, href| %>
+          <li><a href="<%= href %>" class="lp2-focus rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900"><%= label %></a></li>
+        <% end %>
+      </ul>
+    </nav>
+
+    <div class="ml-auto flex items-center gap-1.5 sm:gap-2">
+      <%= link_to "Log in", new_user_session_path, class: button_classes(:secondary) %>
+      <%= link_to "Get in touch", "#contact", class: button_classes(:primary) %>
+      <details class="lp2-menu relative lg:hidden" data-controller="lp2-menu" data-action="keydown.esc->lp2-menu#escape">
+        <summary class="<%= button_classes(:secondary) %> list-none px-3 [&::-webkit-details-marker]:hidden" data-lp2-menu-target="summary">
+          <i class="bi bi-list text-lg leading-none" aria-hidden="true"></i>
+          <span class="sr-only">Menu</span>
+        </summary>
+        <nav aria-label="Sections" class="absolute right-0 top-full mt-2 w-[min(17rem,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10">
+          <ul>
+            <% nav_links.each do |label, href| %>
+              <li><a href="<%= href %>" class="lp2-focus flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900" data-action="lp2-menu#close"><%= label %><i class="bi bi-arrow-down-short text-base text-slate-500" aria-hidden="true"></i></a></li>
+            <% end %>
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>

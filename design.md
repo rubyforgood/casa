@@ -304,6 +304,7 @@ ended up mismatched). Variants:
 - `:danger` (filled rose): `bg-rose-600 text-white font-semibold hover:bg-rose-700`
 - `:danger_outline` (a **quiet outlined destructive** button): identical to `:secondary` at rest -- `border border-slate-200 bg-white text-slate-700 font-medium` -- and turns rose only on hover (`hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700`, rose focus ring). Use it for a destructive action that sits **among bordered buttons** (a toolbar/section/header of `:secondary`/`:primary`), so it matches them at rest with no always-on red; use `ghost_class(:danger)` when the neighbours are ghost (see below). No red-at-rest either way.
 - `:success` (filled emerald, for a **prominent** positive action, e.g. reactivating a deactivated user): `bg-emerald-700 text-white font-semibold hover:bg-emerald-800` (emerald-700, not 600: white on 600 is 3.77:1, below AA). A **repeated per-row/card "resolve"** (e.g. resolving a followup reminder) recedes to `:secondary` -- a filled emerald over-emphasizes a low-frequency action next to its neutral row-mates.
+- `:inverse` / `:inverse_outline` (**on a dark or brand-filled surface only** -- the public landing page's hero, a brand CTA band): `:inverse` is the filled white button (`bg-white text-brand-700 font-semibold hover:bg-brand-50`), `:inverse_outline` its quieter partner (`border-white/40 bg-white/10 text-white hover:bg-white/20`). On those surfaces the brand `:primary` sinks into the background and a hand-rolled `bg-white px-4 py-2` string drifts off the 40px token (the old landing page's hero buttons did exactly that). Both carry `focus-visible:ring-white` with `ring-offset-transparent`, so the focus ring stands clear of the button on any dark surface instead of sitting on a white offset. Never use them on white/slate surfaces.
 
 Every variant shares a base of `inline-flex h-10 items-center justify-center gap-2 rounded-lg
 px-4 text-sm shadow-sm` plus a `focus-visible` brand ring and `disabled:` states. The fixed
@@ -2002,6 +2003,55 @@ distinct from the stat/KPI **icon tile** (`rounded-xl`).
   full order is **page content ≤ z-20 < top bar `z-[25]` < mobile nav scrim `z-30`** (so the open
   drawer still dims the header) **< sidebar drawer `z-40` < native `<dialog>` modals** (top layer).
   Keep page-content z-index ≤ 20; verify overlays with `elementFromPoint`, not by eye.
+
+## Public landing page shell
+
+The logged-out marketing page has its own shell, separate from `casa_app` / `casa_auth`, because
+its job (persuade a CASA program, get a volunteer to "Log in") and its weight budget differ.
+
+- **Layout `layouts/landing`**: compiled `tailwind.css` plus a **lean `landing` JS bundle**
+  (`app/javascript/landing.js`, Stimulus only, about 85 KB unminified) instead of `application.js`
+  (about 2 MB: jQuery, Turbo, Trix, DataTables, the session-timeout poller), none of which a
+  logged-out page uses. It owns the skip link (to `#main`), meta description, Open Graph tags and
+  schema.org JSON-LD (`landing_structured_data_tag`, built in a helper because erb_lint's
+  `AllowedScriptType` rightly rejects a literal non-JS `<script>`). A page fills
+  `content_for :title`, `:head` (preloads, extra tags) and `:body_class` (its root scope class +
+  colours), and renders exactly one `<main id="main">`.
+- **Photos**: `landing_photo_tag(slug, alt:, sizes:, priority:)` (`LandingHelper`) renders a
+  responsive `<img>` from `app/assets/images/landing/photos/<slug>-<width>.webp` (800/1600/2400)
+  with `srcset`, `sizes` and the intrinsic `width`/`height` read from the WebP header, so space is
+  reserved before load (no layout shift). Everything lazy-loads except the one hero
+  (`priority: true` = eager + `fetchpriority="high"`), which also gets
+  `landing_photo_preload_tag` in `:head`. All landing photos are public domain (CC0 / PDM / US
+  government) and every person shown is a person of colour; sources, licences and proof links are
+  in `doc/landing_page_image_credits.md`.
+- **Illustrations draw no people** (Storybook, option 3). Skin tone and hair were the only variety
+  the faceless figures could carry, and the whole cast read as one community, so the scenes show
+  places and objects instead (a desk, calendar, lamp, laptop, empty chairs) and the sunflower stands
+  in for the volunteer: `lp3-sunflower` (on the ground) and `lp3-sunpot` (in a terracotta pot, for
+  desks and tables) in `option_3/_sprite.html.erb`. Keep it to a few flowers per scene, never a person,
+  and keep the product card beside each scene as the proof of what the app does.
+- **Buttons on dark or brand surfaces** use `button_classes(:inverse)` / `(:inverse_outline)`
+  (see Buttons), never a hand-rolled white button.
+- **Spec-locked content** (any landing page must keep it): the visible "Log in" link to
+  `new_user_session_path`; the `#contact` text "Want to use the CASA volunteer tracking app?" and a
+  link reading `casa@rubyforgood.org` to exactly `mailto:casa@rubyforgood.org?Subject=CASA%20Interest`;
+  and `#organizations` with the heading "CASA organizations powered by our app" and exactly one
+  `.org_logo` per org with a logo (`CasaOrg.with_logo`), so never clone logos for a marquee. Org logos
+  are decorative (`alt: ""`) because the org's name is rendered as text beside them.
+- **Copy** may only claim what the product does; the verified fact sheet behind the current copy
+  rules out compliance/encryption/2FA claims, statistics and time-saving numbers, "free for your
+  chapter" (say "free, open-source software" / "built with love by Ruby for Good", linked to
+  rubyforgood.org), app-store or offline claims, and a translated UI. Never describe the project as
+  "pro bono" or "built by volunteers": say "from Ruby for Good, a nonprofit". Use American spelling
+  ("afterward", not "afterwards").
+- **Design review**: four candidate pages live at `/landing_preview/1..4` (non-production routes,
+  `StaticController#landing_preview`, with a floating option switcher hidden by `?chrome=0`). Each
+  option's styles are in `app/assets/stylesheets/landing/option_N.css`, scoped under `.lpN`, and its
+  Stimulus controllers are registered with an `lpN-` prefix. `spec/system/static/landing_options_spec.rb`
+  holds every option to the spec-locked content above plus one `h1`, `main#main`, and axe at
+  1280px and 390px. Once one is chosen it replaces `static/index`, and the other three (views, CSS
+  imports, JS, preview route/action/spec) are deleted.
 
 ## Key patterns
 - **Settings (master-detail)** (`casa_org#edit` is the reference): a `max-w-7xl` two-pane — a

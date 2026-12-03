@@ -1,0 +1,78 @@
+<%# Chapter 5, "The team around them": two chairs at either end of a table with a sunflower in a pot,
+    a laptop, mugs and an invitation between them, under
+    a string of bunting and a bulletin board of notes. Decorative. %>
+<svg viewBox="0 0 480 360" preserveAspectRatio="xMidYMid slice" focusable="false">
+  <rect width="480" height="360" fill="#eeeafd" />
+  <rect width="480" height="360" fill="url(#lp3-dots)" />
+
+  <path d="M-10 30Q240 82 490 30" fill="none" stroke="#8c7fe6" stroke-width="1.6" />
+  <% %w[#e3855f #f7c548 #7aab7c #4f97c9 #a99ff0 #e3855f #f7c548 #7aab7c #4f97c9].each_with_index do |color, i| %>
+    <% t = (i + 1) / 10.0 %>
+    <% x = 500 * t - 10 %>
+    <% y = (30 * (((1 - t)**2) + (t**2)) + (104 * t * (1 - t))).round(1) %>
+    <% angle = (Math.atan(104 * (1 - (2 * t)) / 500.0) * 180 / Math::PI).round(1) %>
+    <use href="#lp3-pennant" x="<%= x - 9 %>" y="<%= y - 1 %>" width="18" height="22" fill="<%= color %>" transform="rotate(<%= angle %> <%= x %> <%= y %>)" />
+  <% end %>
+
+  <rect x="166" y="86" width="148" height="104" rx="6" fill="#c98e5a" />
+  <rect x="172" y="92" width="136" height="92" rx="3" fill="#ecd2ad" />
+  <g transform="rotate(-4 201 114)">
+    <rect x="182" y="98" width="38" height="32" rx="2" fill="#f7c548" />
+    <g fill="#fff" fill-opacity="0.85"><rect x="187" y="107" width="26" height="3" rx="1.5" /><rect x="187" y="114" width="20" height="3" rx="1.5" /><rect x="187" y="121" width="23" height="3" rx="1.5" /></g>
+  </g>
+  <g transform="rotate(3 250 124)">
+    <rect x="226" y="104" width="48" height="40" rx="2" fill="#fff" />
+    <rect x="230" y="108" width="40" height="28" fill="#d3eafa" />
+    <path d="M230 136v-9q10-8 20-2t20-5v16Z" fill="#7aab7c" />
+    <circle cx="261" cy="116" r="4.5" fill="#f7c548" />
+  </g>
+  <g transform="rotate(6 290 114)">
+    <rect x="278" y="100" width="25" height="28" rx="2" fill="#a7d3ef" />
+    <g fill="#fff" fill-opacity="0.85"><rect x="282" y="108" width="17" height="3" rx="1.5" /><rect x="282" y="115" width="12" height="3" rx="1.5" /></g>
+  </g>
+  <g transform="rotate(2 205 158)">
+    <rect x="186" y="142" width="38" height="32" rx="2" fill="#fde6d8" />
+    <g fill="#e3855f"><circle cx="193" cy="151" r="2.4" /><circle cx="193" cy="158" r="2.4" /><circle cx="193" cy="165" r="2.4" /></g>
+    <g fill="#e3855f" fill-opacity="0.45"><rect x="198" y="150" width="20" height="2.5" rx="1.25" /><rect x="198" y="157" width="16" height="2.5" rx="1.25" /><rect x="198" y="164" width="19" height="2.5" rx="1.25" /></g>
+  </g>
+  <g transform="rotate(-3 270 163)">
+    <rect x="244" y="150" width="52" height="26" rx="2" fill="#e4f0df" />
+    <path d="M250 168l7-7 6 5 9-10 8 6 10-6" fill="none" stroke="#5f9467" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g fill="#e3855f"><circle cx="201" cy="99" r="3" /><circle cx="205" cy="143" r="3" /></g>
+  <g fill="#4f46e5"><circle cx="250" cy="105" r="3" /><circle cx="291" cy="101" r="3" /><circle cx="270" cy="151" r="3" /></g>
+
+  <rect x="352" y="100" width="72" height="62" rx="4" fill="#fff" />
+  <rect x="358" y="106" width="60" height="50" fill="#fde6d8" />
+  <circle cx="388" cy="128" r="9" fill="#f7c548" />
+  <path d="M358 156v-14q15-8 30 0t30 0v14Z" fill="#a3c79f" />
+  <use href="#lp3-plant" x="4" y="230" width="72" height="96" />
+
+  <rect y="322" width="480" height="38" fill="#efe1cc" />
+  <rect x="104" y="254" width="8" height="72" fill="#a8703f" />
+  <rect x="368" y="254" width="8" height="72" fill="#a8703f" />
+
+  <use href="#lp3-chair" x="43" y="169" width="96" height="160" color="#4f97c9" />
+  <g transform="matrix(-1 0 0 1 480 0)">
+    <use href="#lp3-chair" x="43" y="169" width="96" height="160" color="#e3855f" />
+  </g>
+
+  <rect x="92" y="248" width="296" height="10" rx="4" fill="#c98e5a" />
+  <rect x="92" y="248" width="296" height="4" rx="2" fill="#dba977" />
+  <rect x="164" y="196" width="72" height="50" rx="5" fill="#2a2244" />
+  <rect x="168" y="200" width="64" height="42" rx="2" fill="#fff" />
+  <rect x="168" y="200" width="64" height="6" rx="2" fill="#4f46e5" />
+  <rect x="172" y="210" width="26" height="14" rx="2" fill="#e7e3fb" />
+  <rect x="202" y="210" width="26" height="14" rx="2" fill="#fde6d8" />
+  <g fill="#d6d3e8"><rect x="172" y="229" width="44" height="3" rx="1.5" /><rect x="172" y="235" width="34" height="3" rx="1.5" /></g>
+  <path d="M156 246h88l6 4H150Z" fill="#c9c3f1" />
+  <use href="#lp3-mug" x="126" y="226" width="23" height="22" color="#a7d3ef" />
+  <use href="#lp3-mug" x="332" y="226" width="23" height="22" color="#f7c548" transform="matrix(-1 0 0 1 687 0)" />
+  <g transform="rotate(-6 310 236)">
+    <rect x="290" y="224" width="40" height="24" rx="2" fill="#fff" />
+    <path d="M290 225l20 13 20-13" fill="none" stroke="#f6b495" stroke-width="2" stroke-linejoin="round" />
+    <circle cx="310" cy="238" r="3.6" fill="#e3855f" />
+  </g>
+
+  <use href="#lp3-sunpot" x="256" y="193" width="22" height="55" />
+</svg>

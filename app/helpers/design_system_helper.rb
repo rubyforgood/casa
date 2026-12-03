@@ -64,6 +64,11 @@ module DesignSystemHelper
       when :danger then "bg-rose-600 font-semibold text-white hover:bg-rose-700 focus-visible:ring-rose-500"
       when :danger_outline then "border border-slate-200 bg-white font-medium text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 focus-visible:ring-rose-500"
       when :success then "bg-emerald-700 font-semibold text-white hover:bg-emerald-800 focus-visible:ring-emerald-500"
+      # On a dark or brand-filled surface (the public landing page's hero, a brand CTA band) the
+      # brand primary sinks into the background, so these invert it. Same base and 40px token. The
+      # transparent ring offset lets the white focus ring stand clear of the button on any surface.
+      when :inverse then "bg-white font-semibold text-brand-700 hover:bg-brand-50 focus-visible:ring-white focus-visible:ring-offset-transparent"
+      when :inverse_outline then "border border-white/40 bg-white/10 font-medium text-white hover:bg-white/20 focus-visible:ring-white focus-visible:ring-offset-transparent"
       else raise ArgumentError, "unknown button variant: #{variant.inspect}"
       end
     "#{base} #{variant_classes}"

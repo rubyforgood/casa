@@ -7,6 +7,13 @@
 @import "./vendor/figtree.css";
 @import "./vendor/bootstrap-icons.css";
 
+/* Candidate public landing pages (design review, /landing_preview/:option). Each file is scoped
+   under its page's root class (.lp1 ... .lp4). Drop the three that are not chosen. */
+@import "./landing/option_1.css";
+@import "./landing/option_2.css";
+@import "./landing/option_3.css";
+@import "./landing/option_4.css";
+
 /* Where Tailwind should look for class names (paths are relative to this file). */
 @source "../../components/**/*.{erb,rb}";
 @source "../../views/**/*.erb";

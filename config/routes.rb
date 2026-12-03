@@ -29,6 +29,13 @@ Rails.application.routes.draw do
     root to: "all_casa_admins/sessions#new", as: :unauthenticated_all_casa_root
   end
 
+  # Candidate landing pages, for design review outside production. Remove these routes and
+  # StaticController#landing_preview once one option replaces static#index.
+  unless Rails.env.production?
+    get "/landing_preview", to: redirect("/landing_preview/1"), as: :landing_previews
+    get "/landing_preview/:option", to: "static#landing_preview", as: :landing_preview, constraints: {option: /[1-4]/}
+  end
+
   resources :preference_sets, only: [] do
     collection do
       post "/table_state_update/:table_name", to: "preference_sets#table_state_update", as: :table_state_update

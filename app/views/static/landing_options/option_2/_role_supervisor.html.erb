@@ -1,0 +1,61 @@
+<%# Mock supervisor dashboard (inside an aria-hidden picture). Fictional people with initials avatars. %>
+<%= render "static/landing_options/option_2/app_bar", uid: "sup", crumb: "Dashboard", initials: "MR", avatar_css: "bg-violet-100 text-violet-700" %>
+<div class="p-4 sm:p-5">
+  <div>
+    <div class="text-[17px] font-bold tracking-tight text-slate-900">Dashboard</div>
+    <div class="text-[12px] text-slate-500">See who needs support at a glance.</div>
+  </div>
+
+  <div class="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3">
+    <div class="lp2-m-card p-3">
+      <span class="lp2-tile bg-brand-50 text-brand-600"><i class="bi bi-people"></i></span>
+      <div class="mt-2 text-xl font-bold tracking-tight text-slate-900">6</div>
+      <div class="text-[12px] text-slate-500">Volunteers</div>
+    </div>
+    <div class="lp2-m-card p-3 ring-1 ring-rose-100">
+      <span class="lp2-tile bg-rose-50 text-rose-600"><i class="bi bi-exclamation-triangle"></i></span>
+      <div class="mt-2 text-xl font-bold tracking-tight text-slate-900">1</div>
+      <div class="text-[12px] text-slate-500">Need follow-up</div>
+    </div>
+    <div class="lp2-m-card p-3">
+      <span class="lp2-tile bg-emerald-50 text-emerald-600"><i class="bi bi-clock-history"></i></span>
+      <div class="mt-2 text-xl font-bold tracking-tight text-slate-900">41h</div>
+      <div class="text-[12px] text-slate-500">Hours (30d)</div>
+    </div>
+  </div>
+
+  <div class="lp2-m-card mt-3 overflow-hidden">
+    <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
+      <span class="text-[13px] font-semibold text-slate-900">Needs your attention</span>
+      <span class="text-[12px] text-slate-500">1 volunteer</span>
+    </div>
+    <div class="flex items-center gap-3 px-4 py-3">
+      <span class="lp2-avatar bg-sky-100 text-sky-700">JE</span>
+      <div class="min-w-0 flex-1">
+        <div class="text-[13px] font-medium text-slate-800">Jordan Ellis</div>
+        <div class="truncate text-[12px] text-slate-500">A case not contacted in 14+ days</div>
+      </div>
+      <span class="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] font-medium text-slate-600 ring-1 ring-slate-200"><i class="bi bi-envelope"></i> Send reminder</span>
+    </div>
+  </div>
+
+  <div class="lp2-m-card mt-3 overflow-hidden">
+    <div class="border-b border-slate-100 px-4 py-3 text-[13px] font-semibold text-slate-900">Your volunteers</div>
+    <div class="divide-y divide-slate-100">
+      <% [["AO", "Amara Okafor", "bg-amber-100 text-amber-800", true, "9 contacts · 12h 30m"],
+          ["LO", "Luis Ortega", "bg-teal-100 text-teal-800", true, "6 contacts · 8h"],
+          ["JE", "Jordan Ellis", "bg-sky-100 text-sky-700", false, "4 contacts · 6h 30m"]].each do |initials, name, avatar, on_track, activity| %>
+        <div class="flex items-center gap-3 px-4 py-2.5">
+          <span class="lp2-avatar <%= avatar %>"><%= initials %></span>
+          <span class="min-w-0 flex-1 truncate text-[13px] font-medium text-slate-800"><%= name %></span>
+          <span class="hidden w-36 text-[12px] text-slate-600 md:block"><%= activity %></span>
+          <% if on_track %>
+            <span class="lp2-pill-s bg-emerald-50 text-emerald-700"><i class="bi bi-check-circle-fill"></i> On track</span>
+          <% else %>
+            <span class="lp2-pill-s bg-rose-50 text-rose-700"><i class="bi bi-exclamation-circle-fill"></i> Needs follow-up</span>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

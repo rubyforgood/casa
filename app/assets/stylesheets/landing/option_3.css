@@ -1,0 +1,464 @@
+/* Landing option 3 (design review): "Storybook". An illustrated picture book that follows a
+   volunteer through a year. Imported by tailwind.css, so it is in the app-wide bundle: every rule is
+   scoped under the page's root class .lp3, and keyframes, custom properties and the display font
+   alias are prefixed lp3-.
+
+   Motion rules: everything that moves is transform / opacity / clip-path / stroke-dashoffset and is
+   driven by scroll, never by a clock (so nothing auto-plays and no pause control is needed). All of
+   it lives inside @supports (animation-timeline) + prefers-reduced-motion: no-preference; outside
+   that the art simply shows its end state (sun up, trail drawn, lamp on, boxes ticked). */
+
+/* Fraunces (SIL OFL 1.1), latin subset of the variable "soft" file (wght + SOFT axes). Vendored in
+   public/vendor/lp3-fraunces/ with its licence; absolute URL so the Tailwind CLI leaves it alone. */
+@font-face {
+  font-family: "lp3 Fraunces";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/vendor/lp3-fraunces/fraunces-latin-soft-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Keep focused elements and anchor targets clear of the sticky header (and of the design-review
+   switcher at the bottom). Only matches on this page. */
+html:has(> body.lp3) {
+  scroll-padding-top: 5.5rem;
+  scroll-padding-bottom: 6rem;
+}
+
+.lp3 {
+  --lp3-paper: #fffaf2;
+  --lp3-cream: #fbf0e2;
+  --lp3-ink: #241c4d;
+  --lp3-body: #463f6b;
+  --lp3-muted: #5d5683;
+  --lp3-line: #eadcc8;
+  --lp3-peach: #f6b495;
+  --lp3-peach-soft: #fde6d8;
+  --lp3-peach-deep: #e3855f;
+  --lp3-peach-text: #9a4424;
+  --lp3-sage: #a3c79f;
+  --lp3-sage-soft: #e4f0df;
+  --lp3-sage-deep: #5f9467;
+  --lp3-sage-text: #3d6b45;
+  --lp3-sun: #f7c548;
+  --lp3-sun-soft: #fff0c4;
+  --lp3-sun-deep: #e3a227;
+  --lp3-sun-text: #7a5200;
+  --lp3-sky: #a7d3ef;
+  --lp3-sky-soft: #e3f1fb;
+  --lp3-sky-deep: #4f97c9;
+  --lp3-sky-text: #1d5c88;
+  --lp3-lav: #e7e3fb;
+  --lp3-indigo: var(--color-brand-600, #4f46e5);
+  --lp3-night: #1d1745;
+  --lp3-night-deep: #151036;
+  --lp3-night-text: #c9c3f1;
+  --lp3-focus: var(--color-brand-600, #4f46e5);
+  --lp3-shadow: 0 1px 2px rgb(36 28 77 / 0.06), 0 18px 40px -22px rgb(36 28 77 / 0.35);
+}
+
+/* ---------- Type ---------- */
+.lp3 .lp3-display {
+  font-family: "lp3 Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-variation-settings: "SOFT" 100;
+  letter-spacing: -0.012em;
+}
+.lp3 :is(h1, h2, h3) { text-wrap: balance; }
+.lp3 :is(p, li, blockquote, dd) { text-wrap: pretty; }
+.lp3 .lp3-h1 { font-size: clamp(2.5rem, 1.55rem + 3.9vw, 4.4rem); line-height: 1.02; }
+.lp3 .lp3-h2 { font-size: clamp(2rem, 1.45rem + 2.1vw, 3.1rem); line-height: 1.08; }
+.lp3 .lp3-h3 { font-size: clamp(1.75rem, 1.4rem + 1.3vw, 2.45rem); line-height: 1.1; }
+.lp3 .lp3-lede { font-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem); line-height: 1.6; }
+
+/* ---------- Focus: links that are not button_classes buttons ---------- */
+.lp3 .lp3-focus:focus-visible {
+  outline: 2px solid var(--lp3-focus);
+  outline-offset: 3px;
+  border-radius: 0.375rem;
+}
+.lp3 .lp3-on-dark .lp3-focus:focus-visible { outline-color: #fff; }
+
+/* ---------- Header ---------- */
+.lp3 .lp3-header {
+  background: color-mix(in srgb, var(--lp3-paper) 92%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  backdrop-filter: saturate(1.4) blur(10px);
+}
+.lp3 .lp3-progress {
+  display: none;
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 3px;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--lp3-sun-deep), var(--lp3-peach-deep) 45%, var(--lp3-indigo));
+}
+.lp3 .lp3-navlink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.25rem;
+}
+.lp3 .lp3-navlink::after {
+  content: "";
+  position: absolute;
+  left: 0.25rem;
+  right: 0.25rem;
+  bottom: 0.55rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--lp3-peach-deep);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.25s ease;
+}
+.lp3 .lp3-navlink:hover::after { transform: scaleX(1); }
+
+/* ---------- Hero (the cover) ---------- */
+.lp3 .lp3-hero {
+  background:
+    radial-gradient(60% 55% at 78% 92%, rgb(255 214 140 / 0.55), transparent 70%),
+    linear-gradient(180deg, #efeafe 0%, #f6ecf5 30%, #fde8da 62%, #ffe4bb 100%);
+}
+/* Phones: the scene is 1600 wide, so instead of centring it (which would crop the sun and the
+   courthouse off the right), it is sized by height and centred on x=1000, between the sunflowers and
+   the sun. */
+.lp3 .lp3-hero__scene {
+  position: relative;
+  margin-top: -2.5rem;
+  height: clamp(280px, 84vw, 380px);
+}
+.lp3 .lp3-hero__scene > svg {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: block;
+  width: auto;
+  height: 100%;
+  aspect-ratio: 5 / 2;
+  translate: -62.5% 0;
+}
+/* Wider screens: the scene keeps its whole 5:2 shape and stands on the bottom of the hero. Only its
+   lower part (hills, sunflowers, courthouse) takes up layout space; its sky and clouds rise behind the
+   words, so the sunflowers are in the first screenful on laptop-sized windows. */
+@media (min-width: 640px) {
+  .lp3 .lp3-hero__scene { margin-top: 0; height: 28vw; }
+  .lp3 .lp3-hero__scene > svg { top: auto; bottom: 0; left: 0; width: 100%; height: auto; translate: none; }
+}
+@media (min-width: 1024px) {
+  .lp3 .lp3-hero__scene { height: 21vw; }
+}
+/* Static (end) state: the sun is up. With scroll-driven animation it starts on the horizon. */
+.lp3 .lp3-sun { transform: translateY(-150px); }
+.lp3 .lp3-sun-glow { opacity: 1; }
+
+/* ---------- Paper edges between sections ---------- */
+.lp3 .lp3-edge {
+  display: block;
+  width: 100%;
+  height: clamp(18px, 3vw, 40px);
+}
+
+/* ---------- Contents (table of contents) ---------- */
+.lp3 .lp3-toc-link {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.25rem;
+  color: var(--lp3-ink);
+}
+.lp3 .lp3-toc-link:hover .lp3-toc-title { color: var(--color-brand-700, #4338ca); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--lp3-peach-deep); }
+.lp3 .lp3-toc-leader {
+  flex: 1 1 2rem;
+  min-width: 1.5rem;
+  border-bottom: 2px dotted color-mix(in srgb, var(--lp3-muted) 45%, transparent);
+  transform: translateY(-0.3em);
+}
+
+/* ---------- Stickers (chapter badges) ---------- */
+.lp3 .lp3-sticker {
+  --lp3-tilt: -6deg;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 5.75rem;
+  height: 5.75rem;
+  color: var(--lp3-ink);
+  transform: rotate(var(--lp3-tilt));
+  filter: drop-shadow(0 6px 10px rgb(36 28 77 / 0.18));
+}
+.lp3 .lp3-tilt-r { --lp3-tilt: 5deg; }
+.lp3 .lp3-sticker > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lp3 .lp3-sticker__label { position: relative; display: grid; justify-items: center; line-height: 1; text-align: center; }
+.lp3 .lp3-sticker__small { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.01em; }
+.lp3 .lp3-sticker__num { font-size: 2rem; font-weight: 700; margin-top: 0.1rem; }
+.lp3 .lp3-sticker--peach { --lp3-st: var(--lp3-peach); }
+.lp3 .lp3-sticker--sage { --lp3-st: var(--lp3-sage); }
+.lp3 .lp3-sticker--sun { --lp3-st: var(--lp3-sun); }
+.lp3 .lp3-sticker--sky { --lp3-st: var(--lp3-sky); }
+.lp3 .lp3-sticker--lav { --lp3-st: #c9c2f6; }
+.lp3 .lp3-sticker__fill { fill: var(--lp3-st); }
+.lp3 .lp3-sticker__ring { fill: none; stroke: rgb(255 255 255 / 0.75); stroke-width: 1.6; stroke-dasharray: 3 3.4; }
+
+/* ---------- Chapters and the trail ---------- */
+/* Small screens: one centred column that reads sticker, picture, title, words. The text wrapper is
+   display:contents so its children join the chapter grid and can be ordered around the art (which
+   is aria-hidden, so the visual order matches what a screen reader hears). */
+.lp3 .lp3-chapter {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  row-gap: 1.5rem;
+}
+.lp3 .lp3-chapter__text { display: contents; }
+.lp3 .lp3-chapter .lp3-sticker { order: 1; }
+.lp3 .lp3-chapter__art { order: 2; width: 100%; max-width: 34rem; }
+.lp3 .lp3-chapter__title { order: 3; max-width: 34rem; text-align: center; }
+.lp3 .lp3-chapter__body { order: 4; width: 100%; max-width: 34rem; margin-top: -0.5rem; }
+.lp3 .lp3-chapter__spine { display: none; }
+.lp3 .lp3-ch-peach { --lp3-spine: var(--lp3-peach-deep); }
+.lp3 .lp3-ch-sage { --lp3-spine: var(--lp3-sage-deep); }
+.lp3 .lp3-ch-sun { --lp3-spine: var(--lp3-sun-deep); }
+.lp3 .lp3-ch-sky { --lp3-spine: var(--lp3-sky-deep); }
+.lp3 .lp3-ch-lav { --lp3-spine: #8c7fe6; }
+
+.lp3 .lp3-plate {
+  position: relative;
+  border-radius: 1.75rem;
+  overflow: hidden;
+  box-shadow: var(--lp3-shadow);
+  outline: 1px solid rgb(36 28 77 / 0.06);
+  outline-offset: -1px;
+  aspect-ratio: 4 / 3;
+}
+.lp3 .lp3-plate > svg { display: block; width: 100%; height: 100%; }
+.lp3 .lp3-tape {
+  position: absolute;
+  z-index: 2;
+  top: -0.6rem;
+  left: 50%;
+  width: 6.5rem;
+  height: 1.6rem;
+  translate: -50% 0;
+  rotate: -3deg;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--lp3-sun) 55%, transparent);
+  box-shadow: 0 1px 2px rgb(36 28 77 / 0.08);
+}
+.lp3 .lp3-chapter__art { position: relative; padding-top: 0.6rem; }
+
+.lp3 .lp3-bend { position: relative; height: 7.5rem; margin-block: 0.5rem; }
+.lp3 .lp3-bend > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lp3 .lp3-trail {
+  fill: none;
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0 15;
+  vector-effect: non-scaling-stroke;
+}
+.lp3 .lp3-trail-mask { fill: none; stroke: #fff; stroke-width: 90; stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+
+@media (min-width: 1024px) {
+  /* Wide screens: a picture-book spread. Art on one page, words on the other, the trail running down
+     the gutter between them with the chapter sticker sitting on it. */
+  .lp3 .lp3-chapter {
+    grid-template-columns: minmax(0, 1fr) 8rem minmax(0, 1fr);
+    align-items: start;
+    justify-items: stretch;
+    row-gap: 0;
+    padding-bottom: 1.5rem;
+  }
+  .lp3 .lp3-chapter__text { display: block; grid-row: 1; padding-top: 0.75rem; }
+  .lp3 .lp3-chapter__title { text-align: left; max-width: none; }
+  .lp3 .lp3-chapter__body { margin-top: 1rem; max-width: 34rem; }
+  /* The picture stays beside the words while they scroll past (the text column is the taller one). */
+  .lp3 .lp3-chapter__art { order: 0; grid-row: 1; align-self: start; max-width: none; margin-top: 0.5rem; position: sticky; top: 6.5rem; }
+  .lp3 .lp3-chapter--art-left .lp3-chapter__art { grid-column: 1; }
+  .lp3 .lp3-chapter--art-left .lp3-chapter__text { grid-column: 3; }
+  .lp3 .lp3-chapter--art-right .lp3-chapter__art { grid-column: 3; }
+  .lp3 .lp3-chapter--art-right .lp3-chapter__text { grid-column: 1; }
+  .lp3 .lp3-chapter .lp3-sticker { position: absolute; top: 0; left: 50%; margin-left: -2.875rem; z-index: 2; }
+  .lp3 .lp3-chapter__spine {
+    display: block;
+    position: absolute;
+    top: 2.875rem;
+    bottom: 0;
+    left: 50%;
+    width: 10px;
+    margin-left: -5px;
+    background-image: radial-gradient(circle at 50% 50%, var(--lp3-spine, var(--lp3-indigo)) 3.1px, transparent 3.7px);
+    background-size: 10px 15px;
+    background-repeat: repeat-y;
+    background-position: 50% 0;
+  }
+  .lp3 .lp3-bend { height: 11rem; margin-block: 0; }
+}
+
+/* ---------- The end… or the beginning ---------- */
+.lp3 .lp3-endcard {
+  background: linear-gradient(180deg, #fff6e3 0%, #fde9d6 45%, #e7f2fb 100%);
+  box-shadow: var(--lp3-shadow);
+}
+.lp3 .lp3-end__art { position: relative; height: clamp(170px, 26vw, 300px); margin-top: 1.5rem; }
+.lp3 .lp3-end__art > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------- UI glimpses (aria-hidden mock-ups of the real screens) ---------- */
+.lp3 .lp3-mock {
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: var(--lp3-shadow);
+  outline: 1px solid rgb(36 28 77 / 0.07);
+  outline-offset: -1px;
+  font-family: var(--font-sans, "Figtree", system-ui, sans-serif);
+}
+.lp3 .lp3-saved { position: relative; display: inline-grid; }
+.lp3 .lp3-saved > * { grid-area: 1 / 1; }
+.lp3 .lp3-saved__busy { opacity: 0; }
+.lp3 .lp3-tick { stroke-dasharray: 1; stroke-dashoffset: 0; }
+/* Chapter 3's room is lit: the dimming layer only shows while the lamp "switches on" on scroll. */
+.lp3 .lp3-lamp-dim { opacity: 0; }
+/* Chapter 4's kite swings about the youth's hand. */
+.lp3 .lp3-kite { transform-origin: 212px 247px; }
+
+/* ---------- Postcards ---------- */
+.lp3 .lp3-postcard { rotate: -1.2deg; transition: rotate 0.3s ease, translate 0.3s ease; }
+.lp3 .lp3-postcard:nth-child(even) { rotate: 1deg; }
+.lp3 .lp3-postcard:hover { rotate: 0deg; translate: 0 -4px; }
+.lp3 .lp3-postcard__lines {
+  background-image: repeating-linear-gradient(180deg, transparent 0 2.1rem, var(--lp3-line) 2.1rem calc(2.1rem + 1px));
+}
+
+/* ---------- FAQ ---------- */
+.lp3 .lp3-faq summary { list-style: none; cursor: pointer; }
+.lp3 .lp3-faq summary::-webkit-details-marker { display: none; }
+.lp3 .lp3-faq summary:focus-visible { outline: 2px solid var(--lp3-focus); outline-offset: 2px; border-radius: 0.75rem; }
+.lp3 .lp3-faq__icon { transition: rotate 0.25s ease; }
+.lp3 .lp3-faq details[open] .lp3-faq__icon { rotate: 45deg; }
+
+/* ---------- Night (contact + footer) ---------- */
+.lp3 .lp3-night {
+  background:
+    radial-gradient(40% 50% at 82% 18%, rgb(201 195 241 / 0.16), transparent 70%),
+    linear-gradient(180deg, var(--lp3-night) 0%, #241c55 100%);
+}
+.lp3 .lp3-email {
+  word-break: break-all;
+}
+
+/* ---------- Scroll-driven living details ---------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lp3 .lp3-progress {
+      display: block;
+      animation: lp3-grow linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    /* Sunrise, drifting clouds, gliding birds: tied to the first screenful of scrolling. */
+    .lp3 .lp3-hero { view-timeline: --lp3-hero block; }
+    .lp3 .lp3-sun {
+      animation: lp3-sunrise linear both;
+      animation-timeline: --lp3-hero;
+      animation-range: exit -20% exit 70%;
+    }
+    .lp3 .lp3-sun-glow {
+      animation: lp3-glow linear both;
+      animation-timeline: --lp3-hero;
+      animation-range: exit -20% exit 70%;
+    }
+    .lp3 .lp3-cloud-l { animation: lp3-drift-l linear both; animation-timeline: --lp3-hero; animation-range: exit -20% exit 90%; }
+    .lp3 .lp3-cloud-r { animation: lp3-drift-r linear both; animation-timeline: --lp3-hero; animation-range: exit -20% exit 90%; }
+    .lp3 .lp3-birds { animation: lp3-glide linear both; animation-timeline: --lp3-hero; animation-range: exit -20% exit 90%; }
+
+    /* The dotted trail draws itself, one bend at a time. */
+    .lp3 .lp3-bend { view-timeline: --lp3-bend block; }
+    .lp3 .lp3-trail-mask {
+      animation: lp3-draw linear both;
+      animation-timeline: --lp3-bend;
+      animation-range: entry 10% cover 62%;
+    }
+    .lp3 .lp3-chapter { view-timeline: --lp3-chapter block; }
+    .lp3 .lp3-chapter__spine {
+      animation: lp3-wipe linear both;
+      animation-timeline: --lp3-chapter;
+      animation-range: entry 35% cover 62%;
+    }
+
+    /* Stickers settle onto the page as they arrive. */
+    .lp3 .lp3-sticker {
+      animation: lp3-stick linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 100%;
+    }
+
+    /* Chapter 1: "Autosaving..." becomes "Saved!". */
+    .lp3 .lp3-saved__busy { animation: lp3-busy linear both; animation-timeline: --lp3-chapter; animation-range: entry 40% cover 50%; }
+    .lp3 .lp3-saved__done { animation: lp3-done linear both; animation-timeline: --lp3-chapter; animation-range: entry 40% cover 50%; }
+
+    /* Chapter 1: steam curls up from the two mugs. */
+    .lp3 .lp3-steam { animation: lp3-steam linear both; animation-timeline: --lp3-chapter; animation-range: entry 30% cover 45%; }
+
+    /* Chapter 2: the paper-plane reminder sails from the laptop out of the window. */
+    .lp3 .lp3-plane { animation: lp3-plane linear both; animation-timeline: --lp3-chapter; animation-range: entry 35% cover 48%; }
+
+    /* Chapter 4: the kite climbs into the wind. */
+    .lp3 .lp3-kite { animation: lp3-kite linear both; animation-timeline: --lp3-chapter; animation-range: entry 15% cover 48%; }
+
+    /* Chapter 3: the desk lamp switches on. */
+    .lp3 .lp3-lamp-light { animation: lp3-lamp linear both; animation-timeline: --lp3-chapter; animation-range: entry 55% cover 48%; }
+    .lp3 .lp3-lamp-dim { animation: lp3-dim linear both; animation-timeline: --lp3-chapter; animation-range: entry 55% cover 48%; }
+
+    /* Chapter 4: boxes tick themselves, one after another. */
+    .lp3 .lp3-tick { animation: lp3-tick linear both; animation-timeline: --lp3-chapter; }
+    .lp3 .lp3-tick-1 { animation-range: entry 50% cover 36%; }
+    .lp3 .lp3-tick-2 { animation-range: cover 34% cover 44%; }
+    .lp3 .lp3-tick-3 { animation-range: cover 42% cover 52%; }
+    .lp3 .lp3-checkfill { animation: lp3-fill linear both; animation-timeline: --lp3-chapter; }
+    .lp3 .lp3-checkfill-1 { animation-range: entry 50% cover 36%; }
+    .lp3 .lp3-checkfill-2 { animation-range: cover 34% cover 44%; }
+    .lp3 .lp3-checkfill-3 { animation-range: cover 42% cover 52%; }
+
+    /* End page: the sun climbs to noon. */
+    .lp3 .lp3-noon {
+      animation: lp3-noon linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 55%;
+    }
+  }
+}
+
+/* Once the reader has scrolled past a chapter or bend, lp3-once (option_3/once_controller.js) marks it
+   done: drop its animations so it rests in the static, finished state instead of un-drawing. */
+.lp3 .lp3-done,
+.lp3 .lp3-done * { animation: none !important; }
+
+@keyframes lp3-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes lp3-sunrise { from { transform: translateY(0); } to { transform: translateY(-150px); } }
+@keyframes lp3-glow { from { opacity: 0.45; } to { opacity: 1; } }
+@keyframes lp3-drift-l { from { transform: translateX(0); } to { transform: translateX(-90px); } }
+@keyframes lp3-drift-r { from { transform: translateX(0); } to { transform: translateX(90px); } }
+@keyframes lp3-glide { from { transform: translate(0, 0); } to { transform: translate(-70px, -36px); } }
+@keyframes lp3-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes lp3-wipe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes lp3-stick {
+  from { transform: rotate(calc(var(--lp3-tilt) - 22deg)) scale(1.28); }
+  to { transform: rotate(var(--lp3-tilt)) scale(1); }
+}
+@keyframes lp3-busy { 0%, 55% { opacity: 1; } 70%, 100% { opacity: 0; } }
+@keyframes lp3-done { 0%, 60% { opacity: 0; transform: scale(0.6); } 80% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes lp3-lamp { 0%, 35% { opacity: 0; } 45% { opacity: 0.85; } 52% { opacity: 0.1; } 64%, 100% { opacity: 1; } }
+@keyframes lp3-dim { 0%, 35% { opacity: 1; } 45% { opacity: 0.2; } 52% { opacity: 0.9; } 64%, 100% { opacity: 0; } }
+@keyframes lp3-tick { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes lp3-fill { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lp3-noon { from { transform: translateY(70px); } to { transform: translateY(0); } }
+@keyframes lp3-steam { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes lp3-plane {
+  from { opacity: 0; transform: translate(-72px, 104px) rotate(16deg) scale(0.6); }
+  25% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lp3-kite { from { transform: rotate(-16deg); } to { transform: rotate(0deg); } }

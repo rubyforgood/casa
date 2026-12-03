@@ -1,0 +1,4 @@
+/* Landing option 4 (design review). Imported by tailwind.css, so it is in the app-wide bundle:
+   scope every rule under the page's root class .lp4, and prefix keyframes, custom properties and
+   font-family aliases with lp4- so nothing leaks into the app. Tailwind v4 features (@apply,
+   @variant, theme variables such as var(--color-brand-600)) work here. */

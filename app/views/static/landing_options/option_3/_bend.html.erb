@@ -1,0 +1,12 @@
+<%# One bend of the dotted trail between two chapters. The SVG stretches to the bend's box
+    (preserveAspectRatio none) while vector-effect keeps the dots round; a mask whose stroke-dashoffset
+    follows the scroll draws it in (option_3.css). Without that it is simply drawn. %>
+<% d = (side == :left) ? "M500 0C500 70 140 40 160 100S500 130 500 200" : "M500 0C500 70 860 40 840 100S500 130 500 200" %>
+<div class="lp3-bend" aria-hidden="true" data-lp3-once-target="item">
+  <svg viewBox="0 0 1000 200" preserveAspectRatio="none" focusable="false">
+    <mask id="lp3-bend-mask-<%= n %>" maskUnits="userSpaceOnUse" x="-100" y="-40" width="1200" height="280">
+      <path class="lp3-trail-mask" pathLength="1" d="<%= d %>" />
+    </mask>
+    <path class="lp3-trail" stroke="url(#lp3-g-trail-<%= n %>)" mask="url(#lp3-bend-mask-<%= n %>)" d="<%= d %>" />
+  </svg>
+</div>

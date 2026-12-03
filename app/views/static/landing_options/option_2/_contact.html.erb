@@ -1,0 +1,32 @@
+<%# Contact (spec-locked): the exact heading text, and a link whose text is exactly casa@rubyforgood.org with
+    the exact mailto href. It is the page's primary action on a brand surface, so it uses :inverse. The
+    Copy email button needs the clipboard API, so it stays hidden until lp2-copy connects; its result is
+    announced in a polite live region. A kind note for people who came to volunteer closes the section. %>
+<section id="contact" class="relative isolate px-4 py-20 sm:px-6 sm:py-24 lg:px-8" aria-labelledby="lp2-contact-title">
+  <div class="lp2-cta relative isolate mx-auto max-w-5xl overflow-hidden rounded-3xl px-6 py-14 text-center sm:px-12 sm:py-20">
+    <div class="lp2-cta-dots" aria-hidden="true"></div>
+    <%= render "static/landing_options/option_2/mark", uid: "cta", css: "mx-auto h-12 w-12 rounded-[14px] shadow-lg shadow-slate-900/30 ring-1 ring-white/30" %>
+    <h2 id="lp2-contact-title" class="lp2-h2 mx-auto mt-6 max-w-2xl text-white">Want to use the CASA volunteer tracking app?</h2>
+    <p class="lp2-cta-lede mx-auto mt-4 max-w-xl">Tell us about your program and what you need. We’re glad to answer questions about the app, getting set up and hosting.</p>
+    <div class="mt-9 flex flex-wrap items-center justify-center gap-3" data-controller="lp2-copy" data-lp2-copy-text-value="casa@rubyforgood.org">
+      <%= link_to "mailto:casa@rubyforgood.org?Subject=CASA%20Interest", class: button_classes(:inverse) do %>
+        <i class="bi bi-envelope" aria-hidden="true"></i>casa@rubyforgood.org
+      <% end %>
+      <button type="button" class="<%= button_classes(:inverse_outline) %>" data-lp2-copy-target="button" data-action="lp2-copy#copy" hidden>
+        <i class="bi bi-copy" data-lp2-copy-target="icon" aria-hidden="true"></i>
+        <span data-lp2-copy-target="label">Copy email</span>
+      </button>
+      <p class="sr-only" role="status" data-lp2-copy-target="status"></p>
+    </div>
+  </div>
+
+  <div class="mx-auto mt-6 flex max-w-5xl flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-start sm:p-7">
+    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-rose-50 text-lg text-rose-600 ring-1 ring-rose-100" aria-hidden="true"><i class="bi bi-heart"></i></span>
+    <div>
+      <h3 class="text-base font-semibold text-slate-900">Looking to become a CASA volunteer?</h3>
+      <p class="mt-1.5 max-w-3xl text-base leading-relaxed text-slate-600">
+        Thank you for wanting to show up for children and youth in foster care. This site is the software CASA programs use to organize their work, so it can’t sign you up. To volunteer, contact the CASA program where you live. The <a href="https://nationalcasagal.org/" class="lp2-focus rounded-sm font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800">National CASA/GAL Association’s website</a> has more about becoming a volunteer.
+      </p>
+    </div>
+  </div>
+</section>

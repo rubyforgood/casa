@@ -1,0 +1,17 @@
+<%# Design-review chrome: a floating pill that switches between the candidate landing pages. Not
+    part of any option's design; hidden with ?chrome=0. The spacer keeps it from covering the footer. %>
+<div class="h-24" aria-hidden="true"></div>
+<nav aria-label="Landing page options" class="pointer-events-none fixed inset-x-0 bottom-4 z-[150] flex justify-center px-4 print:hidden">
+  <div class="pointer-events-auto flex items-center gap-1 rounded-full bg-slate-900/90 p-1.5 text-sm text-white shadow-xl ring-1 ring-white/15 backdrop-blur">
+    <span class="hidden px-3 font-medium text-white/80 sm:inline">Landing options</span>
+    <% StaticController::LANDING_OPTIONS.each do |number, label| %>
+      <% current = number == @landing_preview %>
+      <%= link_to landing_preview_path(option: number),
+            class: "inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-full px-3 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white #{current ? "bg-white text-slate-900" : "text-white hover:bg-white/15"}",
+            aria: {current: (current ? "page" : nil), label: "Option #{number}: #{label}"} do %>
+        <span aria-hidden="true"><%= number %></span>
+        <span class="hidden lg:inline" aria-hidden="true"><%= label %></span>
+      <% end %>
+    <% end %>
+  </div>
+</nav>

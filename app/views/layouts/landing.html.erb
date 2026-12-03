@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<%# Public landing page shell (logged-out marketing). Loads the compiled tailwind.css and the lean
+    `landing` JS bundle (Stimulus only -- no jQuery/Turbo/Trix/DataTables). A page fills it with:
+      content_for :title       -- the document title (defaults below)
+      content_for :head        -- extra head tags: hero-image/font preloads, a scoped <style>
+      content_for :body_class  -- body classes (defaults below)
+    and must render a <main id="main"> for the skip link. %>
+<html lang="en" class="scroll-smooth motion-reduce:scroll-auto">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= content_for?(:title) ? yield(:title) : "CASA Volunteer Tracker · Case and volunteer management for CASA programs" %></title>
+  <meta name="description" content="Open-source case and volunteer management for CASA and guardian ad litem programs. Log case contacts, prepare court reports, track reimbursements and keep supervisors in the loop.">
+  <% if @landing_preview %>
+    <meta name="robots" content="noindex, nofollow">
+  <% end %>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CASA Volunteer Tracker">
+  <meta property="og:title" content="CASA Volunteer Tracker">
+  <meta property="og:description" content="Open-source case and volunteer management for CASA programs, built by Ruby for Good.">
+  <meta property="og:url" content="<%= root_url %>">
+  <meta name="twitter:card" content="summary_large_image">
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+  <%= render "shared/favicons" %>
+  <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+  <%= javascript_include_tag "landing", defer: true %>
+  <%= landing_structured_data_tag %>
+  <%= yield :head %>
+</head>
+<body class="<%= content_for?(:body_class) ? yield(:body_class) : "bg-white font-sans text-slate-800 antialiased" %>">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg">Skip to main content</a>
+  <%= yield %>
+  <% if @landing_preview && @show_preview_switcher %>
+    <%= render "static/landing_options/preview_switcher" %>
+  <% end %>
+</body>
+</html>

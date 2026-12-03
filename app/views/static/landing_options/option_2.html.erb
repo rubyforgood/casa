@@ -1,0 +1,27 @@
+<%# Landing option 2: "Product tour". Show, don't tell: every visual is HTML/CSS mock UI in the app's own
+    design language (indigo + slate + Figtree), with no photos. Styles: landing/option_2.css (scoped under
+    .lp2). Behaviour: app/javascript/landing/option_2/*_controller.js (Stimulus, lp2- prefix). Each mock
+    renders its final state in the markup, so it reads fully with JavaScript off or reduced motion on. %>
+<% content_for :body_class, "lp2 bg-white font-sans text-slate-800 antialiased" %>
+<% content_for :head do %>
+  <link rel="preload" href="/vendor/figtree/figtree-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/vendor/figtree/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<% end %>
+
+<%= render "static/landing_options/option_2/header" %>
+
+<main id="main" data-controller="lp2-reveal">
+  <%= render "static/landing_options/option_2/hero" %>
+  <%= render "static/landing_options/option_2/roles" %>
+  <%= render "static/landing_options/option_2/court_report" %>
+  <%= render "static/landing_options/option_2/features" %>
+  <%= render "static/landing_options/option_2/privacy" %>
+  <%= render "static/landing_options/option_2/testimonials" %>
+  <% if @casa_logos.any? %>
+    <%= render "static/landing_options/option_2/organizations", casa_logos: @casa_logos %>
+  <% end %>
+  <%= render "static/landing_options/option_2/faq" %>
+  <%= render "static/landing_options/option_2/contact" %>
+</main>
+
+<%= render "static/landing_options/option_2/footer" %>

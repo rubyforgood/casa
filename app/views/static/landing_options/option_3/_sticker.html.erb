@@ -1,0 +1,10 @@
+<%# A chapter badge that looks like a book sticker: scalloped edge, stitched ring, slight tilt. The
+    visible label is decorative; screen readers get one clean phrase from the sr-only span. %>
+<p class="lp3-sticker lp3-sticker--<%= color %> <%= tilt %> lp3-display">
+  <svg viewBox="-4 -4 108 108" aria-hidden="true" focusable="false">
+    <use href="#lp3-scallop" class="lp3-sticker__fill" x="-4" y="-4" width="108" height="108" />
+    <circle class="lp3-sticker__ring" cx="50" cy="50" r="38" />
+  </svg>
+  <span class="lp3-sticker__label" aria-hidden="true"><span class="lp3-sticker__small"><%= small %></span><span class="lp3-sticker__num"><%= big %></span></span>
+  <span class="sr-only"><%= sr %></span>
+</p>
