@@ -16,7 +16,7 @@
      mock: "mock_visit", art: "art_visit", icon: "bi-cloud-check",
      caption: "The form saves as you type, so an unfinished note waits as a draft."},
     {n: 2, id: "chapter-2", color: "sage", side: "right", title: "Keeping track", topic: "14-day alerts",
-     body: "Weeks fill up fast. A volunteer's dashboard flags any case with no contact in 14 days, and supervisors see the same flag across everyone they support.",
+     body: "Weeks fill up fast. A volunteer's dashboard flags any case with no contact in 14 days, and supervisors see the same flag for each volunteer they support.",
      mock: "mock_track", art: "art_track", icon: "bi-envelope-heart",
      caption: "Supervisors can send a reminder email right from the list."},
     {n: 3, id: "chapter-3", color: "sun", side: "left", title: "Ready for court", topic: "court reports",
@@ -37,16 +37,16 @@
     {title: "For volunteers", icon: "bi-journal-text", tone: "bg-(--lp3-peach-soft) text-(--lp3-peach-text)",
      items: ["Case contacts that save as you type", "A dashboard of cases that need a contact", "Court dates, court orders and placements", "Pre-filled court report drafts in Word", "Learning hours, plus mileage reimbursement if your program uses it", "An emancipation checklist for youth 14 and older"]},
     {title: "For supervisors", icon: "bi-people", tone: "bg-(--lp3-sage-soft) text-(--lp3-sage-text)",
-     items: ["A “needs your attention” list with email reminders", "Each volunteer's recent contacts and hours", "Private notes about each volunteer", "Invite volunteers and assign cases", "Case groups, like siblings who share a court date", "Announcement banners for the whole program"]},
+     items: ["A “needs your attention” list with email reminders", "Each volunteer's recent contacts and hours", "Private notes on each volunteer", "Invite volunteers and assign cases", "Case groups, like siblings who share a court date", "Announcement banners for the whole program"]},
     {title: "For admins", icon: "bi-sliders", tone: "bg-(--lp3-sky-soft) text-(--lp3-sky-text)",
-     items: ["Invite-only accounts for staff and volunteers", "Unassigned cases and their next court dates, up front", "Your own contact types, court report topics and template", "CSV reports and an analytics page", "Import volunteers, supervisors and cases from CSV", "Text message reminders, if your program enables texting"]}
+     items: ["Invite-only accounts for staff and volunteers", "Unassigned cases and upcoming court dates, at a glance", "Your own contact types, court report topics and template", "CSV reports and an analytics page", "Import volunteers, supervisors and cases from CSV", "Text message reminders, if your program enables texting"]}
   ]
   privacy = [
     ["bi-envelope-paper", "Invite-only", "There's no public sign-up. Admins, and supervisors for volunteers, invite each person by email."],
     ["bi-person-lock", "Role-based access", "Volunteers see only the cases they're assigned to. Supervisors and admins see their whole organization, and only admins change its settings."],
-    ["bi-house-door", "Each organization apart", "Each organization's records are kept separate. Every user belongs to one organization and sees only its data."],
+    ["bi-house-door", "Each organization separate", "Each organization's records are kept separate. Every user belongs to one organization and sees only its data."],
     ["bi-lock", "Data security", "Information is encrypted as it travels between your device and our servers, so it stays private."],
-    ["bi-hourglass-split", "Quiet timeouts", "Sessions time out after 3 hours of inactivity, with a two-minute warning."],
+    ["bi-hourglass-split", "Automatic sign-out", "Sessions end after 3 hours of inactivity, with a two-minute warning."],
     ["bi-github", "Open source", "The code is public on GitHub under the MIT license, and security issues can be reported privately."]
   ]
 %>
@@ -71,7 +71,7 @@
     </nav>
     <div class="flex shrink-0 items-center gap-2 lg:ml-4">
       <%= link_to "Log in", new_user_session_path, class: button_classes(:secondary) %>
-      <%= link_to "Get in touch", "#contact", class: button_classes(:primary) %>
+      <%= link_to "Get started", "#contact", class: button_classes(:primary) %>
     </div>
   </div>
   <div class="lp3-progress" aria-hidden="true"></div>
@@ -86,7 +86,7 @@
       <h1 id="lp3-hero-title" class="lp3-display lp3-h1 font-semibold text-(--lp3-ink) sm:mt-5">A year of showing up, one visit at a time</h1>
       <p class="lp3-lede mx-auto mt-5 max-w-[44rem] text-(--lp3-body)">CASA Hub brings every visit, court date, note and report together in one place, so volunteers can stay focused on the youth they support.</p>
       <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
-        <%= link_to "#contact", class: button_classes(:primary) do %>Get in touch <i class="bi bi-arrow-down-short text-lg" aria-hidden="true"></i><% end %>
+        <%= link_to "#contact", class: button_classes(:primary) do %>Get started <i class="bi bi-arrow-down-short text-lg" aria-hidden="true"></i><% end %>
         <%= link_to "Log in", new_user_session_path, class: button_classes(:secondary) %>
       </div>
       <p class="mt-4 text-sm text-(--lp3-muted)">Built with love by <a class="lp3-focus font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800" href="https://rubyforgood.org/">Ruby for Good</a>.</p>
@@ -133,7 +133,7 @@
               <h3 id="lp3-end-title" class="lp3-display lp3-h2 font-semibold text-(--lp3-ink)">The end… or the beginning</h3>
               <p class="lp3-lede mx-auto mt-4 max-w-xl text-(--lp3-body)">Every youth's story keeps going after the last page, and so does the work of showing up for them. If your CASA program is ready for a calmer way to keep track, we'd love to hear from you.</p>
               <div class="mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
-                <%= link_to "Get in touch", "#contact", class: button_classes(:primary) %>
+                <%= link_to "Get started", "#contact", class: button_classes(:primary) %>
                 <a href="#inside" class="<%= ghost_class %>">See what's inside <i class="bi bi-arrow-down-short" aria-hidden="true"></i></a>
               </div>
             </div>
@@ -255,12 +255,11 @@
       </div>
       <div class="lp3-faq divide-y divide-(--lp3-line) border-y border-(--lp3-line)">
         <% faqs = [
-             ["Who is CASA Hub for?", "CASA programs: the volunteers who advocate for children and youth in foster care, the supervisors who support them and the admins who run the program. It was first built with a CASA program in Prince George's County, Maryland."],
-             ["How do people get an account?", "Accounts are invite-only, so there's no public sign-up. Admins invite staff, and admins or supervisors invite volunteers by email."],
-             ["Can we use our own court report template?", "Yes. An admin can upload your program's Word template in settings, and court report drafts are then filled in from it. Until you upload one, a default template is used."],
-             ["Does it work on a phone?", "Yes. It runs in the browser on a phone, tablet or computer, with nothing to install."],
-             ["What does it cost?", "CASA Hub is open-source software from Ruby for Good, a nonprofit. To set it up for your program, email us at casa@rubyforgood.org."],
-             ["How do we get started?", "Email casa@rubyforgood.org with a little about your program, and we'll be in touch about next steps."]
+             ["Who is CASA Hub for?", "CASA programs. It supports the volunteers who advocate for children and youth in foster care, the supervisors who guide them and the admins who run the program. It was first developed with a CASA program in Prince George's County, Maryland."],
+             ["How are accounts created?", "Accounts are by invitation only, and there is no public sign-up. Admins invite staff, and admins or supervisors invite volunteers by email."],
+             ["Can we use our own court report template?", "Yes. An admin can upload your program's Word template in settings, and court report drafts will be filled in from it. Until then, a default template is used."],
+             ["Does it work on a phone?", "Yes. CASA Hub runs in the browser on a phone, tablet or computer, with nothing to install."],
+             ["How do we get started?", "CASA Hub is open-source software from Ruby for Good, a nonprofit. Email casa@rubyforgood.org with a few details about your program, and we will help you set it up."]
            ] %>
         <% faqs.each do |question, answer| %>
           <details class="group">
@@ -303,6 +302,7 @@
           <i class="bi bi-copy" aria-hidden="true" data-lp3-copy-target="icon"></i><span data-lp3-copy-target="label">Copy email</span>
         </button>
       </div>
+      <p class="mt-4 text-sm text-(--lp3-night-text)">Or email <a class="lp3-focus font-medium text-white underline underline-offset-4 hover:text-(--lp3-peach-soft)" href="<%= mailto %>">casa@rubyforgood.org</a></p>
       <p class="sr-only" role="status" data-lp3-copy-target="status"></p>
       <p class="mt-8 text-sm text-(--lp3-night-text)">Already have an account? <%= link_to "Log in", new_user_session_path, class: "lp3-focus font-semibold text-white underline underline-offset-4 hover:text-(--lp3-peach-soft)" %></p>
     </div>
