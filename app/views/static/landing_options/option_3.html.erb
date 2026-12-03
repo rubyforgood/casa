@@ -28,7 +28,7 @@
      mock: "mock_ahead", art: "art_ahead", icon: "bi-signpost-split",
      caption: "For youth 14 and older. Check off each area, then download the checklist as a Word file."},
     {n: 5, id: "chapter-5", color: "lav", side: "left", title: "Behind the scenes", topic: "supervisors and admins",
-     body: "No one advocates alone. Supervisors coach volunteers and keep private notes, while admins invite people, assign cases and configure the program.",
+     body: "No one advocates alone. Supervisors coach volunteers and keep private notes, while admins invite staff and volunteers, assign cases and manage program settings.",
      mock: "mock_team", art: "art_team", icon: "bi-people",
      caption: "When the board or a funder asks how the year went, reports download as CSV."}
   ]
@@ -42,9 +42,9 @@
      items: ["Invite-only accounts for staff and volunteers", "Unassigned cases and upcoming court dates, at a glance", "Your own contact types, court report topics and template", "CSV reports and an analytics page", "Import volunteers, supervisors and cases from CSV", "Text message reminders, if your program enables texting"]}
   ]
   privacy = [
-    ["bi-envelope-paper", "Invite-only", "There's no public sign-up. Admins, and supervisors for volunteers, invite each person by email."],
+    ["bi-envelope-paper", "Invite-only", "There's no public sign-up. Admins invite staff, and admins or supervisors invite volunteers, each by email."],
     ["bi-person-lock", "Role-based access", "Volunteers see only the cases they're assigned to. Supervisors and admins see their whole organization, and only admins change its settings."],
-    ["bi-house-door", "Each organization separate", "Each organization's records are kept separate. Every user belongs to one organization and sees only its data."],
+    ["bi-house-door", "Each organization separate", "Records never mix between organizations. Everyone belongs to one organization and sees only that organization's records."],
     ["bi-lock", "Data security", "Information is encrypted as it travels between your device and our servers, so it stays private."],
     ["bi-hourglass-split", "Automatic sign-out", "Sessions end after 3 hours of inactivity, with a two-minute warning."],
     ["bi-github", "Open source", "The code is public on GitHub under the MIT license, and security issues can be reported privately."]
@@ -173,7 +173,7 @@
   <section id="privacy" class="relative bg-(--lp3-paper) py-20 sm:py-24 lg:py-28" aria-labelledby="lp3-privacy-title">
     <div class="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:px-8">
       <div>
-        <p class="text-sm font-semibold text-(--lp3-sky-text)">Privacy and trust</p>
+        <p class="text-sm font-semibold text-(--lp3-sky-text)">Privacy and security</p>
         <h2 id="lp3-privacy-title" class="lp3-display lp3-h2 mt-3 font-semibold text-(--lp3-ink)">A note on privacy</h2>
         <p class="lp3-lede mt-4 max-w-md text-(--lp3-body)">Case notes are personal. Here's how the app keeps each story private to the people who need it.</p>
         <div class="lp3-bookplate mt-10 hidden max-w-xs lg:block" aria-hidden="true">
@@ -259,7 +259,7 @@
              ["How are accounts created?", "Accounts are by invitation only, and there is no public sign-up. Admins invite staff, and admins or supervisors invite volunteers by email."],
              ["Can we use our own court report template?", "Yes. An admin can upload your program's Word template in settings, and court report drafts will be filled in from it. Until then, a default template is used."],
              ["Does it work on a phone?", "Yes. CASA Hub runs in the browser on a phone, tablet or computer, with nothing to install."],
-             ["How do we get started?", "CASA Hub is open-source software from Ruby for Good, a nonprofit. Email casa@rubyforgood.org with a few details about your program, and we will help you set it up."]
+             ["How do we get started?", "CASA Hub is open-source software from Ruby for Good, a nonprofit. Email casa@rubyforgood.org with a few details about your program, and we'll help you set it up."]
            ] %>
         <% faqs.each do |question, answer| %>
           <details class="group">
@@ -271,6 +271,27 @@
           </details>
         <% end %>
       </div>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="relative bg-(--lp3-paper) py-20 sm:py-24" aria-labelledby="lp3-how-title">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-2xl text-center">
+        <p class="text-sm font-semibold text-(--lp3-peach-text)">Getting started</p>
+        <h2 id="lp3-how-title" class="lp3-display lp3-h2 mt-3 font-semibold text-(--lp3-ink)">How it works</h2>
+        <p class="lp3-lede mt-4 text-(--lp3-body)">There's no public sign-up, so every account starts with an invitation.</p>
+      </div>
+      <ol class="mt-12 grid gap-6 lg:grid-cols-3">
+        <% [["Tell us about your program", "Email us, and we'll set up your organization and its first admin."],
+            ["Invite your team", "Admins and supervisors invite staff and volunteers by email."],
+            ["Start logging", "Everyone sets a password from their invitation and logs in."]].each_with_index do |(title, text), i| %>
+          <li class="rounded-[1.25rem] bg-white p-6 shadow-[0_1px_2px_rgb(36_28_77/0.06),0_18px_40px_-22px_rgb(36_28_77/0.35)] sm:p-7">
+            <span class="lp3-display grid size-10 place-items-center rounded-full bg-(--lp3-peach-soft) text-lg font-semibold text-(--lp3-peach-text)" aria-hidden="true"><%= i + 1 %></span>
+            <h3 class="lp3-display mt-4 text-xl font-semibold text-(--lp3-ink)"><%= title %></h3>
+            <p class="mt-2 text-[0.9375rem] leading-relaxed text-(--lp3-body)"><%= text %></p>
+          </li>
+        <% end %>
+      </ol>
     </div>
   </section>
 
@@ -304,7 +325,7 @@
       </div>
       <p class="mt-4 text-sm text-(--lp3-night-text)">Or email <a class="lp3-focus font-medium text-white underline underline-offset-4 hover:text-(--lp3-peach-soft)" href="<%= mailto %>">casa@rubyforgood.org</a></p>
       <p class="sr-only" role="status" data-lp3-copy-target="status"></p>
-      <p class="mt-8 text-sm text-(--lp3-night-text)">Already have an account? <%= link_to "Log in", new_user_session_path, class: "lp3-focus font-semibold text-white underline underline-offset-4 hover:text-(--lp3-peach-soft)" %></p>
+      <p class="mt-8 text-sm text-(--lp3-night-text)">Already invited? Check your email for your invitation. Already have an account? <%= link_to "Log in", new_user_session_path, class: "lp3-focus font-semibold text-white underline underline-offset-4 hover:text-(--lp3-peach-soft)" %></p>
     </div>
   </section>
 </main>
