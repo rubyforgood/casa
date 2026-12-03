@@ -2045,8 +2045,10 @@ its job (persuade a CASA program, get a volunteer to "Log in") and its weight bu
   rubyforgood.org), app-store or offline claims, and a translated UI. Never describe the project as
   "pro bono" or "built by volunteers": say "from Ruby for Good, a nonprofit". Use American spelling
   ("afterward", not "afterwards").
-- **Design review**: four candidate pages live at `/landing_preview/1..4` (non-production routes,
-  `StaticController#landing_preview`, with a floating option switcher hidden by `?chrome=0`). Each
+- **Design review**: four candidate pages live at `/landing_preview/1..4` (routes exist outside
+  production, and on a production-mode QA app only when `LANDING_PREVIEW=1` is set, so never set it
+  on the real production site; `StaticController#landing_preview`, with a floating option switcher
+  hidden by `?chrome=0`). Each
   option's styles are in `app/assets/stylesheets/landing/option_N.css`, scoped under `.lpN`, and its
   Stimulus controllers are registered with an `lpN-` prefix. `spec/system/static/landing_options_spec.rb`
   holds every option to the spec-locked content above plus one `h1`, `main#main`, and axe at
