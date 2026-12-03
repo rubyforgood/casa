@@ -16,7 +16,7 @@
      mock: "mock_visit", art: "art_visit", icon: "bi-cloud-check",
      caption: "The form saves as you type, so an unfinished note waits as a draft."},
     {n: 2, id: "chapter-2", color: "sage", side: "right", title: "Keeping track", topic: "14-day alerts",
-     body: "Weeks fill up fast. A volunteer's dashboard flags any case with no contact in 14 days, and supervisors see the same flag across everyone they support.",
+     body: "Weeks fill up fast. A volunteer's home page flags any case with no contact in 14 days, and supervisors see the same flag across everyone they support.",
      mock: "mock_track", art: "art_track", icon: "bi-envelope-heart",
      caption: "Supervisors can send a reminder email right from the list."},
     {n: 3, id: "chapter-3", color: "sun", side: "left", title: "Ready for court", topic: "court reports",
@@ -28,26 +28,26 @@
      mock: "mock_ahead", art: "art_ahead", icon: "bi-signpost-split",
      caption: "For youth 14 and older. Check off each area, then download the checklist as a Word file."},
     {n: 5, id: "chapter-5", color: "lav", side: "left", title: "Behind the scenes", topic: "supervisors and admins",
-     body: "No one advocates alone. Supervisors coach volunteers and keep private notes, while admins invite people, assign cases and configure the program.",
+     body: "No one advocates alone. Supervisors coach volunteers and keep private notes, while admins invite people, assign cases and set up the program.",
      mock: "mock_team", art: "art_team", icon: "bi-people",
-     caption: "When the board or a funder asks how the year went, reports download as CSV."}
+     caption: "When the board or a funder asks how the year went, reports download as spreadsheets."}
   ]
   toc_number_color = {"peach" => "text-(--lp3-peach-text)", "sage" => "text-(--lp3-sage-text)", "sun" => "text-(--lp3-sun-text)", "sky" => "text-(--lp3-sky-text)", "lav" => "text-brand-700"}
   roles = [
     {title: "For volunteers", icon: "bi-journal-text", tone: "bg-(--lp3-peach-soft) text-(--lp3-peach-text)",
-     items: ["Case contacts that save as you type", "A dashboard of cases that need a contact", "Court dates, court orders and placements", "Pre-filled court report drafts in Word", "Learning hours, plus mileage reimbursement if your program uses it", "An emancipation checklist for youth 14 and older"]},
+     items: ["Case contacts that save as you type", "A list of cases that need a contact", "Court dates, court orders and placements", "Pre-filled court report drafts in Word", "Learning hours, plus mileage reimbursement if your program uses it", "An emancipation checklist for youth 14 and older"]},
     {title: "For supervisors", icon: "bi-people", tone: "bg-(--lp3-sage-soft) text-(--lp3-sage-text)",
-     items: ["A “needs your attention” list with email reminders", "Each volunteer's recent contacts and hours", "Private notes about each volunteer", "Invite volunteers and assign cases", "Case groups, like siblings who share a court date", "Announcement banners for the whole program"]},
+     items: ["A “needs your attention” list with email reminders", "Each volunteer's recent contacts and hours", "Private notes about each volunteer", "Invite volunteers and assign cases", "Case groups, like siblings who share a court date", "Announcements for the whole program"]},
     {title: "For admins", icon: "bi-sliders", tone: "bg-(--lp3-sky-soft) text-(--lp3-sky-text)",
-     items: ["Invite-only accounts for staff and volunteers", "Unassigned cases and their next court dates, up front", "Your own contact types, court report topics and template", "CSV reports and an analytics page", "Import volunteers, supervisors and cases from CSV", "Text message reminders, if your program enables texting"]}
+     items: ["Invite-only accounts for staff and volunteers", "Unassigned cases and their next court dates, up front", "Your own contact types, court report topics and template", "Spreadsheet reports and a page of program-wide numbers", "Bring in volunteers, supervisors and cases from a spreadsheet", "Text message reminders, if your program enables texting"]}
   ]
   privacy = [
     ["bi-envelope-paper", "Invite-only", "There's no public sign-up. Admins, and supervisors for volunteers, invite each person by email."],
-    ["bi-person-lock", "Role-based access", "Volunteers see only the cases they're assigned to. Supervisors and admins see their whole organization, and only admins change its settings."],
-    ["bi-house-door", "Each organization apart", "Each organization's records are kept separate. Every user belongs to one organization and sees only its data."],
-    ["bi-lock", "Always HTTPS", "All connections use HTTPS."],
-    ["bi-hourglass-split", "Quiet timeouts", "Sessions time out after 3 hours of inactivity, with a two-minute warning."],
-    ["bi-github", "Open source", "The code is public on GitHub under the MIT license, and security issues can be reported privately."]
+    ["bi-person-lock", "The right access for each person", "Volunteers see only the cases they're assigned to. Supervisors and admins see their whole program, and only admins change its settings."],
+    ["bi-house-door", "Each organization apart", "Each organization's records are kept separate. Everyone belongs to one organization and sees only that organization's records."],
+    ["bi-lock", "Protected in transit", "Information is scrambled as it travels, so no one can read it on the way."],
+    ["bi-hourglass-split", "Automatic sign-out", "If no one uses it for 3 hours, you're signed out, with a two-minute warning first."],
+    ["bi-eye", "Open to review", "The code is public for anyone to inspect, and security concerns can be reported privately."]
   ]
 %>
 <%= render "#{partial}/sprite" %>
@@ -81,7 +81,7 @@
   <section class="lp3-hero relative isolate overflow-hidden" aria-labelledby="lp3-hero-title">
     <div class="relative z-10 mx-auto max-w-4xl px-4 pb-6 pt-9 text-center sm:px-6 sm:pb-4 sm:pt-12">
       <p class="hidden items-center gap-2 rounded-full bg-white/75 px-3.5 py-1.5 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 sm:inline-flex">
-        <i class="bi bi-book-half" aria-hidden="true"></i>Open-source software for CASA programs
+        <i class="bi bi-book-half" aria-hidden="true"></i>Free software for CASA programs
       </p>
       <h1 id="lp3-hero-title" class="lp3-display lp3-h1 font-semibold text-(--lp3-ink) sm:mt-5">A year of showing up, one visit at a time</h1>
       <p class="lp3-lede mx-auto mt-5 max-w-[44rem] text-(--lp3-body)">CASA Volunteer Tracker helps CASA programs keep track of every visit, court date and report, so volunteers can stay focused on the youth they advocate for.</p>
@@ -259,7 +259,7 @@
              ["How do people get an account?", "Accounts are invite-only, so there's no public sign-up. Admins invite staff, and admins or supervisors invite volunteers by email."],
              ["Can we use our own court report template?", "Yes. An admin can upload your program's Word template in settings, and court report drafts are then filled in from it. Until you upload one, a default template is used."],
              ["Does it work on a phone?", "Yes. It runs in the browser on a phone, tablet or computer, with nothing to install."],
-             ["What does it cost?", "CASA Volunteer Tracker is free, open-source software from Ruby for Good, a nonprofit. For hosting arrangements, email us at casa@rubyforgood.org."],
+             ["What does it cost?", "CASA Volunteer Tracker is free software from Ruby for Good, a nonprofit. To set it up for your program, email us at casa@rubyforgood.org."],
              ["How do we get started?", "Email casa@rubyforgood.org with a little about your program, and we'll be in touch about next steps."]
            ] %>
         <% faqs.each do |question, answer| %>

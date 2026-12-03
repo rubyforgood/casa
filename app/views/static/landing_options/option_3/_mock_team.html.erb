@@ -2,7 +2,7 @@
 <div class="lp3-mock divide-y divide-slate-100 overflow-hidden" aria-hidden="true">
   <% [["bi-envelope-paper", "bg-peach", "Invite a volunteer", "Sends an email invitation"],
       ["bi-person-plus", "bg-sage", "Assign a volunteer", "Unassigned case · court date next month"],
-      ["bi-filetype-csv", "bg-sky", "Case contacts report", "CSV · any date range"]].each do |icon, tone, title, sub| %>
+      ["bi-file-earmark-spreadsheet", "bg-sky", "Case contacts report", "Spreadsheet · any date range"]].each do |icon, tone, title, sub| %>
     <div class="flex items-center gap-3 px-4 py-3">
       <span class="grid size-9 shrink-0 place-items-center rounded-lg <%= {"bg-peach" => "bg-orange-100 text-orange-800", "bg-sage" => "bg-emerald-100 text-emerald-800", "bg-sky" => "bg-sky-100 text-sky-800"}[tone] %>"><i class="bi <%= icon %>"></i></span>
       <div class="min-w-0 flex-1">
