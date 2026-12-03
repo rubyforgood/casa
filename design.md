@@ -2031,6 +2031,7 @@ its job (persuade a CASA program, get a volunteer to "Log in") and its weight bu
   in for the volunteer: `lp3-sunflower` (on the ground) and `lp3-sunpot` (in a terracotta pot, for
   desks and tables) in `option_3/_sprite.html.erb`. Keep it to a few flowers per scene, never a person,
   and keep the product card beside each scene as the proof of what the app does.
+- **The "Get started" call to action opens a dialog, never a jump to the page bottom** (Storybook, option 3). Header, hero and story-end buttons are links to `#contact` that the `lp3-dialog` Stimulus controller turns into a native `<dialog>` (centered card from `sm` up, bottom sheet on phones), so without JavaScript they still scroll to the contact section. It lists what to email (program name, first admin's name and email; address and volunteer count optional, because the app only needs the first two to create an organization and invite its first admin), the address with a Copy button, an "Open in my email app" link with a pre-filled subject and body, and "Copy the email template" for webmail users. Copy buttons ship `hidden` and show only where the Clipboard API exists. The closing section's button uses the same pre-filled `mailto:`. Do not add a registration link: there is no public sign-up (ADR 0002).
 - **Buttons on dark or brand surfaces** use `button_classes(:inverse)` / `(:inverse_outline)`
   (see Buttons), never a hand-rolled white button.
 - **Spec-locked content** (any landing page must keep it): the visible "Log in" link to

@@ -16,7 +16,7 @@ RSpec.describe "landing page options", type: :system do
       it "keeps the log in entry point and the contact email" do
         expect(page).to have_link("Log in", href: new_user_session_path)
         expect(page).to have_text(/Want to use (CASA Hub|the CASA volunteer tracking app)\?/)
-        expect(page).to have_css("a[href='mailto:casa@rubyforgood.org?Subject=CASA%20Interest']")
+        expect(page).to have_css("a[href^='mailto:casa@rubyforgood.org']")
       end
 
       it "lists only the organizations that have logos" do
@@ -42,6 +42,29 @@ RSpec.describe "landing page options", type: :system do
       ensure
         page.driver.browser.manage.window.resize_to(1280, 1900)
       end
+    end
+  end
+
+  describe "option 3 get started dialog", :js do
+    before { visit landing_preview_path(option: 3) }
+
+    it "opens in place from the hero, says what to send and closes with Escape" do
+      within("main") { click_link "Get started", match: :first }
+      expect(page).to have_css("dialog[open]")
+      within("dialog") do
+        expect(page).to have_text "Get started with CASA Hub"
+        expect(page).to have_text "The name and email of your first admin"
+        expect(page).to have_link("Open in my email app", href: /\Amailto:casa@rubyforgood\.org\?subject=CASA%20Hub%20for%20%5Byour%20program%5D&body=.*first%20admin/i)
+      end
+      expect(page).to have_current_path(landing_preview_path(option: 3))
+      page.driver.browser.action.send_keys(:escape).perform
+      expect(page).to have_no_css("dialog[open]")
+    end
+
+    it "is axe clean while open" do
+      within("main") { click_link "Get started", match: :first }
+      expect(page).to have_css("dialog[open]")
+      expect(page).to be_axe_clean
     end
   end
 end

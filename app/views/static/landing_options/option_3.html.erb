@@ -8,7 +8,10 @@
   <link rel="preload" href="/vendor/lp3-fraunces/fraunces-latin-soft-normal.woff2" as="font" type="font/woff2" crossorigin>
 <% end %>
 <%
-  mailto = "mailto:casa@rubyforgood.org?Subject=CASA%20Interest"
+  mail_subject = "CASA Hub for [your program]"
+  mail_body = "Hello,\n\nWe'd like to set up CASA Hub for our program.\n\nProgram name:\nFirst admin's name:\nFirst admin's email:\n\nOptional:\nProgram address:\nNumber of volunteers:\n"
+  mailto = "mailto:casa@rubyforgood.org?subject=#{ERB::Util.url_encode(mail_subject)}&body=#{ERB::Util.url_encode(mail_body)}"
+  mail_template = "Subject: #{mail_subject}\n\n#{mail_body}"
   partial = "static/landing_options/option_3"
   chapters = [
     {n: 1, id: "chapter-1", color: "peach", side: "left", title: "A first visit", topic: "case contacts",
@@ -52,6 +55,8 @@
 %>
 <%= render "#{partial}/sprite" %>
 
+<div data-controller="lp3-dialog">
+
 <header class="lp3-header sticky top-0 z-50 border-b border-(--lp3-line)">
   <div class="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:h-[4.5rem] lg:px-8">
     <%= link_to root_path, class: "lp3-focus mr-auto flex min-w-0 items-center gap-2 text-(--lp3-ink) sm:gap-2.5", aria: {label: "CASA Hub"} do %>
@@ -71,7 +76,7 @@
     </nav>
     <div class="flex shrink-0 items-center gap-2 lg:ml-4">
       <%= link_to "Log in", new_user_session_path, class: button_classes(:secondary) %>
-      <%= link_to "Get started", "#contact", class: button_classes(:primary) %>
+      <%= link_to "Get started", "#contact", class: button_classes(:primary), data: {action: "lp3-dialog#open"} %>
     </div>
   </div>
   <div class="lp3-progress" aria-hidden="true"></div>
@@ -86,7 +91,7 @@
       <h1 id="lp3-hero-title" class="lp3-display lp3-h1 font-semibold text-(--lp3-ink) sm:mt-5">A year of showing up, one visit at a time</h1>
       <p class="lp3-lede mx-auto mt-5 max-w-[44rem] text-(--lp3-body)">CASA Hub brings every visit, court date, note and report together in one place, so volunteers can stay focused on the youth they support.</p>
       <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
-        <%= link_to "#contact", class: button_classes(:primary) do %>Get started <i class="bi bi-arrow-down-short text-lg" aria-hidden="true"></i><% end %>
+        <%= link_to "#contact", class: button_classes(:primary), data: {action: "lp3-dialog#open"} do %>Get started <i class="bi bi-arrow-down-short text-lg" aria-hidden="true"></i><% end %>
         <%= link_to "Log in", new_user_session_path, class: button_classes(:secondary) %>
       </div>
       <p class="mt-4 text-sm text-(--lp3-muted)">Built with love by <a class="lp3-focus font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800" href="https://rubyforgood.org/">Ruby for Good</a>.</p>
@@ -133,7 +138,7 @@
               <h3 id="lp3-end-title" class="lp3-display lp3-h2 font-semibold text-(--lp3-ink)">The end… or the beginning</h3>
               <p class="lp3-lede mx-auto mt-4 max-w-xl text-(--lp3-body)">Every youth's story keeps going after the last page, and so does the work of showing up for them. If your CASA program is ready for a calmer way to keep track, we'd love to hear from you.</p>
               <div class="mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
-                <%= link_to "Get started", "#contact", class: button_classes(:primary) %>
+                <%= link_to "Get started", "#contact", class: button_classes(:primary), data: {action: "lp3-dialog#open"} %>
                 <a href="#inside" class="<%= ghost_class %>">See what's inside <i class="bi bi-arrow-down-short" aria-hidden="true"></i></a>
               </div>
             </div>
@@ -282,7 +287,7 @@
         <p class="lp3-lede mt-4 text-(--lp3-body)">There's no public sign-up, so every account starts with an invitation.</p>
       </div>
       <ol class="mt-12 grid gap-6 lg:grid-cols-3">
-        <% [["Tell us about your program", "Email us, and we'll set up your organization and its first admin."],
+        <% [["Tell us about your program", "Email us your program's name and the name and email of your first admin, and we'll set up your organization."],
             ["Invite your team", "Admins and supervisors invite staff and volunteers by email."],
             ["Start logging", "Everyone sets a password from their invitation and logs in."]].each_with_index do |(title, text), i| %>
           <li class="rounded-[1.25rem] bg-white p-6 shadow-[0_1px_2px_rgb(36_28_77/0.06),0_18px_40px_-22px_rgb(36_28_77/0.35)] sm:p-7">
@@ -316,7 +321,7 @@
     <div class="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
       <p class="text-sm font-semibold text-(--lp3-night-text)">Your program's next chapter</p>
       <h2 id="lp3-contact-title" class="lp3-display lp3-h2 mt-3 font-semibold text-white">Want to use CASA Hub?</h2>
-      <p class="lp3-lede mx-auto mt-5 max-w-xl text-(--lp3-night-text)">Tell us about your program and what your team needs, and we'll be in touch.</p>
+      <p class="lp3-lede mx-auto mt-5 max-w-xl text-(--lp3-night-text)">Email us your program's name and the name and email of your first admin, and we'll set up your organization and send the invitation.</p>
       <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
         <a href="<%= mailto %>" class="<%= button_classes(:inverse) %>"><i class="bi bi-envelope-heart" aria-hidden="true"></i><span>Get started</span></a>
         <button type="button" class="<%= button_classes(:inverse_outline) %>" data-lp3-copy-target="button" data-action="lp3-copy#copy" data-lp3-copy-text-param="casa@rubyforgood.org" hidden>
@@ -350,3 +355,29 @@
     <p class="mx-auto max-w-6xl px-4 py-6 text-sm sm:px-6 lg:px-8">© <%= Date.current.year %> Ruby for Good</p>
   </div>
 </footer>
+
+  <dialog class="lp3-dialog" data-lp3-dialog-target="dialog" data-action="click->lp3-dialog#backdrop close->lp3-dialog#closed" aria-labelledby="lp3-dialog-title">
+    <div class="lp3-dialog__panel">
+      <button type="button" class="lp3-focus lp3-dialog__close" data-action="lp3-dialog#close" aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+      <h2 id="lp3-dialog-title" class="lp3-display pr-10 text-2xl font-semibold leading-tight text-(--lp3-ink) sm:text-[1.75rem]">Get started with CASA Hub</h2>
+      <p class="mt-3 text-base leading-relaxed text-(--lp3-body)">Email us the following, and we'll set up your organization and send your first admin an invitation:</p>
+      <ul class="mt-3 list-disc space-y-1 pl-5 text-base leading-relaxed text-(--lp3-body)">
+        <li>Your program's name</li>
+        <li>The name and email of your first admin</li>
+        <li class="text-(--lp3-muted)">Optional: your address and number of volunteers</li>
+      </ul>
+      <div class="mt-5 flex items-center gap-2 rounded-xl border border-(--lp3-line) bg-(--lp3-cream) py-2 pl-4 pr-2">
+        <span class="min-w-0 flex-1 break-all font-semibold text-(--lp3-ink)">casa@rubyforgood.org</span>
+        <button type="button" class="<%= button_classes(:secondary) %> lp3-dialog__copy" hidden data-lp3-dialog-target="copy" data-action="lp3-dialog#copy" data-lp3-dialog-text-param="casa@rubyforgood.org" data-lp3-dialog-what-param="Email address">
+          <i class="bi bi-copy" aria-hidden="true"></i><span data-label>Copy</span>
+        </button>
+      </div>
+      <a href="<%= mailto %>" class="<%= button_classes(:primary) %> mt-4 w-full justify-center"><i class="bi bi-envelope-heart" aria-hidden="true"></i>Open in my email app</a>
+      <p class="mt-4 text-center text-sm">
+        <button type="button" class="lp3-focus lp3-dialog__copy font-semibold text-brand-700 underline underline-offset-4 hover:text-brand-800" hidden data-lp3-dialog-target="copy" data-action="lp3-dialog#copy" data-lp3-dialog-text-param="<%= mail_template %>" data-lp3-dialog-what-param="Email template"><span data-label>Copy the email template</span></button>
+      </p>
+      <p class="mt-3 text-center text-sm text-(--lp3-muted)">Already invited? Check your email for your invitation.</p>
+      <p class="sr-only" role="status" data-lp3-dialog-target="status"></p>
+    </div>
+  </dialog>
+</div>
