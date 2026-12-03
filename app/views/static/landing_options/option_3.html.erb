@@ -2,7 +2,7 @@
     youth they advocate for, chapter by chapter, illustrated with original inline SVG (partials in
     option_3/). Styles: app/assets/stylesheets/landing/option_3.css (scoped .lp3). Behaviour:
     app/javascript/landing/option_3.js (lp3- Stimulus controllers). %>
-<% content_for :title, "CASA Volunteer Tracker · A year of showing up, one visit at a time" %>
+<% content_for :title, "CASA Hub · A year of showing up, one visit at a time" %>
 <% content_for :body_class, "lp3 font-sans antialiased bg-(--lp3-paper) text-(--lp3-body)" %>
 <% content_for :head do %>
   <link rel="preload" href="/vendor/lp3-fraunces/fraunces-latin-soft-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -54,11 +54,11 @@
 
 <header class="lp3-header sticky top-0 z-50 border-b border-(--lp3-line)">
   <div class="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:h-[4.5rem] lg:px-8">
-    <%= link_to root_path, class: "lp3-focus mr-auto flex min-w-0 items-center gap-2 text-(--lp3-ink) sm:gap-2.5", aria: {label: "CASA Volunteer Tracker"} do %>
+    <%= link_to root_path, class: "lp3-focus mr-auto flex min-w-0 items-center gap-2 text-(--lp3-ink) sm:gap-2.5", aria: {label: "CASA Hub"} do %>
       <%= render "#{partial}/mark", css: "size-9 shrink-0" %>
       <span class="lp3-display font-semibold leading-none max-[379px]:sr-only">
         <span class="block text-[1.0625rem] sm:inline sm:text-xl">CASA</span>
-        <span class="block text-[0.8125rem] sm:inline sm:text-xl">Volunteer Tracker</span>
+        <span class="block text-[0.8125rem] sm:inline sm:text-xl">Hub</span>
       </span>
     <% end %>
     <nav aria-label="Page sections" class="hidden lg:block">
@@ -84,7 +84,7 @@
         <i class="bi bi-book-half" aria-hidden="true"></i>Open-source software for CASA programs
       </p>
       <h1 id="lp3-hero-title" class="lp3-display lp3-h1 font-semibold text-(--lp3-ink) sm:mt-5">A year of showing up, one visit at a time</h1>
-      <p class="lp3-lede mx-auto mt-5 max-w-[44rem] text-(--lp3-body)">CASA Volunteer Tracker helps CASA programs keep track of every visit, court date and report, so volunteers can stay focused on the youth they support.</p>
+      <p class="lp3-lede mx-auto mt-5 max-w-[44rem] text-(--lp3-body)">CASA Hub helps CASA programs keep track of every visit, court date and report, so volunteers can stay focused on the youth they support.</p>
       <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
         <%= link_to "#contact", class: button_classes(:primary) do %>Get in touch <i class="bi bi-arrow-down-short text-lg" aria-hidden="true"></i><% end %>
         <%= link_to "Log in", new_user_session_path, class: button_classes(:secondary) %>
@@ -100,7 +100,7 @@
       <div class="mx-auto max-w-2xl text-center">
         <p class="text-sm font-semibold text-(--lp3-peach-text)">The story</p>
         <h2 id="lp3-story-title" class="lp3-display lp3-h2 mt-3 font-semibold text-(--lp3-ink)">A year in five chapters</h2>
-        <p class="lp3-lede mt-4 text-(--lp3-body)">Every advocate's year is different, but the shape is familiar: a first hello, steady check-ins, court dates and a future to plan for. Here is where CASA Volunteer Tracker helps.</p>
+        <p class="lp3-lede mt-4 text-(--lp3-body)">Every advocate's year is different, but the shape is familiar: a first hello, steady check-ins, court dates and a future to plan for. Here is where CASA Hub helps.</p>
       </div>
 
       <nav class="lp3-contents relative mx-auto mt-10 max-w-xl rounded-[1.75rem] bg-white px-5 py-6 shadow-[0_1px_2px_rgb(36_28_77/0.06),0_18px_40px_-22px_rgb(36_28_77/0.35)] ring-1 ring-(--lp3-line) sm:px-8 sm:py-7" aria-labelledby="lp3-contents-title">
@@ -255,11 +255,11 @@
       </div>
       <div class="lp3-faq divide-y divide-(--lp3-line) border-y border-(--lp3-line)">
         <% faqs = [
-             ["Who is CASA Volunteer Tracker for?", "CASA programs: the volunteers who advocate for children and youth in foster care, the supervisors who support them and the admins who run the program. It was first built with a CASA program in Prince George's County, Maryland."],
+             ["Who is CASA Hub for?", "CASA programs: the volunteers who advocate for children and youth in foster care, the supervisors who support them and the admins who run the program. It was first built with a CASA program in Prince George's County, Maryland."],
              ["How do people get an account?", "Accounts are invite-only, so there's no public sign-up. Admins invite staff, and admins or supervisors invite volunteers by email."],
              ["Can we use our own court report template?", "Yes. An admin can upload your program's Word template in settings, and court report drafts are then filled in from it. Until you upload one, a default template is used."],
              ["Does it work on a phone?", "Yes. It runs in the browser on a phone, tablet or computer, with nothing to install."],
-             ["What does it cost?", "CASA Volunteer Tracker is open-source software from Ruby for Good, a nonprofit. To set it up for your program, email us at casa@rubyforgood.org."],
+             ["What does it cost?", "CASA Hub is open-source software from Ruby for Good, a nonprofit. To set it up for your program, email us at casa@rubyforgood.org."],
              ["How do we get started?", "Email casa@rubyforgood.org with a little about your program, and we'll be in touch about next steps."]
            ] %>
         <% faqs.each do |question, answer| %>
@@ -295,7 +295,7 @@
     </svg>
     <div class="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
       <p class="text-sm font-semibold text-(--lp3-night-text)">Your program's next chapter</p>
-      <h2 id="lp3-contact-title" class="lp3-display lp3-h2 mt-3 font-semibold text-white">Want to use the CASA volunteer tracking app?</h2>
+      <h2 id="lp3-contact-title" class="lp3-display lp3-h2 mt-3 font-semibold text-white">Want to use CASA Hub?</h2>
       <p class="lp3-lede mx-auto mt-5 max-w-xl text-(--lp3-night-text)">Tell us about your program and what your team needs, and we'll be in touch.</p>
       <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
         <a href="<%= mailto %>" class="<%= button_classes(:inverse) %>"><i class="bi bi-envelope-heart" aria-hidden="true"></i><span class="lp3-email">casa@rubyforgood.org</span></a>
@@ -314,7 +314,7 @@
     <div class="max-w-sm">
       <p class="flex items-center gap-2.5 text-white">
         <%= render "#{partial}/mark", css: "size-8 shrink-0" %>
-        <span class="lp3-display text-lg font-semibold">CASA Volunteer Tracker</span>
+        <span class="lp3-display text-lg font-semibold">CASA Hub</span>
       </p>
       <p class="mt-3 text-sm leading-relaxed">Built with love by <a class="lp3-focus font-medium text-white underline underline-offset-4 hover:text-(--lp3-peach-soft)" href="https://rubyforgood.org/">Ruby for Good</a>.</p>
     </div>

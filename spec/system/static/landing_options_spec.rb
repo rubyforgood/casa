@@ -15,7 +15,7 @@ RSpec.describe "landing page options", type: :system do
 
       it "keeps the log in entry point and the contact email" do
         expect(page).to have_link("Log in", href: new_user_session_path)
-        expect(page).to have_text "Want to use the CASA volunteer tracking app?"
+        expect(page).to have_text "Want to use CASA Hub?"
         expect(page).to have_link("casa@rubyforgood.org", href: "mailto:casa@rubyforgood.org?Subject=CASA%20Interest")
       end
 

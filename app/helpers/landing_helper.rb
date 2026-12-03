@@ -9,7 +9,7 @@ module LandingHelper
     data = {
       "@context" => "https://schema.org",
       "@type" => "SoftwareApplication",
-      "name" => "CASA Volunteer Tracker",
+      "name" => "CASA Hub",
       "applicationCategory" => "BusinessApplication",
       "operatingSystem" => "Web",
       "url" => root_url,
