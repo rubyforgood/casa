@@ -24,8 +24,9 @@ RUN apt-get update -qq && \
       postgresql-client && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
-# Set production environment
-ENV RAILS_ENV="production" \
+# Set runtime environment (overridable via build arg, e.g. RAILS_ENV=staging)
+ARG RAILS_ENV="production"
+ENV RAILS_ENV="${RAILS_ENV}" \
     BUNDLE_DEPLOYMENT="1" \
     BUNDLE_PATH="/usr/local/bundle" \
     BUNDLE_WITHOUT="development:test"

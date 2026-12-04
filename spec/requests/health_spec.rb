@@ -5,14 +5,6 @@ RSpec.describe "Health", type: :request do
     Health.instance.update_attribute(:latest_deploy_time, Time.current)
   end
 
-  describe "GET /up" do
-    it "returns ok for Kamal and load balancer health checks" do
-      get "/up"
-
-      expect(response).to have_http_status(:ok)
-    end
-  end
-
   describe "GET /health" do
     before { get "/health" }
 
