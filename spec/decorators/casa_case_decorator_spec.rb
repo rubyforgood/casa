@@ -81,6 +81,26 @@ RSpec.describe CasaCaseDecorator do
         expect(subject).to eq(I18n.l(1.week.from_now, format: :full))
       end
     end
+
+    context "with court date scheduled for today in organization timezone" do
+      let(:org) { create(:casa_org, time_zone: "Asia/Tokyo") }
+      let(:casa_case) { create(:casa_case, casa_org: org) }
+      let(:simulated_time) { Time.find_zone!("Asia/Tokyo").local(2026, 11, 23, 10, 0, 0) }
+
+      before do
+        Time.use_zone(org.time_zone_object) do
+          create(:court_date, casa_case: casa_case, date: Time.zone.local(2026, 11, 23, 14, 0, 0))
+        end
+      end
+
+      it "formats today's court date correctly" do
+        travel_to simulated_time do
+          org.with_time_zone do
+            expect(subject).to eq(I18n.l(Time.zone.local(2026, 11, 23, 14, 0, 0), format: :full))
+          end
+        end
+      end
+    end
   end
 
   describe "#emancipation_checklist_count" do

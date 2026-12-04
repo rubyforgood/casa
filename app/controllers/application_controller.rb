@@ -2,6 +2,7 @@ class ApplicationController < ActionController::Base
   # Shown (with a 503, via public/503.html) when Postgres is unreachable -- "connection refused"
   # during a DB restart/maintenance/failover. See ApplicationController#database_unavailable.
   DATABASE_UNAVAILABLE_MESSAGE = "We're having trouble reaching the database, please try again in a minute."
+  DEFAULT_TIME_ZONE = "America/New_York"
 
   include Pundit::Authorization
   include Pagy::Backend
@@ -9,6 +10,7 @@ class ApplicationController < ActionController::Base
   include Users::TimeZone
 
   protect_from_forgery with: :exception
+  around_action :set_organization_time_zone
   before_action :store_user_location!, if: :storable_location?
   before_action :authenticate_user!
   before_action :set_current_user
@@ -121,6 +123,14 @@ class ApplicationController < ActionController::Base
   end
 
   private
+
+  def set_organization_time_zone(&block)
+    if current_organization
+      current_organization.with_time_zone(&block)
+    else
+      Time.use_zone(DEFAULT_TIME_ZONE, &block)
+    end
+  end
 
   # Allows us to not specify respond_to formats in json-only controller or action.
   # Same behavior as when a request format is not defined in a respond_to block.

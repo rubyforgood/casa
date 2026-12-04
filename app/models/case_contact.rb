@@ -11,6 +11,7 @@ class CaseContact < ApplicationRecord
     :volunteer_address_city, :volunteer_address_state, :volunteer_address_zip,
     :reimbursement_volunteer_id
   before_validation :compose_volunteer_address
+  before_validation :normalize_occurred_at_to_organization_time_zone
 
   validates :contact_made, inclusion: {in: [true, false], message: :must_be_true_or_false}
   validates :miles_driven, numericality: {greater_than_or_equal_to: 0, less_than: 10000}
@@ -23,11 +24,9 @@ class CaseContact < ApplicationRecord
     message: "can't be prior to #{I18n.l(MINIMUM_DATE)}",
     allow_nil: true
   }
-  # NOTE: 'extra' day is a temporary fix for user selecting current date, but this validation failing
-  # NOTE: a lambda so the cutoff is evaluated per-validation, not frozen at class-load time (which
-  # made specs flaky when the class first loaded under travel_to a past date).
+  # NOTE: a lambda so the cutoff tracks the organization's current local date.
   validates :occurred_at, comparison: {
-    less_than: -> { Time.zone.tomorrow + 1.day },
+    less_than: ->(record) { record.occurred_at_future_cutoff },
     message: :cant_be_future,
     allow_nil: true
   }
@@ -123,7 +122,23 @@ class CaseContact < ApplicationRecord
     where("occurred_at >= ?", start_date) if start_date.present?
   }
   scope :occurred_ending_at, ->(end_date = nil) {
-    where("occurred_at <= ?", end_date) if end_date.present?
+    next if end_date.blank?
+
+    bound =
+      if end_date.instance_of?(Date)
+        Time.zone.local(end_date.year, end_date.month, end_date.day).end_of_day
+      elsif end_date.is_a?(String) && /\A\d{4}-\d{2}-\d{2}\z/.match?(end_date)
+        begin
+          parsed = Date.iso8601(end_date)
+          Time.zone.local(parsed.year, parsed.month, parsed.day).end_of_day
+        rescue Date::Error
+          end_date
+        end
+      else
+        end_date
+      end
+
+    where("occurred_at <= ?", bound)
   }
   scope :created_max_ago, ->(time_range = nil) {
     where("case_contacts.created_at > ?", time_range) if time_range.present?
@@ -392,6 +407,30 @@ class CaseContact < ApplicationRecord
 
   def casa_org_any_expenses_enabled?
     creator.casa_org.additional_expenses_enabled || creator.casa_org.show_driving_reimbursement
+  end
+
+  def occurred_at_future_cutoff
+    Time.current.in_time_zone(organization_time_zone).beginning_of_day + 1.day
+  end
+
+  def organization_time_zone
+    casa_case&.casa_org&.time_zone_object ||
+      creator&.casa_org&.time_zone_object ||
+      Time.zone
+  end
+
+  private
+
+  def normalize_occurred_at_to_organization_time_zone
+    return if occurred_at.blank? || !occurred_at_changed?
+
+    zone = organization_time_zone
+    return if Time.zone == zone
+
+    if occurred_at.hour == 0 && occurred_at.min == 0 && occurred_at.sec == 0 && occurred_at.nsec == 0
+      cal_date = occurred_at.to_date
+      self.occurred_at = zone.local(cal_date.year, cal_date.month, cal_date.day)
+    end
   end
 
   private_class_method def self.sorted_by_params

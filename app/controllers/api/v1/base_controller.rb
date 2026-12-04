@@ -1,3 +1,7 @@
+# Note: Api::V1::BaseController inherits from ActionController::API, not ApplicationController.
+# Consequently, it does not receive the around_action :set_organization_time_zone callback
+# and continues to execute in Rails' default UTC context. Any future date-sensitive API business
+# logic will require an explicit integration with the shared organization-timezone context.
 class Api::V1::BaseController < ActionController::API
   rescue_from ActiveRecord::RecordNotFound, with: :not_found
   before_action :authenticate_user!, except: [:create, :destroy]

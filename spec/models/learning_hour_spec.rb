@@ -102,4 +102,200 @@ RSpec.describe LearningHour, type: :model do
       end
     end
   end
+
+  describe "organization-aware date validation and normalization" do
+    let(:org_time_zone) { "America/Los_Angeles" }
+    let(:candidate_date) { nil }
+    let(:casa_org) { create(:casa_org, time_zone: org_time_zone) }
+    let(:user) { create(:user, casa_org: casa_org) }
+    let(:learning_hour_type) { create(:learning_hour_type) }
+
+    subject(:learning_hour) do
+      build(:learning_hour, user: user, learning_hour_type: learning_hour_type, occurred_at: candidate_date, duration_hours: 1, duration_minutes: 0)
+    end
+
+    context "when organization is in America/Los_Angeles (UTC-8) in late evening" do
+      let(:org_time_zone) { "America/Los_Angeles" }
+
+      # Frozen local time: 2026-11-24 21:00:00 PST (next day 05:00:00 in UTC)
+      around do |example|
+        travel_to Time.find_zone("America/Los_Angeles").local(2026, 11, 24, 21, 0, 0) do
+          example.run
+        end
+      end
+
+      context "with today's local date (2026-11-24)" do
+        let(:candidate_date) { Date.new(2026, 11, 24) }
+
+        it { is_expected.to be_valid }
+      end
+
+      context "with tomorrow's local date (2026-11-25)" do
+        let(:candidate_date) { Date.new(2026, 11, 25) }
+
+        it "is invalid and attaches error to :date with preserved message" do
+          expect(learning_hour).not_to be_valid
+          expect(learning_hour.errors[:date]).to eq(["cannot be in the future"])
+          expect(learning_hour.errors.full_messages).to include("Date cannot be in the future")
+        end
+      end
+    end
+
+    context "when organization is in Asia/Kolkata (UTC+5:30) in early morning" do
+      let(:org_time_zone) { "Asia/Kolkata" }
+
+      # Frozen local time: 2026-11-25 02:30:00 IST (previous day 21:00:00 in UTC)
+      around do |example|
+        travel_to Time.find_zone("Asia/Kolkata").local(2026, 11, 25, 2, 30, 0) do
+          example.run
+        end
+      end
+
+      it "accepts today's local date (2026-11-25)" do
+        learning_hour.occurred_at = Date.new(2026, 11, 25)
+        expect(learning_hour).to be_valid
+      end
+
+      it "rejects tomorrow's local date (2026-11-26)" do
+        learning_hour.occurred_at = Date.new(2026, 11, 26)
+        expect(learning_hour).not_to be_valid
+        expect(learning_hour.errors[:date]).to eq(["cannot be in the future"])
+      end
+    end
+
+    context "when organization is in Asia/Tokyo (UTC+9) in early morning" do
+      let(:org_time_zone) { "Asia/Tokyo" }
+
+      # Frozen local time: 2026-11-25 01:00:00 JST (previous day 16:00:00 in UTC)
+      around do |example|
+        travel_to Time.find_zone("Asia/Tokyo").local(2026, 11, 25, 1, 0, 0) do
+          example.run
+        end
+      end
+
+      context "with today's local date (2026-11-25)" do
+        let(:candidate_date) { Date.new(2026, 11, 25) }
+
+        it "is valid, fixing the positive UTC offset bug" do
+          expect(learning_hour).to be_valid
+        end
+      end
+
+      context "with tomorrow's local date (2026-11-26)" do
+        let(:candidate_date) { Date.new(2026, 11, 26) }
+
+        it "is invalid" do
+          expect(learning_hour).not_to be_valid
+          expect(learning_hour.errors[:date]).to eq(["cannot be in the future"])
+        end
+      end
+    end
+
+    context "when multiple organizations are evaluated at the exact same frozen UTC instant" do
+      # Frozen instant: 2026-11-24 20:00:00 UTC
+      # Tokyo (UTC+9): 2026-11-25 05:00:00 JST (today: 2026-11-25)
+      # LA (UTC-8):    2026-11-24 12:00:00 PST (today: 2026-11-24)
+      around do |example|
+        travel_to Time.utc(2026, 11, 24, 20, 0, 0) do
+          example.run
+        end
+      end
+
+      let(:org_tokyo) { create(:casa_org, time_zone: "Asia/Tokyo") }
+      let(:org_la) { create(:casa_org, time_zone: "America/Los_Angeles") }
+      let(:user_tokyo) { create(:user, casa_org: org_tokyo) }
+      let(:user_la) { create(:user, casa_org: org_la) }
+      let(:candidate_date) { Date.new(2026, 11, 25) }
+
+      it "accepts 2026-11-25 for Tokyo (today) and rejects it for LA (tomorrow)" do
+        lh_tokyo = build(:learning_hour, user: user_tokyo, learning_hour_type: learning_hour_type, occurred_at: candidate_date, duration_hours: 1, duration_minutes: 0)
+        lh_la = build(:learning_hour, user: user_la, learning_hour_type: learning_hour_type, occurred_at: candidate_date, duration_hours: 1, duration_minutes: 0)
+
+        expect(lh_tokyo).to be_valid
+        expect(lh_la).not_to be_valid
+        expect(lh_la.errors[:date]).to eq(["cannot be in the future"])
+      end
+    end
+
+    context "when caller is in an explicit UTC context outside a request" do
+      around do |example|
+        Time.use_zone("UTC") do
+          travel_to Time.utc(2026, 11, 24, 12, 0, 0) do
+            example.run
+          end
+        end
+      end
+
+      it "evaluates against the organization association timezone when present" do
+        lh = build(:learning_hour, user: user, learning_hour_type: learning_hour_type, occurred_at: "2026-11-24", duration_hours: 1, duration_minutes: 0)
+        expect(lh).to be_valid
+      end
+
+      it "respects explicit UTC context when user association is missing" do
+        lh = build(:learning_hour, user: nil, learning_hour_type: learning_hour_type, occurred_at: Date.new(2026, 11, 24), duration_hours: 1, duration_minutes: 0)
+        lh.valid?
+        expect(lh.errors[:date]).to be_empty
+
+        lh.occurred_at = Date.new(2026, 11, 25)
+        lh.valid?
+        expect(lh.errors[:date]).to eq(["cannot be in the future"])
+      end
+    end
+
+    context "when user association is missing" do
+      subject(:unassociated_hour) do
+        build(:learning_hour, user: nil, learning_hour_type: learning_hour_type, occurred_at: Date.current, duration_hours: 1, duration_minutes: 0)
+      end
+
+      it "safely falls back without raising NoMethodError" do
+        expect { unassociated_hour.valid? }.not_to raise_error
+      end
+    end
+
+    context "when organization has nil or invalid timezone" do
+      let(:casa_org) { build_stubbed(:casa_org, time_zone: nil) }
+      let(:user) { build_stubbed(:user, casa_org: casa_org) }
+
+      it "falls back to America/New_York via time_zone_object" do
+        expect(learning_hour.organization_time_zone.name).to eq("America/New_York")
+      end
+    end
+
+    describe "date-only assignment, persistence, and reload behavior" do
+      let(:org_time_zone) { "America/Los_Angeles" }
+
+      around do |example|
+        Time.use_zone("UTC") do
+          travel_to Time.utc(2026, 11, 24, 14, 0, 0) do
+            example.run
+          end
+        end
+      end
+
+      it "normalizes date-only values to organization midnight and prevents reload drift" do
+        lh = create(:learning_hour, user: user, learning_hour_type: learning_hour_type, occurred_at: "2026-11-20", duration_hours: 1, duration_minutes: 0)
+        reloaded = LearningHour.find(lh.id)
+
+        expect(reloaded.occurred_at.in_time_zone(casa_org.time_zone_object).to_date).to eq(Date.new(2026, 11, 20))
+        expect(reloaded.occurred_at.in_time_zone(casa_org.time_zone_object).hour).to eq(0)
+        expect(reloaded.occurred_at.in_time_zone(casa_org.time_zone_object).min).to eq(0)
+      end
+
+      it "preserves non-midnight timestamps untouched" do
+        timestamp = Time.utc(2026, 11, 20, 14, 30, 45)
+        lh = create(:learning_hour, user: user, learning_hour_type: learning_hour_type, occurred_at: timestamp, duration_hours: 1, duration_minutes: 0)
+        reloaded = LearningHour.find(lh.id)
+
+        expect(reloaded.occurred_at).to eq(timestamp)
+      end
+
+      it "preserves midnight timestamps with non-zero nanoseconds untouched" do
+        timestamp_with_nsec = Time.utc(2026, 11, 20, 0, 0, 0, 500)
+        lh = build(:learning_hour, user: user, learning_hour_type: learning_hour_type, occurred_at: timestamp_with_nsec, duration_hours: 1, duration_minutes: 0)
+        lh.valid?
+
+        expect(lh.occurred_at.nsec).to be > 0
+      end
+    end
+  end
 end

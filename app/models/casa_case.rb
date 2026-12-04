@@ -83,9 +83,12 @@ class CasaCase < ApplicationRecord
     where("EXTRACT(month from birth_month_year_youth) = ?", DateTime.now.next_month.month)
   }
 
-  scope :due_date_passed, -> {
-    # No more future court dates
-    where.not(id: CourtDate.where("date >= ?", Date.today).pluck(:casa_case_id))
+  scope :due_date_passed, ->(as_of = nil) {
+    # No more future court dates according to the organization's local calendar day
+    zone = proxy_association.owner.time_zone_object if respond_to?(:proxy_association) && proxy_association&.owner.is_a?(CasaOrg)
+    zone ||= Time.zone || Time.find_zone("America/New_York")
+    cutoff = as_of ? as_of.in_time_zone(zone).beginning_of_day : Time.current.in_time_zone(zone).beginning_of_day
+    where.not(id: CourtDate.where("date >= ?", cutoff).select(:casa_case_id))
   }
 
   scope :is_transitioned, -> {
@@ -153,15 +156,17 @@ class CasaCase < ApplicationRecord
   # includes(:court_dates) actually take effect -- a scoped where/order on the association always
   # issues its own query and silently defeats the preload.
   def next_court_date
-    return court_dates.select { |court_date| court_date.date >= Date.today }.min_by(&:date) if court_dates.loaded?
+    cutoff = court_date_cutoff
+    return court_dates.select { |court_date| court_date.date && court_date.date >= cutoff }.min_by { |cd| [cd.date, cd.id || 0] } if court_dates.loaded?
 
-    court_dates.where("date >= ?", Date.today).order(:date).first
+    court_dates.where("date >= ?", cutoff).order(:date, :id).first
   end
 
   def most_recent_past_court_date
-    return court_dates.select { |court_date| court_date.date < Date.today }.max_by(&:date) if court_dates.loaded?
+    cutoff = court_date_cutoff
+    return court_dates.select { |court_date| court_date.date && court_date.date < cutoff }.max_by { |cd| [cd.date, cd.id || 0] } if court_dates.loaded?
 
-    court_dates.where("date < ?", Date.today).order(:date).last
+    court_dates.where("date < ?", cutoff).order(:date, :id).last
   end
 
   # Where a court report's window starts: the last hearing, because that is the point the next report
@@ -233,6 +238,12 @@ class CasaCase < ApplicationRecord
 
   def should_generate_new_friendly_id?
     case_number_changed? || super
+  end
+
+  private
+
+  def court_date_cutoff
+    (casa_org&.time_zone_now || Time.current).beginning_of_day
   end
 end
 

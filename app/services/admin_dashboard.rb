@@ -33,9 +33,10 @@ class AdminDashboard
   # imminent is the one to staff first. ONE grouped query for the whole set, keeping this class's
   # no-per-case-queries contract (CasaCase#next_court_date would issue one query per row).
   def next_court_dates
+    cutoff = (@casa_org&.time_zone_now || Time.current).beginning_of_day
     @next_court_dates ||= CourtDate
       .where(casa_case_id: needs_attention.map(&:id))
-      .where(date: Date.current..)
+      .where(date: cutoff..)
       .group(:casa_case_id)
       .minimum(:date)
   end

@@ -201,6 +201,42 @@ RSpec.describe CaseContact, type: :model do
 
           it { is_expected.to match_array(case_contacts) }
         end
+
+        context "with a normalized CaseContact in a negative-offset organization" do
+          let(:la_org) { create(:casa_org, time_zone: "America/Los_Angeles") }
+          let(:la_case) { create(:casa_case, casa_org: la_org) }
+          let(:la_user) { create(:user, casa_org: la_org) }
+          let!(:on_date_contact) { create(:case_contact, casa_case: la_case, creator: la_user, occurred_at: "2026-11-20") }
+          let!(:next_day_contact) { create(:case_contact, casa_case: la_case, creator: la_user, occurred_at: "2026-11-21") }
+
+          it "includes the normalized contact for a Date upper bound" do
+            result = described_class.where(id: [on_date_contact.id, next_day_contact.id]).occurred_ending_at(Date.new(2026, 11, 20))
+            expect(result).to contain_exactly(on_date_contact)
+          end
+
+          it "includes the normalized contact for a date-only String upper bound" do
+            result = described_class.where(id: [on_date_contact.id, next_day_contact.id]).occurred_ending_at("2026-11-20")
+            expect(result).to contain_exactly(on_date_contact)
+          end
+        end
+
+        context "with full-day Date vs exact Time upper bounds" do
+          let!(:end_of_day_contact) { create(:case_contact, occurred_at: Time.utc(2026, 11, 20, 23, 59, 59)) }
+          let!(:next_day_midnight_contact) { create(:case_contact, occurred_at: Time.utc(2026, 11, 21, 0, 0, 0)) }
+          let!(:midday_contact) { create(:case_contact, occurred_at: Time.utc(2026, 11, 20, 12, 0, 0)) }
+          let!(:after_midday_contact) { create(:case_contact, occurred_at: Time.utc(2026, 11, 20, 12, 0, 1)) }
+
+          it "includes the full calendar day for a Date upper bound" do
+            scoped = described_class.where(id: [end_of_day_contact.id, next_day_midnight_contact.id, midday_contact.id])
+            expect(scoped.occurred_ending_at(Date.new(2026, 11, 20))).to contain_exactly(midday_contact, end_of_day_contact)
+          end
+
+          it "preserves exact precision for Time and TimeWithZone upper bounds" do
+            scoped = described_class.where(id: [midday_contact.id, after_midday_contact.id, end_of_day_contact.id])
+            expect(scoped.occurred_ending_at(Time.utc(2026, 11, 20, 12, 0, 0))).to contain_exactly(midday_contact)
+            expect(scoped.occurred_ending_at(Time.find_zone("UTC").local(2026, 11, 20, 12, 0, 0))).to contain_exactly(midday_contact)
+          end
+        end
       end
     end
 
@@ -673,6 +709,261 @@ RSpec.describe CaseContact, type: :model do
           case_contact.valid?
           expect(case_contact.errors[:reimbursement_volunteer_id]).to be_present
         end
+      end
+    end
+  end
+
+  describe "organization-aware date validation and normalization" do
+    let(:org_time_zone) { "America/Los_Angeles" }
+    let(:candidate_date) { nil }
+    let(:casa_org) { create(:casa_org, time_zone: org_time_zone) }
+    let(:casa_case) { create(:casa_case, casa_org: casa_org) }
+    let(:creator) { create(:user, casa_org: casa_org) }
+
+    subject(:case_contact) do
+      build(:case_contact, casa_case: casa_case, creator: creator, occurred_at: candidate_date)
+    end
+
+    context "when organization is in America/Los_Angeles (UTC-8)" do
+      let(:org_time_zone) { "America/Los_Angeles" }
+
+      # Frozen local time: 2026-11-24 20:00:00 PST (next day 04:00:00 in UTC)
+      around do |example|
+        Time.use_zone("America/Los_Angeles") do
+          travel_to Time.find_zone("America/Los_Angeles").local(2026, 11, 24, 20, 0, 0) do
+            example.run
+          end
+        end
+      end
+
+      context "with today's local date at 00:01" do
+        let(:candidate_date) { Time.find_zone("America/Los_Angeles").local(2026, 11, 24, 0, 1, 0) }
+
+        it { is_expected.to be_valid }
+      end
+
+      context "with today's local date at 23:59" do
+        let(:candidate_date) { Time.find_zone("America/Los_Angeles").local(2026, 11, 24, 23, 59, 0) }
+
+        it { is_expected.to be_valid }
+      end
+
+      context "with today's form-submitted date string" do
+        let(:candidate_date) { "2026-11-24" }
+
+        it { is_expected.to be_valid }
+      end
+
+      context "with tomorrow's local date at 00:01" do
+        let(:candidate_date) { Time.find_zone("America/Los_Angeles").local(2026, 11, 25, 0, 1, 0) }
+
+        it "is invalid with error on :occurred_at" do
+          expect(case_contact).not_to be_valid
+          expect(case_contact.errors[:occurred_at]).to eq(["can't be in the future"])
+        end
+      end
+
+      context "with tomorrow's form-submitted date string" do
+        let(:candidate_date) { "2026-11-25" }
+
+        it "rejects tomorrow, fixing legacy + 1.day workaround" do
+          expect(case_contact).not_to be_valid
+          expect(case_contact.errors[:occurred_at]).to eq(["can't be in the future"])
+        end
+      end
+
+      context "when draft case contact has nil occurred_at" do
+        let(:candidate_date) { nil }
+
+        it "preserves allow_nil for drafts without raising errors" do
+          contact = build(:case_contact, :started_status, casa_case: casa_case, creator: creator, occurred_at: nil)
+          expect(contact).to be_valid
+          expect(contact.occurred_at).to be_nil
+        end
+      end
+    end
+
+    context "when organization is in Asia/Kolkata (UTC+5:30)" do
+      let(:org_time_zone) { "Asia/Kolkata" }
+
+      # Frozen local time: 2026-11-25 02:30:00 IST (previous day 21:00:00 in UTC)
+      around do |example|
+        Time.use_zone("Asia/Kolkata") do
+          travel_to Time.find_zone("Asia/Kolkata").local(2026, 11, 25, 2, 30, 0) do
+            example.run
+          end
+        end
+      end
+
+      it "accepts today's local date (2026-11-25) even though UTC is on 2026-11-24" do
+        case_contact.occurred_at = "2026-11-25"
+        expect(case_contact).to be_valid
+      end
+
+      it "rejects tomorrow's local date (2026-11-26)" do
+        case_contact.occurred_at = "2026-11-26"
+        expect(case_contact).not_to be_valid
+        expect(case_contact.errors[:occurred_at]).to eq(["can't be in the future"])
+      end
+    end
+
+    context "when organization is in Asia/Tokyo (UTC+9)" do
+      let(:org_time_zone) { "Asia/Tokyo" }
+
+      # Frozen local time: 2026-11-25 00:05:00 JST (previous day 15:05:00 in UTC)
+      around do |example|
+        Time.use_zone("Asia/Tokyo") do
+          travel_to Time.find_zone("Asia/Tokyo").local(2026, 11, 25, 0, 5, 0) do
+            example.run
+          end
+        end
+      end
+
+      it "accepts today's date in Tokyo" do
+        case_contact.occurred_at = "2026-11-25"
+        expect(case_contact).to be_valid
+      end
+
+      it "rejects tomorrow's date in Tokyo" do
+        case_contact.occurred_at = "2026-11-26"
+        expect(case_contact).not_to be_valid
+        expect(case_contact.errors[:occurred_at]).to eq(["can't be in the future"])
+      end
+    end
+
+    context "when multiple organizations are evaluated at the exact same frozen UTC instant" do
+      # Frozen instant: 2026-11-24 20:00:00 UTC
+      # Tokyo (UTC+9): 2026-11-25 05:00:00 JST (today: 2026-11-25)
+      # LA (UTC-8):    2026-11-24 12:00:00 PST (today: 2026-11-24)
+      around do |example|
+        travel_to Time.utc(2026, 11, 24, 20, 0, 0) do
+          example.run
+        end
+      end
+
+      let(:org_tokyo) { create(:casa_org, time_zone: "Asia/Tokyo") }
+      let(:org_la) { create(:casa_org, time_zone: "America/Los_Angeles") }
+      let(:case_tokyo) { create(:casa_case, casa_org: org_tokyo) }
+      let(:case_la) { create(:casa_case, casa_org: org_la) }
+      let(:user_tokyo) { create(:user, casa_org: org_tokyo) }
+      let(:user_la) { create(:user, casa_org: org_la) }
+      let(:candidate_date) { "2026-11-25" }
+
+      it "accepts 2026-11-25 for Tokyo (today) and rejects it for LA (tomorrow)" do
+        contact_tokyo = build(:case_contact, casa_case: case_tokyo, creator: user_tokyo, occurred_at: Time.find_zone("Asia/Tokyo").local(2026, 11, 25))
+        contact_la = build(:case_contact, casa_case: case_la, creator: user_la, occurred_at: Time.find_zone("America/Los_Angeles").local(2026, 11, 25))
+
+        expect(contact_tokyo).to be_valid
+        expect(contact_la).not_to be_valid
+        expect(contact_la.errors[:occurred_at]).to eq(["can't be in the future"])
+      end
+    end
+
+    context "when caller is in an explicit UTC context outside a request" do
+      around do |example|
+        Time.use_zone("UTC") do
+          travel_to Time.utc(2026, 11, 24, 12, 0, 0) do
+            example.run
+          end
+        end
+      end
+
+      it "evaluates against the organization association timezone when present" do
+        contact = build(:case_contact, casa_case: casa_case, creator: creator, occurred_at: "2026-11-24")
+        expect(contact).to be_valid
+      end
+
+      it "respects explicit UTC context when organization association is missing" do
+        contact = build(:case_contact, casa_case: nil, creator: nil, occurred_at: Date.new(2026, 11, 24))
+        contact.valid?
+        expect(contact.errors[:occurred_at]).to be_empty
+
+        contact.occurred_at = Date.new(2026, 11, 25)
+        contact.valid?
+        expect(contact.errors[:occurred_at]).to eq(["can't be in the future"])
+      end
+    end
+
+    context "when organization association is missing" do
+      subject(:unassociated_contact) { build(:case_contact, casa_case: nil, creator: nil, occurred_at: Date.current) }
+
+      it "safely falls back without raising NoMethodError" do
+        expect { unassociated_contact.valid? }.not_to raise_error
+      end
+    end
+
+    context "when organization has nil or invalid timezone" do
+      let(:casa_org) { build_stubbed(:casa_org, time_zone: nil) }
+      let(:creator) { build_stubbed(:user, casa_org: casa_org) }
+      let(:casa_case) { build_stubbed(:casa_case, casa_org: casa_org) }
+
+      it "falls back to America/New_York via time_zone_object" do
+        expect(case_contact.organization_time_zone.name).to eq("America/New_York")
+      end
+    end
+
+    describe "date-only assignment, persistence, and reload behavior" do
+      let(:org_time_zone) { "America/Los_Angeles" }
+
+      # Frozen local time: 2026-11-24 14:00:00 PST (2026-11-24 22:00:00 UTC)
+      around do |example|
+        Time.use_zone("UTC") do
+          travel_to Time.find_zone("America/Los_Angeles").local(2026, 11, 24, 14, 0, 0) do
+            example.run
+          end
+        end
+      end
+
+      it "rejects tomorrow's date-only string ('2026-11-25') in LA even when active zone is UTC" do
+        contact = build(:case_contact, casa_case: casa_case, creator: creator, occurred_at: "2026-11-25")
+
+        expect(contact).not_to be_valid
+        expect(contact.errors[:occurred_at]).to eq(["can't be in the future"])
+      end
+
+      it "accepts today's date-only string ('2026-11-24') under UTC, persists, and reloads in LA without drift" do
+        contact = create(:case_contact, casa_case: casa_case, creator: creator, occurred_at: "2026-11-24")
+        reloaded = CaseContact.find(contact.id)
+
+        expect(reloaded.occurred_at.in_time_zone(casa_org.time_zone_object).to_date).to eq(Date.new(2026, 11, 24))
+        expect(reloaded.occurred_at.in_time_zone(casa_org.time_zone_object).hour).to eq(0)
+        expect(reloaded.occurred_at.in_time_zone(casa_org.time_zone_object).min).to eq(0)
+      end
+
+      it "normalizes exact-midnight date-only values assigned under UTC to organization midnight" do
+        contact = create(:case_contact, casa_case: casa_case, creator: creator, occurred_at: Date.new(2026, 11, 20))
+        reloaded = CaseContact.find(contact.id)
+
+        expect(reloaded.occurred_at.in_time_zone(casa_org.time_zone_object).to_date).to eq(Date.new(2026, 11, 20))
+        expect(reloaded.occurred_at.in_time_zone(casa_org.time_zone_object).hour).to eq(0)
+        expect(reloaded.occurred_at.in_time_zone(casa_org.time_zone_object).min).to eq(0)
+      end
+
+      it "does not reinterpret existing persisted records on reload" do
+        timestamp = Time.utc(2026, 11, 20, 0, 0, 0)
+        contact = create(:case_contact, casa_case: casa_case, creator: creator, occurred_at: Date.new(2026, 11, 20))
+        contact.update_columns(occurred_at: timestamp)
+
+        reloaded = CaseContact.find(contact.id)
+        reloaded.valid?
+
+        expect(reloaded.occurred_at).to eq(timestamp)
+      end
+
+      it "preserves non-midnight timestamps untouched" do
+        timestamp = Time.utc(2026, 11, 20, 14, 30, 45)
+        contact = create(:case_contact, casa_case: casa_case, creator: creator, occurred_at: timestamp)
+        reloaded = CaseContact.find(contact.id)
+
+        expect(reloaded.occurred_at).to eq(timestamp)
+      end
+
+      it "preserves midnight timestamps with non-zero nanoseconds untouched" do
+        timestamp_with_nsec = Time.utc(2026, 11, 20, 0, 0, 0, 500)
+        contact = build(:case_contact, casa_case: casa_case, creator: creator, occurred_at: timestamp_with_nsec)
+        contact.valid?
+
+        expect(contact.occurred_at.nsec).to be > 0
       end
     end
   end

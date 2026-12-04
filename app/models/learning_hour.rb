@@ -4,6 +4,8 @@ class LearningHour < ApplicationRecord
   belongs_to :learning_hour_topic, optional: true
   has_one :casa_org, through: :user
 
+  before_validation :normalize_occurred_at_to_organization_time_zone
+
   validates :duration_minutes, presence: true
   validates :duration_minutes, numericality: {greater_than: 0, message: "and hours (total duration) must be greater than 0"}, if: :zero_duration_hours?
   validates :name, presence: {message: "/ Title cannot be blank"}
@@ -53,6 +55,12 @@ class LearningHour < ApplicationRecord
       .order("users.display_name")
   }
 
+  def organization_time_zone
+    user&.casa_org&.time_zone_object ||
+      casa_org&.time_zone_object ||
+      Time.zone
+  end
+
   private
 
   def zero_duration_hours?
@@ -62,13 +70,29 @@ class LearningHour < ApplicationRecord
   def occurred_at_not_in_future
     return false if !occurred_at
 
-    if occurred_at > Date.today
+    zone = organization_time_zone
+    org_today = Time.current.in_time_zone(zone).to_date
+    entry_date = occurred_at.in_time_zone(zone).to_date
+
+    if entry_date > org_today
       errors.add(:date, "cannot be in the future")
     end
   end
 
+  def normalize_occurred_at_to_organization_time_zone
+    return if occurred_at.blank? || !occurred_at_changed?
+
+    zone = organization_time_zone
+    return if Time.zone == zone
+
+    if occurred_at.hour == 0 && occurred_at.min == 0 && occurred_at.sec == 0 && occurred_at.nsec == 0
+      cal_date = occurred_at.to_date
+      self.occurred_at = zone.local(cal_date.year, cal_date.month, cal_date.day)
+    end
+  end
+
   def user_org_learning_topic_enable?
-    user.casa_org.learning_topic_active
+    user&.casa_org&.learning_topic_active
   end
 end
 

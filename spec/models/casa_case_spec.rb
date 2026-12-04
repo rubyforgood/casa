@@ -96,6 +96,173 @@ RSpec.describe CasaCase, type: :model do
 
         it { is_expected.not_to include(casa_case) }
       end
+
+      context "with organization in America/Los_Angeles (negative UTC offset)" do
+        let(:org_la) { create(:casa_org, time_zone: "America/Los_Angeles") }
+        let(:case_today) { create(:casa_case, casa_org: org_la) }
+        let(:case_yesterday) { create(:casa_case, casa_org: org_la) }
+
+        # Local evening (5:00 PM PST on 2026-11-23) -> UTC has advanced to 2026-11-24 01:00:00
+        let(:simulated_time) { Time.find_zone!("America/Los_Angeles").local(2026, 11, 23, 17, 0, 0) }
+
+        before do
+          Time.use_zone(org_la.time_zone_object) do
+            create(:court_date, casa_case: case_today, date: Time.zone.local(2026, 11, 23, 9, 0, 0))
+            create(:court_date, casa_case: case_yesterday, date: Time.zone.local(2026, 11, 22, 14, 0, 0))
+          end
+        end
+
+        it "treats hearings scheduled for the local calendar date as active even when UTC is tomorrow" do
+          travel_to simulated_time do
+            org_la.with_time_zone do
+              results = org_la.casa_cases.due_date_passed
+              expect(results).to include(case_yesterday)
+              expect(results).not_to include(case_today)
+            end
+          end
+        end
+      end
+
+      context "with organization in Asia/Kolkata (half-hour positive UTC offset)" do
+        let(:org_kolkata) { create(:casa_org, time_zone: "Asia/Kolkata") }
+        let(:case_today) { create(:casa_case, casa_org: org_kolkata) }
+        let(:case_yesterday) { create(:casa_case, casa_org: org_kolkata) }
+
+        # Local early morning (2:00 AM IST on 2026-11-23) -> UTC is 2026-11-22 20:30:00 (yesterday in UTC)
+        let(:simulated_time) { Time.find_zone!("Asia/Kolkata").local(2026, 11, 23, 2, 0, 0) }
+
+        before do
+          Time.use_zone(org_kolkata.time_zone_object) do
+            create(:court_date, casa_case: case_today, date: Time.zone.local(2026, 11, 23, 11, 0, 0))
+            create(:court_date, casa_case: case_yesterday, date: Time.zone.local(2026, 11, 22, 10, 0, 0))
+          end
+        end
+
+        it "correctly evaluates deadlines when local day has arrived before UTC midnight" do
+          travel_to simulated_time do
+            org_kolkata.with_time_zone do
+              results = org_kolkata.casa_cases.due_date_passed
+              expect(results).to include(case_yesterday)
+              expect(results).not_to include(case_today)
+            end
+          end
+        end
+      end
+
+      context "with organization in Asia/Tokyo (positive UTC offset stored on previous UTC day)" do
+        let(:org_tokyo) { create(:casa_org, time_zone: "Asia/Tokyo") }
+        let(:case_today) { create(:casa_case, casa_org: org_tokyo) }
+
+        # 10:00 AM JST on 2026-11-23 -> raw DB timestamp is 2026-11-22 15:00:00 UTC
+        let(:simulated_time) { Time.find_zone!("Asia/Tokyo").local(2026, 11, 23, 10, 0, 0) }
+
+        before do
+          Time.use_zone(org_tokyo.time_zone_object) do
+            create(:court_date, casa_case: case_today, date: Time.zone.local(2026, 11, 23, 14, 0, 0))
+          end
+        end
+
+        it "does not drop today's court date stored on the previous UTC calendar day" do
+          travel_to simulated_time do
+            org_tokyo.with_time_zone do
+              expect(org_tokyo.casa_cases.due_date_passed).not_to include(case_today)
+            end
+          end
+        end
+      end
+
+      context "with two organizations on opposite sides of the UTC date boundary at the same instant" do
+        let(:org_tokyo) { create(:casa_org, time_zone: "Asia/Tokyo") }
+        let(:org_la) { create(:casa_org, time_zone: "America/Los_Angeles") }
+        let(:case_tokyo) { create(:casa_case, casa_org: org_tokyo) }
+        let(:case_la) { create(:casa_case, casa_org: org_la) }
+
+        # Instant: 2026-11-23 20:00:00 UTC
+        # In Tokyo (+9): 2026-11-24 05:00:00 (tomorrow)
+        # In LA (-8):    2026-11-23 12:00:00 (today)
+        let(:simulated_utc) { Time.utc(2026, 11, 23, 20, 0, 0) }
+
+        before do
+          Time.use_zone(org_tokyo.time_zone_object) do
+            create(:court_date, casa_case: case_tokyo, date: Time.zone.local(2026, 11, 23, 10, 0, 0))
+          end
+          Time.use_zone(org_la.time_zone_object) do
+            create(:court_date, casa_case: case_la, date: Time.zone.local(2026, 11, 23, 14, 0, 0))
+          end
+        end
+
+        it "evaluates Tokyo hearing as past due and LA hearing as active at the exact same UTC instant" do
+          travel_to simulated_utc do
+            org_tokyo.with_time_zone do
+              expect(org_tokyo.casa_cases.due_date_passed).to include(case_tokyo)
+            end
+
+            org_la.with_time_zone do
+              expect(org_la.casa_cases.due_date_passed).not_to include(case_la)
+            end
+          end
+        end
+      end
+
+      context "when a case becomes overdue precisely after its local midnight advances" do
+        let(:org) { create(:casa_org, time_zone: "America/New_York") }
+        let(:casa_case) { create(:casa_case, casa_org: org) }
+
+        before do
+          Time.use_zone(org.time_zone_object) do
+            create(:court_date, casa_case: casa_case, date: Time.zone.local(2026, 11, 23, 10, 0, 0))
+          end
+        end
+
+        it "is active at 11:59:59 PM local time and becomes past due at 12:00:01 AM local time" do
+          org.with_time_zone do
+            travel_to Time.zone.local(2026, 11, 23, 23, 59, 59) do
+              expect(org.casa_cases.due_date_passed).not_to include(casa_case)
+            end
+
+            travel_to Time.zone.local(2026, 11, 24, 0, 0, 1) do
+              expect(org.casa_cases.due_date_passed).to include(casa_case)
+            end
+          end
+        end
+      end
+
+      context "with explicit as_of argument" do
+        let(:org) { create(:casa_org, time_zone: "America/Chicago") }
+        let(:casa_case) { create(:casa_case, casa_org: org) }
+
+        before do
+          Time.use_zone(org.time_zone_object) do
+            create(:court_date, casa_case: casa_case, date: Time.zone.local(2026, 11, 25, 10, 0, 0))
+          end
+        end
+
+        it "accepts a Date without using Date#to_time" do
+          org.with_time_zone do
+            # Evaluated as of Nov 25 -> hearing is today, not past due
+            expect(org.casa_cases.due_date_passed(Date.new(2026, 11, 25))).not_to include(casa_case)
+            # Evaluated as of Nov 26 -> hearing was yesterday, past due
+            expect(org.casa_cases.due_date_passed(Date.new(2026, 11, 26))).to include(casa_case)
+          end
+        end
+
+        it "accepts a TimeWithZone and Date String" do
+          org.with_time_zone do
+            time_cutoff = Time.zone.local(2026, 11, 26, 8, 0, 0)
+            expect(org.casa_cases.due_date_passed(time_cutoff)).to include(casa_case)
+            expect(org.casa_cases.due_date_passed("2026-11-26")).to include(casa_case)
+          end
+        end
+      end
+
+      context "when called with no organization context or missing active timezone" do
+        let!(:court_date) { create(:court_date, date: 2.days.ago) }
+        let(:casa_case) { court_date.casa_case }
+
+        it "safely executes using fallback timezone" do
+          expect(described_class.due_date_passed).to include(casa_case)
+        end
+      end
     end
 
     describe ".birthday_next_month" do
@@ -346,6 +513,100 @@ RSpec.describe CasaCase, type: :model do
     end
   end
 
+  describe "#next_court_date" do
+    let(:org) { create(:casa_org, time_zone: "America/New_York") }
+    let(:casa_case) { create(:casa_case, casa_org: org) }
+    let(:frozen_time) { Time.find_zone!("America/New_York").local(2026, 11, 23, 14, 0, 0) }
+
+    it "selects hearings on or after local midnight in the organization's timezone" do
+      travel_to frozen_time do
+        today_hearing = create(:court_date, casa_case: casa_case, date: Time.zone.local(2026, 11, 23, 9, 0, 0))
+        create(:court_date, casa_case: casa_case, date: Time.zone.local(2026, 11, 30, 9, 0, 0))
+
+        expect(casa_case.next_court_date).to eq(today_hearing)
+      end
+    end
+
+    it "guarantees loaded vs unloaded parity" do
+      travel_to frozen_time do
+        create(:court_date, casa_case: casa_case, date: Time.zone.local(2026, 11, 20, 9, 0, 0))
+        next_cd = create(:court_date, casa_case: casa_case, date: Time.zone.local(2026, 11, 25, 9, 0, 0))
+        create(:court_date, casa_case: casa_case, date: Time.zone.local(2026, 12, 1, 9, 0, 0))
+
+        # 1. Unloaded SQL branch
+        unloaded_result = casa_case.next_court_date
+
+        # 2. Loaded Enumerable branch
+        casa_case.court_dates.reload
+        expect(casa_case.court_dates.loaded?).to be true
+        loaded_result = casa_case.next_court_date
+
+        expect(loaded_result).to eq(unloaded_result)
+        expect(loaded_result).to eq(next_cd)
+      end
+    end
+
+    it "resolves ties with identical timestamps deterministically by id" do
+      travel_to frozen_time do
+        cd1 = create(:court_date, casa_case: casa_case, date: Time.zone.local(2026, 12, 1, 10, 0, 0))
+        _cd2 = create(:court_date, casa_case: casa_case, date: Time.zone.local(2026, 12, 1, 10, 0, 0))
+
+        # Unloaded
+        expect(casa_case.next_court_date).to eq(cd1)
+
+        # Loaded
+        casa_case.court_dates.reload
+        expect(casa_case.next_court_date).to eq(cd1)
+      end
+    end
+
+    it "safely evaluates unsaved built records without error when association is loaded" do
+      travel_to frozen_time do
+        casa_case.court_dates.load
+        built_cd = casa_case.court_dates.build(date: Time.zone.local(2026, 11, 24, 10, 0, 0))
+        expect(casa_case.court_dates.loaded?).to be true
+        expect(casa_case.next_court_date).to eq(built_cd)
+      end
+    end
+
+    it "safely ignores unsaved built records with nil date when association is loaded" do
+      travel_to frozen_time do
+        future_cd = create(:court_date, casa_case: casa_case, date: Time.zone.local(2026, 11, 25, 10, 0, 0))
+        casa_case.court_dates.load
+        casa_case.court_dates.build(date: nil)
+
+        expect(casa_case.court_dates.loaded?).to be true
+        expect { casa_case.next_court_date }.not_to raise_error
+        expect(casa_case.next_court_date).to eq(future_cd)
+      end
+    end
+
+    it "returns nil without error when the only associated record has a nil date" do
+      travel_to frozen_time do
+        casa_case.court_dates.load
+        casa_case.court_dates.build(date: nil)
+        expect(casa_case.court_dates.loaded?).to be true
+        expect { expect(casa_case.next_court_date).to be_nil }.not_to raise_error
+      end
+    end
+
+    it "excludes unsaved records from unloaded queries" do
+      travel_to frozen_time do
+        _built_cd = casa_case.court_dates.build(date: Time.zone.local(2026, 11, 24, 10, 0, 0))
+        expect(casa_case.court_dates.loaded?).to be false
+        expect(casa_case.next_court_date).to be_nil
+      end
+    end
+
+    it "handles daylight saving transition day accurately (spring forward)" do
+      spring_forward_day = Time.find_zone!("America/New_York").local(2026, 3, 8, 12, 0, 0)
+      travel_to spring_forward_day do
+        hearing = create(:court_date, casa_case: casa_case, date: Time.zone.local(2026, 3, 8, 9, 0, 0))
+        expect(casa_case.next_court_date).to eq(hearing)
+      end
+    end
+  end
+
   describe "#most_recent_past_court_date" do
     let(:casa_case) { create(:casa_case) }
 
@@ -357,6 +618,78 @@ RSpec.describe CasaCase, type: :model do
       casa_case.court_dates << create(:court_date, date: 15.months.ago)
 
       expect(casa_case.most_recent_past_court_date).to eq(most_recent_past_court_date)
+    end
+
+    context "with timezone awareness and loaded parity" do
+      let(:org) { create(:casa_org, time_zone: "America/New_York") }
+      let(:tz_case) { create(:casa_case, casa_org: org) }
+      let(:frozen_time) { Time.find_zone!("America/New_York").local(2026, 11, 23, 14, 0, 0) }
+
+      it "returns the latest past court date before the start of the local day" do
+        travel_to frozen_time do
+          past_cd = create(:court_date, casa_case: tz_case, date: Time.zone.local(2026, 11, 22, 16, 0, 0))
+          create(:court_date, casa_case: tz_case, date: Time.zone.local(2026, 11, 10, 9, 0, 0))
+          create(:court_date, casa_case: tz_case, date: Time.zone.local(2026, 11, 23, 9, 0, 0)) # Today's hearing
+
+          expect(tz_case.most_recent_past_court_date).to eq(past_cd)
+        end
+      end
+
+      it "guarantees loaded vs unloaded parity and deterministic tie-breaking for past dates" do
+        travel_to frozen_time do
+          _cd1 = create(:court_date, casa_case: tz_case, date: Time.zone.local(2026, 11, 1, 9, 0, 0))
+          cd2 = create(:court_date, casa_case: tz_case, date: Time.zone.local(2026, 11, 1, 9, 0, 0))
+
+          # Unloaded
+          unloaded_result = tz_case.most_recent_past_court_date
+
+          # Loaded
+          tz_case.court_dates.reload
+          expect(tz_case.court_dates.loaded?).to be true
+          loaded_result = tz_case.most_recent_past_court_date
+
+          expect(loaded_result).to eq(unloaded_result)
+          expect(loaded_result).to eq(cd2)
+        end
+      end
+
+      it "safely evaluates unsaved built records without error when association is loaded" do
+        travel_to frozen_time do
+          tz_case.court_dates.load
+          built_past = tz_case.court_dates.build(date: Time.zone.local(2026, 11, 20, 10, 0, 0))
+          expect(tz_case.court_dates.loaded?).to be true
+          expect(tz_case.most_recent_past_court_date).to eq(built_past)
+        end
+      end
+
+      it "safely ignores unsaved built records with nil date when association is loaded" do
+        travel_to frozen_time do
+          past_cd = create(:court_date, casa_case: tz_case, date: Time.zone.local(2026, 11, 20, 10, 0, 0))
+          tz_case.court_dates.load
+          tz_case.court_dates.build(date: nil)
+
+          expect(tz_case.court_dates.loaded?).to be true
+          expect { tz_case.most_recent_past_court_date }.not_to raise_error
+          expect(tz_case.most_recent_past_court_date).to eq(past_cd)
+        end
+      end
+
+      it "returns nil without error when the only associated record has a nil date" do
+        travel_to frozen_time do
+          tz_case.court_dates.load
+          tz_case.court_dates.build(date: nil)
+          expect(tz_case.court_dates.loaded?).to be true
+          expect { expect(tz_case.most_recent_past_court_date).to be_nil }.not_to raise_error
+        end
+      end
+
+      it "excludes unsaved records from unloaded queries" do
+        travel_to frozen_time do
+          _built_past = tz_case.court_dates.build(date: Time.zone.local(2026, 11, 20, 10, 0, 0))
+          expect(tz_case.court_dates.loaded?).to be false
+          expect(tz_case.most_recent_past_court_date).to be_nil
+        end
+      end
     end
   end
 
