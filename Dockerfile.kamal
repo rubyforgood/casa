@@ -4,7 +4,7 @@
 # Production/staging Dockerfile for Kamal deployments.
 # The existing Dockerfile is kept for local docker-compose and CI test workflows.
 
-ARG RUBY_VERSION=4.0.9
+ARG RUBY_VERSION=4.0.10
 FROM docker.io/library/node:24-trixie-slim AS node-source
 FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 
