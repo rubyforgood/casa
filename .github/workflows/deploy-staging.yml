@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   deploy-staging:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
 
     concurrency:
       group: deploy-staging
