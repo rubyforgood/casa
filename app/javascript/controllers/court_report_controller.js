@@ -5,39 +5,25 @@ import { Controller } from '@hotwired/stimulus'
 // shows a spinner while the docx is built, then opens the download in a new tab.
 // The Tailwind + Stimulus replacement for the legacy jQuery handleGenerateReport.
 
-// Today as YYYY-MM-DD in the BROWSER's zone. toISOString() on its own is UTC, which is the skew this
-// works around, so shift by the local offset first.
-const localToday = () => {
-  const now = new Date()
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
-}
-
 export default class extends Controller {
   static targets = ['form', 'timeZone', 'spinner', 'submit', 'error', 'startDate', 'endDate', 'caseSelect']
 
   connect () {
-    if (this.hasTimeZoneTarget) {
-      this.timeZoneTarget.value = Intl.DateTimeFormat().resolvedOptions().timeZone
-    }
     if (this.hasCaseSelectTarget) {
       // The range belongs to a case, so BOTH fields stay empty until one is chosen -- a pre-filled
       // end date beside an empty start date is what read as broken. A case selected on load (a
       // volunteer with one case) fills both, since `change` never fires for a server-rendered
       // `selected` option.
       this.applyCaseDefault(this.caseSelectTarget)
-    } else {
-      // No picker: the case is fixed (the case page's modal), so the range applies from the start.
-      this.fillEndDate()
     }
   }
 
-  // "Ending at" is today in the USER's zone. The server renders Date.current and the app runs in UTC
-  // (config.time_zone is unset), so the field read as TOMORROW for anyone west of UTC in the evening
-  // (after 8pm in New York) and as YESTERDAY for anyone east of it in the morning -- and yesterday
-  // silently cuts today's contacts out of the report. The generator parses both dates in the
-  // time_zone this form already sends, so the browser's date is the right one to submit.
+  // "Ending at" uses the server-rendered organization-local Date.current (stored on data-default-value
+  // when the index modal starts blank) so browser timezone skew never shifts the report end date.
   fillEndDate () {
-    if (this.hasEndDateTarget) this.endDateTarget.value = localToday()
+    if (this.hasEndDateTarget && this.endDateTarget.dataset.defaultValue) {
+      this.endDateTarget.value = this.endDateTarget.dataset.defaultValue
+    }
   }
 
   // Autofills "Starting from" with the picked case's own default (its last hearing, or when the case

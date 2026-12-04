@@ -4,7 +4,7 @@ RSpec.describe "/case_contact_reports", type: :request do
   let!(:case_contact) { build(:case_contact) }
 
   before do
-    travel_to Time.zone.local(2020, 1, 1)
+    travel_to Time.zone.local(2020, 1, 1, 12, 0, 0)
     sign_in user
   end
 
@@ -33,7 +33,7 @@ RSpec.describe "/case_contact_reports", type: :request do
           expect(response).to be_successful
           expect(
             response.headers["Content-Disposition"]
-          ).to include 'attachment; filename="case-contacts-report-1577836800.csv'
+          ).to include 'attachment; filename="case-contacts-report-1577880000.csv'
         end
       end
 
@@ -44,7 +44,7 @@ RSpec.describe "/case_contact_reports", type: :request do
           expect(response).to be_successful
           expect(
             response.headers["Content-Disposition"]
-          ).to include 'attachment; filename="case-contacts-report-1577836800.csv'
+          ).to include 'attachment; filename="case-contacts-report-1577880000.csv'
         end
       end
 

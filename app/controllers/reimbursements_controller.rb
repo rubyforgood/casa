@@ -57,7 +57,7 @@ class ReimbursementsController < ApplicationController
   end
 
   def apply_occurred_at_filter(key, query)
-    return query if params[:occurred_at][key].empty?
+    return query if params[:occurred_at][key].blank?
 
     query.where(
       (key == :end) ? "? >= occurred_at" : "occurred_at >= ?",
@@ -85,11 +85,11 @@ class ReimbursementsController < ApplicationController
 
   def get_normalised_time_for_occurred_at_filter(key)
     normalised_date = Date.parse(params[:occurred_at][key])
-    normalised_time = DateTime.new(normalised_date.year, normalised_date.month, normalised_date.day)
+    local_midnight = Time.zone.local(normalised_date.year, normalised_date.month, normalised_date.day)
 
-    return normalised_time if key == :start
+    return local_midnight if key == :start
 
-    normalised_time + 1.day - 1 * 10e-6.seconds if key == :end
+    local_midnight.end_of_day if key == :end
   end
 
   def reimbursement_params

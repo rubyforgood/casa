@@ -6,7 +6,7 @@ module CasaCase::Validations
   included do
     validates :birth_month_year_youth, presence: true
     validates :birth_month_year_youth, comparison: {
-      less_than_or_equal_to: -> { Time.now.end_of_day },
+      less_than_or_equal_to: ->(record) { (record.casa_org&.time_zone_now || Time.current).end_of_day },
       message: "is not valid: Youth's Birth Month & Year cannot be a future date.",
       allow_nil: true
     }
@@ -17,7 +17,7 @@ module CasaCase::Validations
     }
 
     validates :date_in_care, comparison: {
-      less_than_or_equal_to: -> { Time.now.end_of_day },
+      less_than_or_equal_to: ->(record) { (record.casa_org&.time_zone_now || Time.current).end_of_day },
       message: "is not valid: Youth's Date in Care cannot be a future date.",
       allow_nil: true
     }

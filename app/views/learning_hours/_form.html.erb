@@ -52,7 +52,7 @@
     </fieldset>
 
     <div>
-      <% occurred_at = learning_hour.occurred_at || Date.today %>
+      <% occurred_at = learning_hour.occurred_at || Date.current %>
       <%= form.label :occurred_at, class: label_class do %>Occurred on <%= req %><% end %>
       <%= form.date_field :occurred_at, value: occurred_at.to_date, class: input_class %>
     </div>

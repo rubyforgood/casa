@@ -31,5 +31,11 @@ RSpec.describe Placement, type: :model do
       expect(placement).to be_valid
       expect(placement.errors[:placement_started_at]).to eq([])
     end
+
+    it "is invalid when placement_started_at is blank" do
+      placement = build(:placement, placement_started_at: nil)
+      expect(placement).not_to be_valid
+      expect(placement.errors[:placement_started_at]).to include("can't be blank")
+    end
   end
 end

@@ -17,6 +17,19 @@ RSpec.describe "/reports", type: :request do
 
     context "while signed in as an admin" do
       include_examples "successful authentication", :casa_admin
+
+      it "defaults end_date to organization-local Date.current around UTC midnight" do
+        la_org = create(:casa_org, time_zone: "America/Los_Angeles")
+        sign_in create(:casa_admin, casa_org: la_org)
+
+        travel_to Time.utc(2026, 11, 25, 2, 0, 0) do # 2026-11-24 18:00 PST
+          get reports_url
+
+          expect(response).to be_successful
+          expect(response.body).to include('name="report[end_date]"')
+          expect(response.body).to include('value="2026-11-24"')
+        end
+      end
     end
 
     context "while signed in as a supervisor" do

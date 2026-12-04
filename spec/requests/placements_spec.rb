@@ -75,6 +75,23 @@ RSpec.describe "Placements", type: :request do
         expect(response.body).to include(casa_case.case_number)
       end
     end
+
+    context "when placement_started_at is blank or invalid" do
+      it "returns unprocessable_content instead of raising a database error" do
+        placement_type = create(:placement_type)
+        params = {placement: {placement_started_at: "", placement_type_id: placement_type.id}}
+
+        expect {
+          post casa_case_placements_path(casa_case), params: params
+        }.not_to change(Placement, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+
+        invalid_params = {placement: {placement_started_at: "not-a-date", placement_type_id: placement_type.id}}
+        post casa_case_placements_path(casa_case), params: invalid_params
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
   end
 
   describe "PATCH /update" do

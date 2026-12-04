@@ -77,6 +77,40 @@ RSpec.describe CasaCase, type: :model do
         expect(casa_case.errors[:birth_month_year_youth]).to eq([])
       end
     end
+
+    describe "organization-local future-date boundaries" do
+      it "rejects UTC-today when it is tomorrow in America/Los_Angeles" do
+        la_org = build(:casa_org, time_zone: "America/Los_Angeles")
+        la_zone = ActiveSupport::TimeZone["America/Los_Angeles"]
+        travel_to Time.utc(2026, 11, 25, 2, 0, 0) do # 2026-11-24 18:00 PST
+          casa_case = CasaCase.new(
+            casa_org: la_org,
+            case_number: "CINA-LA-1",
+            birth_month_year_youth: la_zone.local(2026, 11, 25, 0, 0, 0),
+            date_in_care: la_zone.local(2026, 11, 25, 0, 0, 0)
+          )
+          expect(casa_case).not_to be_valid
+          expect(casa_case.errors[:birth_month_year_youth]).to include("is not valid: Youth's Birth Month & Year cannot be a future date.")
+          expect(casa_case.errors[:date_in_care]).to include("is not valid: Youth's Date in Care cannot be a future date.")
+        end
+      end
+
+      it "accepts organization-local today in Asia/Kolkata even when UTC is still the previous day" do
+        kolkata_org = build(:casa_org, time_zone: "Asia/Kolkata")
+        kolkata_zone = ActiveSupport::TimeZone["Asia/Kolkata"]
+        travel_to Time.utc(2026, 11, 24, 20, 0, 0) do # 2026-11-25 01:30 IST
+          casa_case = CasaCase.new(
+            casa_org: kolkata_org,
+            case_number: "CINA-IST-1",
+            birth_month_year_youth: kolkata_zone.local(2026, 11, 25, 12, 0, 0),
+            date_in_care: kolkata_zone.local(2026, 11, 25, 12, 0, 0)
+          )
+          casa_case.valid?
+          expect(casa_case.errors[:birth_month_year_youth]).to be_empty
+          expect(casa_case.errors[:date_in_care]).to be_empty
+        end
+      end
+    end
   end
 
   describe "scopes" do

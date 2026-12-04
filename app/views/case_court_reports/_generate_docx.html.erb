@@ -54,7 +54,7 @@
         <div>
           <%= form.label :end_date, "Ending at", class: label_class %>
           <%= form.date_field :end_date, id: "end_date", value: nil,
-                data: {court_report_target: "endDate"}, class: input_class %>
+                data: {court_report_target: "endDate", default_value: Date.current.iso8601}, class: input_class %>
         </div>
       </div>
       <label class="flex items-center gap-2 text-sm font-medium text-slate-700">

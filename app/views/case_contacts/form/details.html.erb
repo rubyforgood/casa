@@ -97,7 +97,7 @@
               <%= form.label :occurred_at, class: label_class do %>Contact date <%= req %><% end %>
               <%= form.date_field(:occurred_at,
                 required: true,
-                max: (current_date + 1.day).to_fs(:iso8601),
+                max: current_date.to_fs(:iso8601),
                 min: min_date.to_fs(:iso8601),
                 class: input_class,
                 **field_error_attrs(@case_contact, :occurred_at)) %>
@@ -126,7 +126,7 @@
                 <%= form.label :occurred_at, class: label_class do %>Contact date <%= req %><% end %>
                 <%= form.date_field(:occurred_at,
                   required: true,
-                  max: (current_date + 1.day).to_fs(:iso8601),
+                  max: current_date.to_fs(:iso8601),
                   min: min_date.to_fs(:iso8601),
                   class: input_class,
                   **field_error_attrs(@case_contact, :occurred_at)) %>

@@ -290,28 +290,42 @@ RSpec.describe "/case_court_reports", type: :request do
 
         expect(table_texts.join(" ")).not_to include(contact_out_of_range.occurred_at.strftime("%-m/%-d"))
       end
+
+      it "includes an evening contact on the selected end_date in America/Los_Angeles" do
+        casa_case.casa_org.update!(time_zone: "America/Los_Angeles")
+        la_zone = ActiveSupport::TimeZone["America/Los_Angeles"]
+        evening_contact = create(:case_contact, casa_case: casa_case, occurred_at: la_zone.local(2025, 10, 23, 19, 45, 0))
+
+        post generate_case_court_reports_path,
+          params: params.merge(time_zone: "Invalid/Zone"),
+          headers: {ACCEPT: "application/json"}
+        expect(response).to have_http_status(:ok)
+
+        get response.parsed_body["link"]
+        docx_response = Docx::Document.open(StringIO.new(response.body))
+        table_texts = docx_response.tables.flat_map { |table| table.rows.flat_map { |row| row.cells.map(&:text) } }
+
+        expect(table_texts.join(" ")).to include(evening_contact.occurred_at.in_time_zone(la_zone).strftime("%-m/%-d"))
+      end
     end
 
-    context "when user timezone" do
-      let(:server_time) { Time.zone.parse("2020-12-31 23:00:00") }
-      let(:user_different_timezone) do
-        ActiveSupport::TimeZone["Tokyo"]
-      end
+    context "when browser time_zone differs from organization timezone" do
+      let(:server_time) { Time.utc(2020, 12, 31, 23, 0, 0) } # 2020-12-31 18:00 EST / 2021-01-01 08:00 JST
       let(:params) { {case_court_report: {case_number: casa_case.case_number.to_s}, time_zone: "Tokyo"} }
 
       before do
         travel_to server_time
       end
 
-      it "is different than server" do
+      it "uses the organization timezone instead of the browser time_zone parameter" do
         get request.parsed_body["link"]
         followed_link_response = response
 
         docx_response = Docx::Document.open(StringIO.new(followed_link_response.body))
+        org_date = server_time.in_time_zone(casa_case.casa_org.time_zone_object).to_date
 
         expect(docx_response.paragraphs.map(&:to_s))
-          .to include("Date Written: #{I18n.l(user_different_timezone.at(server_time)
-            .to_date, format: :full, default: nil)}")
+          .to include("Date Written: #{I18n.l(org_date, format: :full, default: nil)}")
       end
     end
 

@@ -3,15 +3,16 @@ class LearningHoursMailer < ApplicationMailer
     # user is either an Admin or Supervisor, this mailer is invoked through the rake task :monthly_learning_hours_report.rake
     @user = user
     @casa_org = @user.casa_org
+    zone = @casa_org&.time_zone_object || Time.zone
 
-    # Generate the learning hours CSV for the current month
-    start_date = Date.today.beginning_of_month
-    end_date = Date.today.end_of_month
-    learning_hours = LearningHour.where(user: @casa_org.users, occurred_at: start_date..end_date)
-    csv_data = LearningHoursExportCsvService.new(learning_hours).perform
+    Time.use_zone(zone) do
+      org_today = Date.current
+      learning_hours = LearningHour.where(user: @casa_org.users, occurred_at: Time.current.all_month)
+      csv_data = LearningHoursExportCsvService.new(learning_hours).perform
 
-    attachments["learning-hours-report-#{Date.today}.csv"] = csv_data
+      attachments["learning-hours-report-#{org_today}.csv"] = csv_data
 
-    mail(to: @user.email, subject: "Learning Hours Report for #{end_date.strftime("%B, %Y")}.")
+      mail(to: @user.email, subject: "Learning Hours Report for #{org_today.strftime("%B, %Y")}.")
+    end
   end
 end

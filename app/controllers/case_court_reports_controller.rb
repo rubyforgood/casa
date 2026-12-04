@@ -99,7 +99,6 @@ class CaseCourtReportsController < ApplicationController
         volunteer_id: current_user.volunteer? ? current_user.id : casa_case.assigned_volunteers.first&.id,
         case_id: casa_case.id,
         path_to_template: template_docx_file.to_path,
-        time_zone: time_range[:time_zone],
         start_date: time_range[:case_court_report][:start_date],
         end_date: time_range[:case_court_report][:end_date],
         include_empty_topics: time_range[:case_court_report][:include_empty_topics]

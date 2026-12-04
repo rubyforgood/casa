@@ -11,7 +11,7 @@ RSpec.describe CaseCourtReportContext, type: :model do
   let(:path_to_report) { Rails.root.join("tmp/test_report.docx").to_s }
 
   before do
-    travel_to Date.new(2021, 1, 1)
+    travel_to Time.zone.local(2021, 1, 1, 12, 0, 0)
   end
 
   describe "#context" do
@@ -449,6 +449,69 @@ RSpec.describe CaseCourtReportContext, type: :model do
       }
 
       expect(context.volunteer_info).to eq(expected)
+    end
+  end
+
+  describe "organization timezone and date-only range boundaries" do
+    it "includes afternoon/evening contacts on the selected end_date in America/Los_Angeles" do
+      la_org = create(:casa_org, time_zone: "America/Los_Angeles")
+      la_zone = ActiveSupport::TimeZone["America/Los_Angeles"]
+      la_case = create(:casa_case, casa_org: la_org)
+
+      before_start = create(:case_contact, casa_case: la_case, occurred_at: la_zone.local(2020, 12, 19, 23, 59, 59))
+      start_midnight = create(:case_contact, casa_case: la_case, occurred_at: la_zone.local(2020, 12, 20, 0, 0, 0))
+      end_evening = create(:case_contact, casa_case: la_case, occurred_at: la_zone.local(2020, 12, 23, 18, 30, 0))
+      next_day = create(:case_contact, casa_case: la_case, occurred_at: la_zone.local(2020, 12, 24, 0, 0, 0))
+
+      report_context = build(
+        :case_court_report_context,
+        casa_case: la_case,
+        start_date: "2020-12-20",
+        end_date: "2020-12-23",
+        time_zone: "Asia/Tokyo"
+      )
+
+      expect(report_context.filtered_interviewees.map(&:case_contact))
+        .to contain_exactly(start_midnight, end_evening)
+      expect(report_context.filtered_interviewees.map(&:case_contact)).not_to include(before_start, next_day)
+    end
+
+    it "preserves exact timestamp inputs without expanding to full days" do
+      la_org = create(:casa_org, time_zone: "America/Los_Angeles")
+      la_zone = ActiveSupport::TimeZone["America/Los_Angeles"]
+      la_case = create(:casa_case, casa_org: la_org)
+
+      in_range = create(:case_contact, casa_case: la_case, occurred_at: la_zone.local(2020, 12, 23, 12, 0, 0))
+      after_cutoff = create(:case_contact, casa_case: la_case, occurred_at: la_zone.local(2020, 12, 23, 15, 0, 0))
+
+      report_context = build(
+        :case_court_report_context,
+        casa_case: la_case,
+        start_date: la_zone.local(2020, 12, 23, 10, 0, 0),
+        end_date: la_zone.local(2020, 12, 23, 14, 0, 0)
+      )
+
+      expect(report_context.filtered_interviewees.map(&:case_contact)).to contain_exactly(in_range)
+      expect(report_context.filtered_interviewees.map(&:case_contact)).not_to include(after_cutoff)
+    end
+
+    it "ignores blank or invalid time_zone args and formats in organization timezone even under UTC" do
+      kolkata_org = create(:casa_org, time_zone: "Asia/Kolkata")
+      kolkata_case = create(:casa_case, casa_org: kolkata_org)
+
+      travel_to Time.utc(2020, 12, 31, 20, 0, 0) do # 2021-01-01 01:30 IST
+        Time.use_zone("UTC") do
+          report_context = build(
+            :case_court_report_context,
+            casa_case: kolkata_case,
+            time_zone: "Invalid/Zone",
+            start_date: "",
+            end_date: ""
+          )
+
+          expect(report_context.context[:created_date]).to eq("January 1, 2021")
+        end
+      end
     end
   end
 end

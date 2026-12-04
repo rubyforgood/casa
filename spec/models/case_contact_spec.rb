@@ -187,6 +187,99 @@ RSpec.describe CaseContact, type: :model do
 
           it { is_expected.to match_array(case_contacts) }
         end
+
+        context "with blank string" do
+          it "returns all contacts" do
+            expect(described_class.occurred_starting_at("")).to match_array(case_contacts)
+          end
+        end
+
+        context "with positive-offset organization timezone (Asia/Kolkata)" do
+          let(:kolkata_zone) { ActiveSupport::TimeZone["Asia/Kolkata"] }
+          let(:before_start) { create(:case_contact, occurred_at: kolkata_zone.local(2026, 11, 19, 23, 59, 59)) }
+          let(:at_midnight) { create(:case_contact, occurred_at: kolkata_zone.local(2026, 11, 20, 0, 0, 0)) }
+          let(:later_day) { create(:case_contact, occurred_at: kolkata_zone.local(2026, 11, 20, 14, 30, 0)) }
+
+          it "includes local midnight and later contacts for Date and ISO String inputs" do
+            ids = [before_start.id, at_midnight.id, later_day.id]
+            Time.use_zone(kolkata_zone) do
+              expect(described_class.where(id: ids).occurred_starting_at(Date.new(2026, 11, 20)))
+                .to contain_exactly(at_midnight, later_day)
+              expect(described_class.where(id: ids).occurred_starting_at("2026-11-20"))
+                .to contain_exactly(at_midnight, later_day)
+            end
+          end
+        end
+
+        context "with exact Time and TimeWithZone inputs" do
+          let(:before_cutoff) { create(:case_contact, occurred_at: Time.utc(2026, 11, 20, 11, 59, 59)) }
+          let(:at_cutoff) { create(:case_contact, occurred_at: Time.utc(2026, 11, 20, 12, 0, 0)) }
+
+          it "preserves exact timestamp precision" do
+            scoped = described_class.where(id: [before_cutoff.id, at_cutoff.id])
+            expect(scoped.occurred_starting_at(Time.utc(2026, 11, 20, 12, 0, 0))).to contain_exactly(at_cutoff)
+            expect(scoped.occurred_starting_at(Time.find_zone("UTC").local(2026, 11, 20, 12, 0, 0))).to contain_exactly(at_cutoff)
+          end
+        end
+      end
+
+      describe ".occurred_between" do
+        context "with blank or omitted bounds" do
+          it "returns all contacts when either bound is blank" do
+            expect(described_class.occurred_between(nil, "2026-11-20")).to match_array(case_contacts)
+            expect(described_class.occurred_between("2026-11-20", "")).to match_array(case_contacts)
+          end
+        end
+
+        context "with positive and negative UTC offset timezones" do
+          it "interprets Date and ISO String bounds in Asia/Kolkata from start midnight to end-of-day" do
+            kolkata_zone = ActiveSupport::TimeZone["Asia/Kolkata"]
+            before_start = create(:case_contact, occurred_at: kolkata_zone.local(2026, 11, 19, 23, 59, 59))
+            start_midnight = create(:case_contact, occurred_at: kolkata_zone.local(2026, 11, 20, 0, 0, 0))
+            end_midday = create(:case_contact, occurred_at: kolkata_zone.local(2026, 11, 21, 15, 0, 0))
+            end_of_day = create(:case_contact, occurred_at: kolkata_zone.local(2026, 11, 21, 23, 59, 59))
+            after_end = create(:case_contact, occurred_at: kolkata_zone.local(2026, 11, 22, 0, 0, 0))
+            ids = [before_start.id, start_midnight.id, end_midday.id, end_of_day.id, after_end.id]
+
+            Time.use_zone(kolkata_zone) do
+              expect(described_class.where(id: ids).occurred_between(Date.new(2026, 11, 20), Date.new(2026, 11, 21)))
+                .to contain_exactly(start_midnight, end_midday, end_of_day)
+              expect(described_class.where(id: ids).occurred_between("2026-11-20", "2026-11-21"))
+                .to contain_exactly(start_midnight, end_midday, end_of_day)
+            end
+          end
+
+          it "interprets Date and ISO String bounds in America/Los_Angeles at class and relation levels" do
+            la_zone = ActiveSupport::TimeZone["America/Los_Angeles"]
+            before_start = create(:case_contact, occurred_at: la_zone.local(2026, 11, 19, 23, 59, 59))
+            start_midnight = create(:case_contact, occurred_at: la_zone.local(2026, 11, 20, 0, 0, 0))
+            end_of_day = create(:case_contact, occurred_at: la_zone.local(2026, 11, 20, 23, 59, 59))
+            after_end = create(:case_contact, occurred_at: la_zone.local(2026, 11, 21, 0, 0, 0))
+            all_ids = [before_start.id, start_midnight.id, end_of_day.id, after_end.id]
+
+            Time.use_zone(la_zone) do
+              expect(described_class.occurred_between("2026-11-20", "2026-11-20").where(id: all_ids))
+                .to contain_exactly(start_midnight, end_of_day)
+              expect(described_class.where(id: all_ids).occurred_between(Date.new(2026, 11, 20), Date.new(2026, 11, 20)))
+                .to contain_exactly(start_midnight, end_of_day)
+            end
+          end
+        end
+
+        context "with exact Time and TimeWithZone bounds" do
+          it "preserves exact timestamp precision without expanding to full days" do
+            before_start = create(:case_contact, occurred_at: Time.utc(2026, 11, 20, 9, 59, 59))
+            in_range = create(:case_contact, occurred_at: Time.utc(2026, 11, 20, 12, 0, 0))
+            after_end = create(:case_contact, occurred_at: Time.utc(2026, 11, 20, 15, 0, 1))
+            scoped = described_class.where(id: [before_start.id, in_range.id, after_end.id])
+
+            expect(scoped.occurred_between(Time.utc(2026, 11, 20, 10, 0, 0), Time.utc(2026, 11, 20, 15, 0, 0)))
+              .to contain_exactly(in_range)
+            utc_zone = Time.find_zone("UTC")
+            expect(scoped.occurred_between(utc_zone.local(2026, 11, 20, 10, 0, 0), utc_zone.local(2026, 11, 20, 15, 0, 0)))
+              .to contain_exactly(in_range)
+          end
+        end
       end
 
       describe ".occurred_ending_at" do

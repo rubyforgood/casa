@@ -31,6 +31,97 @@ RSpec.describe ReimbursementsController, type: :request do
       expect(ReimbursementPolicy::Scope).to have_received(:new)
         .with(admin, CaseContact.joins(:casa_case))
     end
+
+    context "with occurred_at date filters in non-UTC organizations" do
+      let(:kolkata_org) { create(:casa_org, time_zone: "Asia/Kolkata") }
+      let(:kolkata_admin) { create(:casa_admin, casa_org: kolkata_org) }
+      let(:kolkata_case) { create(:casa_case, casa_org: kolkata_org) }
+      let(:kolkata_volunteer) { create(:volunteer, casa_org: kolkata_org) }
+      let(:kolkata_zone) { ActiveSupport::TimeZone["Asia/Kolkata"] }
+
+      let!(:before_start) do
+        create(:case_contact,
+          casa_case: kolkata_case,
+          creator: kolkata_volunteer,
+          want_driving_reimbursement: true,
+          miles_driven: 10,
+          occurred_at: kolkata_zone.local(2026, 11, 19, 23, 59, 59))
+      end
+      let!(:start_midnight) do
+        create(:case_contact,
+          casa_case: kolkata_case,
+          creator: kolkata_volunteer,
+          want_driving_reimbursement: true,
+          miles_driven: 12,
+          occurred_at: kolkata_zone.local(2026, 11, 20, 0, 0, 0))
+      end
+      let!(:end_of_day) do
+        create(:case_contact,
+          casa_case: kolkata_case,
+          creator: kolkata_volunteer,
+          want_driving_reimbursement: true,
+          miles_driven: 15,
+          occurred_at: kolkata_zone.local(2026, 11, 21, 23, 59, 59))
+      end
+      let!(:after_end) do
+        create(:case_contact,
+          casa_case: kolkata_case,
+          creator: kolkata_volunteer,
+          want_driving_reimbursement: true,
+          miles_driven: 18,
+          occurred_at: kolkata_zone.local(2026, 11, 22, 0, 0, 0))
+      end
+
+      before { sign_in(kolkata_admin) }
+
+      it "filters using organization-local beginning_of_day and end_of_day" do
+        get reimbursements_url, params: {occurred_at: {start: "2026-11-20", end: "2026-11-21"}}
+
+        expect(response).to have_http_status(:ok)
+        expect(assigns(:reimbursements)).to contain_exactly(start_midnight, end_of_day)
+      end
+
+      it "handles blank and missing start/end parameters safely" do
+        get reimbursements_url, params: {occurred_at: {start: ""}}
+
+        expect(response).to have_http_status(:ok)
+        expect(assigns(:reimbursements)).to contain_exactly(before_start, start_midnight, end_of_day, after_end)
+      end
+    end
+
+    context "with occurred_at date filters in negative-offset organization (America/Los_Angeles)" do
+      let(:la_org) { create(:casa_org, time_zone: "America/Los_Angeles") }
+      let(:la_admin) { create(:casa_admin, casa_org: la_org) }
+      let(:la_case) { create(:casa_case, casa_org: la_org) }
+      let(:la_volunteer) { create(:volunteer, casa_org: la_org) }
+      let(:la_zone) { ActiveSupport::TimeZone["America/Los_Angeles"] }
+
+      let!(:evening_on_end_date) do
+        create(:case_contact,
+          casa_case: la_case,
+          creator: la_volunteer,
+          want_driving_reimbursement: true,
+          miles_driven: 10,
+          occurred_at: la_zone.local(2026, 11, 20, 18, 0, 0))
+      end
+      let!(:next_day_midnight) do
+        create(:case_contact,
+          casa_case: la_case,
+          creator: la_volunteer,
+          want_driving_reimbursement: true,
+          miles_driven: 20,
+          occurred_at: la_zone.local(2026, 11, 21, 0, 0, 0))
+      end
+
+      before { sign_in(la_admin) }
+
+      it "includes evening contacts on the selected local end date" do
+        get reimbursements_url, params: {occurred_at: {start: "2026-11-20", end: "2026-11-20"}}
+
+        expect(response).to have_http_status(:ok)
+        expect(assigns(:reimbursements)).to contain_exactly(evening_on_end_date)
+      end
+    end
   end
 
   describe "PATCH /mark_as_complete" do

@@ -432,3 +432,25 @@ RSpec.describe "/casa_cases/:casa_case_id/court_dates/:id", type: :request do
     end
   end
 end
+
+RSpec.describe "/casa_cases/:casa_case_id/court_dates/:id organization timezone", type: :request do
+  it "uses organization-local Time.zone.now for the delete future court date link" do
+    la_org = create(:casa_org, time_zone: "America/Los_Angeles")
+    admin = create(:casa_admin, casa_org: la_org)
+    casa_case = create(:casa_case, casa_org: la_org)
+    la_zone = ActiveSupport::TimeZone["America/Los_Angeles"]
+
+    travel_to Time.utc(2026, 11, 25, 2, 0, 0) do # 2026-11-24 18:00 PST
+      sign_in admin
+      future_in_la = create(:court_date, casa_case: casa_case, date: la_zone.local(2026, 11, 24, 23, 0, 0))
+      get casa_case_court_date_path(casa_case, future_in_la)
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include("Delete future court date")
+
+      past_in_la = create(:court_date, casa_case: casa_case, date: la_zone.local(2026, 11, 24, 17, 0, 0))
+      get casa_case_court_date_path(casa_case, past_in_la)
+      expect(response).to have_http_status(:success)
+      expect(response.body).not_to include("Delete future court date")
+    end
+  end
+end

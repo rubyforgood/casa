@@ -46,6 +46,26 @@ RSpec.describe "LearningHours", type: :request do
         expect(response.body).not_to include("Learning topic")
       end
     end
+
+    describe "GET /new and GET /edit" do
+      it "defaults occurred_at to organization-local Date.current around UTC midnight" do
+        volunteer.casa_org.update!(time_zone: "America/Los_Angeles")
+        travel_to Time.utc(2026, 11, 25, 2, 0, 0) do # 2026-11-24 18:00 PST
+          get new_learning_hour_path
+
+          expect(response).to have_http_status(:success)
+          expect(response.body).to include('value="2026-11-24"')
+        end
+      end
+
+      it "preserves an already assigned occurred_at value on edit" do
+        learning_hour = create(:learning_hour, user: volunteer, occurred_at: Date.new(2026, 11, 10))
+        get edit_learning_hour_path(learning_hour)
+
+        expect(response).to have_http_status(:success)
+        expect(response.body).to include('value="2026-11-10"')
+      end
+    end
   end
 
   context "as a supervisor user" do

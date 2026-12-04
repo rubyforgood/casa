@@ -115,30 +115,39 @@ class CaseContact < ApplicationRecord
   scope :casa_org, ->(casa_org_id = nil) {
     joins(:casa_case).where(casa_cases: {casa_org_id: casa_org_id}) if casa_org_id.present?
   }
+  resolve_date_bound = ->(value, boundary) {
+    if value.instance_of?(Date)
+      Time.zone.local(value.year, value.month, value.day).public_send(boundary)
+    elsif value.is_a?(String) && /\A\d{4}-\d{2}-\d{2}\z/.match?(value)
+      begin
+        parsed = Date.iso8601(value)
+        Time.zone.local(parsed.year, parsed.month, parsed.day).public_send(boundary)
+      rescue Date::Error
+        value
+      end
+    else
+      value
+    end
+  }
+
   scope :occurred_between, ->(start_date = nil, end_date = nil) {
-    where("occurred_at BETWEEN ? AND ?", start_date, end_date) if start_date.present? && end_date.present?
+    next if start_date.blank? || end_date.blank?
+
+    where(
+      "occurred_at BETWEEN ? AND ?",
+      resolve_date_bound.call(start_date, :beginning_of_day),
+      resolve_date_bound.call(end_date, :end_of_day)
+    )
   }
   scope :occurred_starting_at, ->(start_date = nil) {
-    where("occurred_at >= ?", start_date) if start_date.present?
+    next if start_date.blank?
+
+    where("occurred_at >= ?", resolve_date_bound.call(start_date, :beginning_of_day))
   }
   scope :occurred_ending_at, ->(end_date = nil) {
     next if end_date.blank?
 
-    bound =
-      if end_date.instance_of?(Date)
-        Time.zone.local(end_date.year, end_date.month, end_date.day).end_of_day
-      elsif end_date.is_a?(String) && /\A\d{4}-\d{2}-\d{2}\z/.match?(end_date)
-        begin
-          parsed = Date.iso8601(end_date)
-          Time.zone.local(parsed.year, parsed.month, parsed.day).end_of_day
-        rescue Date::Error
-          end_date
-        end
-      else
-        end_date
-      end
-
-    where("occurred_at <= ?", bound)
+    where("occurred_at <= ?", resolve_date_bound.call(end_date, :end_of_day))
   }
   scope :created_max_ago, ->(time_range = nil) {
     where("case_contacts.created_at > ?", time_range) if time_range.present?

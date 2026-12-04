@@ -50,6 +50,17 @@ RSpec.describe "CaseContacts::Forms", type: :request do
       expect(case_contact.reload.status).to eq "started"
     end
 
+    it "sets the occurred_at datepicker max to organization-local today" do
+      casa_org.update!(time_zone: "America/Los_Angeles")
+      travel_to Time.utc(2026, 11, 25, 2, 0, 0) do # 2026-11-24 18:00 PST
+        request
+
+        expect(response).to have_http_status(:success)
+        expect(response.body).to include('max="2026-11-24"')
+        expect(response.body).not_to include('max="2026-11-25"')
+      end
+    end
+
     context "when contact created by another casa org volunteer" do
       let(:other_volunteer) { create(:volunteer, casa_org:) }
       let(:creator) { other_volunteer }

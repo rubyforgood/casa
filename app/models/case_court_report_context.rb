@@ -8,7 +8,7 @@ class CaseCourtReportContext
   def initialize(args = {})
     @casa_case = CasaCase.find(args[:case_id])
     @volunteer = Volunteer.find(args[:volunteer_id]) if args[:volunteer_id]
-    @time_zone = args[:time_zone]
+    @time_zone = @casa_case.casa_org&.time_zone_object || Time.zone
     @path_to_template = args[:path_to_template]
     @court_date = args[:court_date] || @casa_case.next_court_date
     @case_court_orders = args[:case_court_orders] || @casa_case.case_court_orders
@@ -17,18 +17,20 @@ class CaseCourtReportContext
   end
 
   def context
-    {
-      created_date: I18n.l(Time.current.in_time_zone(@time_zone).to_date, format: :full, default: nil),
-      casa_case: case_details,
-      case_contacts: case_contacts,
-      case_court_orders: case_orders(@case_court_orders),
-      case_mandates: case_orders(@case_court_orders), # backwards compatible with old Montgomery template - keep this! TODO test full generation
-      latest_hearing_date: latest_hearing_date,
-      org_address: org_address(@path_to_template),
-      volunteer: volunteer_info,
-      hearing_type_name: @court_date&.hearing_type&.name || "None",
-      case_topics: court_topics.values
-    }
+    Time.use_zone(@time_zone) do
+      {
+        created_date: I18n.l(Time.current.in_time_zone(@time_zone).to_date, format: :full, default: nil),
+        casa_case: case_details,
+        case_contacts: case_contacts,
+        case_court_orders: case_orders(@case_court_orders),
+        case_mandates: case_orders(@case_court_orders), # backwards compatible with old Montgomery template - keep this! TODO test full generation
+        latest_hearing_date: latest_hearing_date,
+        org_address: org_address(@path_to_template),
+        volunteer: volunteer_info,
+        hearing_type_name: @court_date&.hearing_type&.name || "None",
+        case_topics: court_topics.values
+      }
+    end
   end
 
   # @return [Array<Hash>]
@@ -164,13 +166,29 @@ class CaseCourtReportContext
   end
 
   def calculate_date_range(args)
-    zone = args[:time_zone] ? ActiveSupport::TimeZone.new(args[:time_zone]) : Time.zone
+    zone = @time_zone || Time.zone
+    default_start = most_recent_past_court_date&.date&.in_time_zone(zone)
 
-    start_date = most_recent_past_court_date&.date&.in_time_zone(zone)
-    start_date = zone.parse(args[:start_date]) if args[:start_date]&.present?
-
-    end_date = args[:end_date]&.present? ? zone.parse(args[:end_date]) : nil
+    start_date = parse_boundary(args[:start_date], zone, :beginning_of_day) || default_start
+    end_date = parse_boundary(args[:end_date], zone, :end_of_day)
 
     start_date..end_date
+  end
+
+  def parse_boundary(value, zone, day_boundary)
+    return nil if value.blank?
+
+    if value.instance_of?(Date)
+      zone.local(value.year, value.month, value.day).public_send(day_boundary)
+    elsif value.is_a?(String) && /\A\d{4}-\d{2}-\d{2}\z/.match?(value)
+      parsed = Date.iso8601(value)
+      zone.local(parsed.year, parsed.month, parsed.day).public_send(day_boundary)
+    elsif value.is_a?(Time) || value.is_a?(ActiveSupport::TimeWithZone) || value.is_a?(DateTime)
+      value.in_time_zone(zone)
+    else
+      zone.parse(value.to_s)
+    end
+  rescue ArgumentError
+    nil
   end
 end
