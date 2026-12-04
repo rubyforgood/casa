@@ -42,6 +42,10 @@ Rails.application.routes.draw do
     end
   end
 
+  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
+  # Can be used by load balancers, uptime monitors, and Kamal proxy to verify that the app is live.
+  get "up", to: "rails/health#show", as: :rails_health_check
+
   get "/.well-known/assetlinks.json", to: "android_app_associations#index"
   resources :casa_cases, except: %i[destroy] do
     resource :emancipation, only: %i[show] do

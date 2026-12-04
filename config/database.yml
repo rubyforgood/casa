@@ -19,6 +19,7 @@ test:
 
 production:
   <<: *default
-  database: casa_production
-  username: casa
-  password: <%= ENV['CASA_DATABASE_PASSWORD'] %>
+  database: <%= ENV.fetch("POSTGRES_DB", "casa_production") %>
+  username: <%= ENV.fetch("POSTGRES_USER", "casa") %>
+  password: <%= ENV["CASA_DATABASE_PASSWORD"] || ENV["POSTGRES_PASSWORD"] %>
+  host: <%= ENV["DATABASE_HOST"] %>
