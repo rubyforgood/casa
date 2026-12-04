@@ -2,13 +2,10 @@
 // jQuery, Turbo, Trix, DataTables and the session-timeout poller, none of which a logged-out
 // marketing page needs, so the landing page gets its own entry point (see build_js.js).
 //
-// Each candidate landing page (design review) registers its own controllers, prefixed lp1- .. lp4-.
+// The page's Stimulus controllers are registered with an lp3- prefix (see ./landing/storybook.js).
 import { Application } from '@hotwired/stimulus'
-import registerOption1 from './landing/option_1'
-import registerOption2 from './landing/option_2'
-import registerOption3 from './landing/option_3'
-import registerOption4 from './landing/option_4'
+import registerStorybook from './landing/storybook'
 
 const application = Application.start()
 
-;[registerOption1, registerOption2, registerOption3, registerOption4].forEach(register => register(application))
+registerStorybook(application)

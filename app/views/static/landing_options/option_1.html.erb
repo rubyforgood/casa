@@ -1,8 +1,0 @@
-<%# Landing option 1 -- placeholder until the option is built. %>
-<main id="main" class="mx-auto max-w-3xl px-6 py-24">
-  <h1 class="text-3xl font-bold text-slate-900">Landing option 1</h1>
-  <p class="mt-4 text-slate-600">Want to use the CASA volunteer tracking app? Email <a href="mailto:casa@rubyforgood.org?Subject=CASA%20Interest">casa@rubyforgood.org</a>. <%= link_to "Log in", new_user_session_path %></p>
-  <section id="organizations"><h2>CASA organizations powered by our app</h2>
-    <% @casa_logos.each do |org| %><%= image_tag org.logo, class: "org_logo h-16", alt: "" %> <%= org.display_name %><% end %>
-  </section>
-</main>

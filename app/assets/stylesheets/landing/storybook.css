@@ -1,4 +1,4 @@
-/* Landing option 3 (design review): "Storybook". An illustrated picture book that follows a
+/* The public landing page ("Storybook"). An illustrated picture book that follows a
    volunteer through a year. Imported by tailwind.css, so it is in the app-wide bundle: every rule is
    scoped under the page's root class .lp3, and keyframes, custom properties and the display font
    alias are prefixed lp3-.
@@ -431,7 +431,7 @@ html:has(> body.lp3) {
   }
 }
 
-/* Once the reader has scrolled past a chapter or bend, lp3-once (option_3/once_controller.js) marks it
+/* Once the reader has scrolled past a chapter or bend, lp3-once (storybook/once_controller.js) marks it
    done: drop its animations so it rests in the static, finished state instead of un-drawing. */
 .lp3 .lp3-done,
 .lp3 .lp3-done * { animation: none !important; }

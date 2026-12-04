@@ -2041,20 +2041,19 @@ its job (persuade a CASA program, get a volunteer to "Log in") and its weight bu
   `.org_logo` per org with a logo (`CasaOrg.with_logo`), so never clone logos for a marquee. Org logos
   are decorative (`alt: ""`) because the org's name is rendered as text beside them.
 - **Copy** may only claim what the product does; the verified fact sheet behind the current copy
-  rules out compliance/encryption/2FA claims, statistics and time-saving numbers, "free for your
-  chapter" (say "free, open-source software" / "built with love by Ruby for Good", linked to
-  rubyforgood.org), app-store or offline claims, and a translated UI. Never describe the project as
+  rules out compliance/2FA claims, statistics and time-saving numbers, the word "free" anywhere
+  (say "open-source software" / "built with love by Ruby for Good", linked to rubyforgood.org),
+  app-store or offline claims, and a translated UI. Encryption may be stated only as the "Data
+  security" card does: information is encrypted in transit. Never describe the project as
   "pro bono" or "built by volunteers": say "from Ruby for Good, a nonprofit". Use American spelling
   ("afterward", not "afterwards").
-- **Design review**: four candidate pages live at `/landing_preview/1..4` (routes exist outside
-  production, and on a production-mode QA app only when `LANDING_PREVIEW=1` is set, so never set it
-  on the real production site; `StaticController#landing_preview`, with a floating option switcher
-  hidden by `?chrome=0`). Each
-  option's styles are in `app/assets/stylesheets/landing/option_N.css`, scoped under `.lpN`, and its
-  Stimulus controllers are registered with an `lpN-` prefix. `spec/system/static/landing_options_spec.rb`
-  holds every option to the spec-locked content above plus one `h1`, `main#main`, and axe at
-  1280px and 390px. Once one is chosen it replaces `static/index`, and the other three (views, CSS
-  imports, JS, preview route/action/spec) are deleted.
+- **Where it lives**: the Storybook page is `static/index` (`StaticController#index`, layout `landing`), served at
+  the root for signed-out visitors. Its partials are in `app/views/static/landing/`, its styles in
+  `app/assets/stylesheets/landing/storybook.css` (scoped under `.lp3`, imported by `tailwind.css`) and its
+  Stimulus controllers in `app/javascript/landing/storybook/` (registered with an `lp3-` prefix; the
+  `lp3` namespace is historical, from the third of four candidates reviewed before this one was
+  chosen). `spec/system/static/index_spec.rb` holds it to the spec-locked content above plus one `h1`,
+  `main#main`, axe at 1280px and 390px (also with the dialog open), and the get started dialog.
 
 ## Key patterns
 - **Settings (master-detail)** (`casa_org#edit` is the reference): a `max-w-7xl` two-pane — a

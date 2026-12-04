@@ -1,9 +1,0 @@
-<%# Top bar of a mock app window (inside an aria-hidden picture). locals: uid, crumb, initials, avatar_css %>
-<div class="flex h-11 items-center gap-3 border-b border-slate-200 bg-white px-3 sm:px-4">
-  <%= render "static/landing_options/option_2/mark", uid: uid, css: "h-6 w-6" %>
-  <span class="truncate text-[12px] font-medium text-slate-700"><%= crumb %></span>
-  <div class="ml-auto flex items-center gap-3">
-    <i class="bi bi-bell text-[15px] text-slate-500"></i>
-    <span class="lp2-avatar <%= avatar_css %>"><%= initials %></span>
-  </div>
-</div>
