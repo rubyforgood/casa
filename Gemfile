@@ -31,6 +31,7 @@ gem "httparty" # HTTP network requests
 gem "image_processing", "~> 2.1" # Image processing helpers
 gem "jbuilder" # JSON API builder
 gem "jsbundling-rails" # JavaScript bundling
+gem "kamal", require: false # Deploy web apps anywhere with Docker
 gem "lograge" # Log less so Heroku Papertrail quits rate limiting our logs
 gem "net-imap" # Ruby 3.1+ requires explicit inclusion of standard library gems
 gem "net-pop" # Ruby 3.1+ requires explicit inclusion of standard library gems
@@ -58,6 +59,7 @@ gem "scout_apm_logging", "~> 2.1" # Scout APM logging integration
 gem "sprockets-rails" # Asset pipeline for Rails
 gem "stimulus-rails" # Stimulus JavaScript framework
 gem "strong_migrations" # Catch unsafe database migrations
+gem "thruster", require: false # HTTP/2 proxy for Puma with asset caching and compression
 gem "turbo-rails", "~> 2.0" # Turbo framework for Rails
 gem "twilio-ruby" # Twilio helper functions
 gem "tzinfo-data", platforms: %i[windows jruby] # Windows does not include zoneinfo files
