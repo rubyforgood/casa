@@ -265,6 +265,22 @@ To see local email previews, check out http://localhost:3000/rails/mailers
  - run the ruby test suite `bin/rails spec`. It builds the JS and CSS bundles first; a bare `bundle exec rspec` does not, so run `npm run build` and `npm run build:css` (or `bin/setup`) once before using it
  - run the javascript test suite `npm run test`
 
+#### Running specs in parallel
+
+The ruby suite can be split across CPU cores with [parallel_tests](https://github.com/grosser/parallel_tests). Each process gets its own test database (`casa_test`, `casa_test2`, ...), so create them once:
+
+```sh
+bundle exec rake parallel:setup
+```
+
+Then run the specs in parallel:
+
+```sh
+bundle exec parallel_rspec spec/
+```
+
+Like a bare `bundle exec rspec`, this does not build the JS and CSS bundles, so run `npm run build` and `npm run build:css` first. RSpec options for the parallel run live in [`.rspec_parallel`](.rspec_parallel). After pulling new migrations, run `bundle exec rake parallel:prepare` to update the test databases.
+
 If you have trouble running tests, check out CI scripts in [`.github/workflows/`](.github/workflows/) for sample commands.
 Test coverage is run by simplecov on all builds and aggregated by CodeClimate
 
