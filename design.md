@@ -2017,14 +2017,6 @@ its job (persuade a CASA program, get a volunteer to "Log in") and its weight bu
   `AllowedScriptType` rightly rejects a literal non-JS `<script>`). A page fills
   `content_for :title`, `:head` (preloads, extra tags) and `:body_class` (its root scope class +
   colours), and renders exactly one `<main id="main">`.
-- **Photos**: `landing_photo_tag(slug, alt:, sizes:, priority:)` (`LandingHelper`) renders a
-  responsive `<img>` from `app/assets/images/landing/photos/<slug>-<width>.webp` (800/1600/2400)
-  with `srcset`, `sizes` and the intrinsic `width`/`height` read from the WebP header, so space is
-  reserved before load (no layout shift). Everything lazy-loads except the one hero
-  (`priority: true` = eager + `fetchpriority="high"`), which also gets
-  `landing_photo_preload_tag` in `:head`. All landing photos are public domain (CC0 / PDM / US
-  government) and every person shown is a person of colour; sources, licences and proof links are
-  in `doc/landing_page_image_credits.md`.
 - **Illustrations draw no people** (Storybook, option 3). Skin tone and hair were the only variety
   the faceless figures could carry, and the whole cast read as one community, so the scenes show
   places and objects instead (a desk, calendar, lamp, laptop, empty chairs) and the sunflower stands
