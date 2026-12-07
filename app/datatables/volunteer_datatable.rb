@@ -299,14 +299,19 @@ class VolunteerDatatable < ApplicationDatatable
           hours_spent_in_days.duration_minutes AS hours_spent_in_days
         SQL
       )
+      # Arel.sql: every interpolated piece is static SQL or an AR-generated subquery
+      # already passed through sanitize_sql (see #materialized); the page ids go
+      # through AR's where(creator_id: ids) quoting inside those subqueries.
       .joins(
-        <<-SQL
-          #{supervisor_joins_sql}
-          #{transition_aged_youth_join_sql(volunteer_ids)}
-          #{most_recent_attempts_join_sql(volunteer_ids)}
-          #{contacts_made_in_past_days_join_sql(volunteer_ids)}
-          #{hours_spent_in_days_join_sql(volunteer_ids)}
-        SQL
+        Arel.sql(
+          <<-SQL
+            #{supervisor_joins_sql}
+            #{transition_aged_youth_join_sql(volunteer_ids)}
+            #{most_recent_attempts_join_sql(volunteer_ids)}
+            #{contacts_made_in_past_days_join_sql(volunteer_ids)}
+            #{hours_spent_in_days_join_sql(volunteer_ids)}
+          SQL
+        )
       )
       .order(order_clause)
       .order(:id)
