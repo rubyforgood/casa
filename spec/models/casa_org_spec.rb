@@ -3,6 +3,7 @@ require "support/stubbed_requests/webmock_helper"
 
 RSpec.describe CasaOrg, type: :model do
   it { is_expected.to validate_presence_of(:name) }
+  it { is_expected.to validate_presence_of(:time_zone) }
   it { is_expected.to have_many(:users).dependent(:destroy) }
   it { is_expected.to have_many(:casa_cases).dependent(:destroy) }
   it { is_expected.to have_many(:contact_type_groups).dependent(:destroy) }
@@ -18,6 +19,25 @@ RSpec.describe CasaOrg, type: :model do
     org = create(:casa_org)
     new_org = build(:casa_org, name: org.name)
     expect(new_org.valid?).to be false
+  end
+
+  describe "time_zone validation" do
+    subject(:casa_org) { build(:casa_org) }
+
+    it "defaults to America/New_York" do
+      expect(described_class.new.time_zone).to eq("America/New_York")
+    end
+
+    it "is valid with a valid IANA identifier" do
+      casa_org.time_zone = Faker::Address.time_zone
+      expect(casa_org).to be_valid
+    end
+
+    it "is invalid when attempting to use a non canonical format such as Rails-friendly time zone name" do
+      casa_org.time_zone = "Eastern Time (US & Canada)"
+      expect(casa_org).not_to be_valid
+      expect(casa_org.errors[:time_zone]).to include("is not a valid IANA time zone identifier")
+    end
   end
 
   describe "CasaOrgValidator" do
