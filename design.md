@@ -2024,14 +2024,19 @@ its job (persuade a CASA program, get a volunteer to "Log in") and its weight bu
   desks and tables) in `static/landing/_sprite.html.erb`. Keep it to a few flowers per scene, never a person,
   and keep the product card beside each scene as the proof of what the app does.
 - **The "Get started" call to action opens a dialog, never a jump to the page bottom** (Storybook, option 3). Header, hero and story-end buttons are links to `#contact` that the `lp3-dialog` Stimulus controller turns into a native `<dialog>` (centered card from `sm` up, bottom sheet on phones), so without JavaScript they still scroll to the contact section. It lists what to email (program name, first admin's name and email; address and volunteer count optional, because the app only needs the first two to create an organization and invite its first admin), the address with a Copy button, an "Open in my email app" link with a pre-filled subject and body, and "Copy the email template" for webmail users. Copy buttons ship `hidden` and show only where the Clipboard API exists. The closing section's button uses the same pre-filled `mailto:`. Do not add a registration link: there is no public sign-up (ADR 0002).
+- **The footer's "About our design" button** opens "The Storybook" in its own `lp3-dialog` scope.
+  It shares the contact dialog's paper surface, backdrop, close control and mobile bottom sheet.
+  Use a wider desktop card for the long-form copy and scroll only its body so the title and close
+  control stay in view. The evening section echoes the landing page's night palette.
 - **Buttons on dark or brand surfaces** use `button_classes(:inverse)` / `(:inverse_outline)`
   (see Buttons), never a hand-rolled white button.
 - **Spec-locked content** (any landing page must keep it): the visible "Log in" link to
   `new_user_session_path`; the `#contact` text "Want to use the CASA volunteer tracking app?" and a
   link reading `casa@rubyforgood.org` to exactly `mailto:casa@rubyforgood.org?Subject=CASA%20Interest`;
-  and `#organizations` with the heading "CASA organizations powered by our app" and exactly one
-  `.org_logo` per org with a logo (`CasaOrg.with_logo`), so never clone logos for a marquee. Org logos
-  are decorative (`alt: ""`) because the org's name is rendered as text beside them.
+  and `#organizations` with the heading "CASA organizations powered by our app" and one logo per card.
+  Featured programs use the bundled CASA logo; other programs with an uploaded logo keep theirs.
+  Hide the two seed example programs from the landing page without changing their records. Logos
+  are decorative (`alt: ""`) because each card renders the program name as text.
 - **Copy** may only claim what the product does; the verified fact sheet behind the current copy
   rules out compliance/2FA claims, statistics and time-saving numbers, the word "free" anywhere
   (say "open-source software" / "built with love by Ruby for Good", linked to rubyforgood.org),

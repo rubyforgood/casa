@@ -17,21 +17,42 @@ RSpec.describe "static/index", type: :system do
 
       it "displays all organizations that have attached logos" do
         within("#organizations") do
-          expect(page).to have_css(".org_logo", count: 3)
+          expect(page).to have_css("li:has(.org_logo)", text: "CASA of Awesome", count: 3)
         end
       end
     end
 
     describe "when some orgs are missing logos" do
       before do
-        create(:casa_org, :with_logo)
-        create(:casa_org)
+        create(:casa_org, :with_logo, display_name: "CASA with a logo")
+        create(:casa_org, display_name: "CASA without a logo")
         visit root_path
       end
 
       it "does not display organizations that don't have attached logos" do
         within("#organizations") do
-          expect(page).to have_css(".org_logo", count: 1)
+          expect(find("li", text: "CASA with a logo")).to have_css(".org_logo")
+          expect(page).to have_no_text "CASA without a logo"
+        end
+      end
+    end
+
+    describe "the featured organization cards" do
+      it "uses the CASA logo for the featured programs and hides the two example cards" do
+        create(:casa_org, :with_logo, name: "CASA Organization #1", display_name: "CASA Organization #1")
+        create(:casa_org, :with_logo, name: "CASA Organization #2", display_name: "CASA Organization #2")
+        create(:casa_org, :with_logo, display_name: "Prince George CASA")
+        create(:casa_org, :with_logo, display_name: "Anne Arundel County CASA")
+        visit root_path
+
+        within("#organizations") do
+          ["Anne Arundel County CASA, Inc.", "Voices for Children Montgomery", "Southeast Nebraska CASA"].each do |name|
+            expect(find("li", text: name)).to have_css("img.org_logo[src='/logo.jpeg']")
+          end
+          expect(page).to have_css("li", text: "Anne Arundel County CASA", count: 1)
+          expect(page).to have_text "Prince George CASA"
+          expect(page).to have_no_text "CASA Organization #1"
+          expect(page).to have_no_text "CASA Organization #2"
         end
       end
     end
@@ -80,6 +101,47 @@ RSpec.describe "static/index", type: :system do
         within("main") { click_link "Get started", match: :first }
         expect(page).to have_css("dialog[open]")
         expect(page).to be_axe_clean
+      end
+    end
+
+    describe "the Storybook dialog" do
+      it "opens the design story from the footer and restores focus on Escape" do
+        visit root_path
+        within("footer") { click_button "About our design" }
+
+        within("dialog[open]") do
+          expect(page).to have_css("h2", text: "The Storybook")
+          expect(page).to have_text "Once upon a time, a volunteer said hello"
+          expect(page).to have_css("h3", text: "Why the bottom of the page looks like night")
+        end
+
+        page.driver.browser.action.send_keys(:escape).perform
+        expect(page).to have_no_css("dialog[open]")
+        expect(page).to have_css("footer button:focus", text: "About our design")
+        expect(page).to have_current_path(root_path)
+      end
+
+      it "keeps the close control available while reading on a phone" do
+        page.driver.browser.manage.window.resize_to(390, 680)
+        visit root_path
+        within("footer") { click_button "About our design" }
+
+        dialog = find("dialog[open]")
+        body = dialog.find("[role='region']")
+        close_button = dialog.find("button[aria-label='Close']")
+        close_top = page.evaluate_script("arguments[0].getBoundingClientRect().top", close_button)
+        body.scroll_to(:bottom)
+
+        expect(page.evaluate_script("arguments[0].scrollTop", body)).to be_positive
+        expect(page.evaluate_script("arguments[0].getBoundingClientRect().top", close_button)).to be_within(1).of(close_top)
+        expect(page).to be_axe_clean
+        close_button.click
+        expect(page).to have_no_css("dialog[open]")
+
+        within("footer") { click_button "About our design" }
+        expect(page.evaluate_script("arguments[0].scrollTop", find("dialog[open] [role='region']"))).to eq(0)
+      ensure
+        page.driver.browser.manage.window.resize_to(1280, 1900)
       end
     end
   end

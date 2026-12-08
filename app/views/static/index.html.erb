@@ -234,21 +234,19 @@
     </div>
   </section>
 
-  <% if @casa_logos.any? %>
-    <section id="organizations" class="relative bg-(--lp3-paper) py-20 sm:py-24" aria-labelledby="lp3-orgs-title">
-      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <h2 id="lp3-orgs-title" class="lp3-display mx-auto max-w-2xl text-center text-[clamp(1.75rem,1.4rem+1.3vw,2.45rem)] font-semibold leading-tight text-(--lp3-ink)">CASA organizations powered by our app</h2>
-        <ul class="mt-10 flex flex-wrap justify-center gap-4 sm:gap-5">
-          <% @casa_logos.each do |org| %>
-            <li class="flex w-[calc(50%-0.5rem)] flex-col items-center gap-3 rounded-2xl bg-white p-4 text-center ring-1 ring-(--lp3-line) sm:w-48 sm:p-5">
-              <%= image_tag org.logo, class: "org_logo h-14 w-full object-contain", alt: "" %>
-              <span class="text-sm font-medium text-slate-800"><%= org.display_name %></span>
-            </li>
-          <% end %>
-        </ul>
-      </div>
-    </section>
-  <% end %>
+  <section id="organizations" class="relative bg-(--lp3-paper) py-20 sm:py-24" aria-labelledby="lp3-orgs-title">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <h2 id="lp3-orgs-title" class="lp3-display mx-auto max-w-2xl text-center text-[clamp(1.75rem,1.4rem+1.3vw,2.45rem)] font-semibold leading-tight text-(--lp3-ink)">CASA organizations powered by our app</h2>
+      <ul class="mt-10 flex flex-wrap justify-center gap-4 sm:gap-5">
+        <% landing_organization_cards(@casa_logos).each do |name, logo| %>
+          <li class="flex w-[calc(50%-0.5rem)] flex-col items-center gap-3 rounded-2xl bg-white p-4 text-center ring-1 ring-(--lp3-line) sm:w-48 sm:p-5">
+            <%= image_tag logo, class: "org_logo h-14 w-full object-contain", alt: "" %>
+            <span class="text-sm font-medium text-slate-800"><%= name %></span>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  </section>
 
   <section id="questions" class="relative bg-(--lp3-cream) py-20 sm:py-24 lg:py-28" aria-labelledby="lp3-faq-title">
     <div class="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:px-8">
@@ -337,6 +335,7 @@
   </section>
 </main>
 
+<div data-controller="lp3-dialog">
 <footer class="lp3-on-dark bg-(--lp3-night-deep) text-(--lp3-night-text)">
   <div class="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6 lg:flex-row lg:items-start lg:justify-between lg:px-8">
     <div class="max-w-sm">
@@ -347,9 +346,12 @@
       <p class="mt-3 text-sm leading-relaxed">Built with love by <a class="lp3-focus font-medium text-white underline underline-offset-4 hover:text-(--lp3-peach-soft)" href="https://rubyforgood.org/">Ruby for Good</a>.</p>
     </div>
     <nav aria-label="Footer">
-      <ul class="flex flex-col gap-1 text-sm sm:flex-row sm:flex-wrap sm:gap-x-6">
+      <ul class="flex flex-col gap-1 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
         <li><a class="lp3-focus inline-flex min-h-11 items-center text-white underline-offset-4 hover:underline" href="https://form.typeform.com/to/iXY4BubB">Report a site issue</a></li>
         <li><%= link_to "Log in", new_user_session_path, class: "lp3-focus inline-flex min-h-11 items-center text-white underline-offset-4 hover:underline" %></li>
+        <li>
+          <button type="button" class="<%= button_classes(:inverse_outline) %>" hidden aria-haspopup="dialog" aria-controls="lp3-storybook-dialog" data-lp3-dialog-target="trigger" data-action="lp3-dialog#open">About our design</button>
+        </li>
       </ul>
     </nav>
   </div>
@@ -357,6 +359,8 @@
     <p class="mx-auto max-w-6xl px-4 py-6 text-sm sm:px-6 lg:px-8">© <%= Date.current.year %> Ruby for Good</p>
   </div>
 </footer>
+  <%= render "#{partial}/storybook_dialog" %>
+</div>
 
   <dialog class="lp3-dialog" data-lp3-dialog-target="dialog" data-action="click->lp3-dialog#backdrop close->lp3-dialog#closed" aria-labelledby="lp3-dialog-title">
     <div class="lp3-dialog__panel">

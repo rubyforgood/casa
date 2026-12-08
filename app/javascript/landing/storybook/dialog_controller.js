@@ -1,14 +1,12 @@
 import { Controller } from '@hotwired/stimulus'
 
-// The "Get started" dialog: what to email Ruby for Good to set up a program, with the address, an
-// email app link and copy buttons. Every opener is a link to #contact, so without JavaScript (or
-// without <dialog>) the page still scrolls to the contact section. Copy buttons ship hidden and
-// are revealed only where the Clipboard API exists. Results are announced via a role="status"
-// region and the button label reads "Copied" for two seconds.
+// Each landing dialog has its own scope. Contact links fall back to #contact, while modal-only
+// buttons ship hidden until the browser can open a native dialog.
 export default class extends Controller {
-  static targets = ['dialog', 'copy', 'status']
+  static targets = ['dialog', 'trigger', 'scrollRegion', 'copy', 'status']
 
   connect () {
+    if (this.supportsModal) this.triggerTargets.forEach((button) => { button.hidden = false })
     if (navigator.clipboard && window.isSecureContext) {
       this.copyTargets.forEach((button) => { button.hidden = false })
     }
@@ -19,10 +17,11 @@ export default class extends Controller {
   }
 
   open (event) {
-    if (typeof this.dialogTarget.showModal !== 'function') return
+    if (!this.supportsModal) return
     event.preventDefault()
     this.opener = event.currentTarget
     this.dialogTarget.showModal()
+    if (this.hasScrollRegionTarget) this.scrollRegionTarget.scrollTop = 0
   }
 
   close () {
@@ -36,6 +35,10 @@ export default class extends Controller {
 
   closed () {
     if (this.opener) this.opener.focus()
+  }
+
+  get supportsModal () {
+    return typeof this.dialogTarget.showModal === 'function'
   }
 
   async copy (event) {
