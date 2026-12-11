@@ -13,19 +13,33 @@ class VolunteerDatatable < ApplicationDatatable
   # Window for the "Hours (30 days)" column.
   HOURS_SPENT_IN_DAYS = 30
 
-  # Server-side entry point for the migrated (bespoke Pagy) index. Reuses the same
+  # Server-side entry points for the migrated (bespoke Pagy) index. They reuse the same
   # filter/search/order SQL as the DataTables JSON path; the controller maps plain GET
-  # params into the DataTables param shape. Preloads languages for the extra-languages column.
-  def index_relation
-    filtered_records.includes(:languages)
+  # params into the DataTables param shape.
+  #
+  # The page is resolved in two steps so Postgres does not compute the LEFT JOIN
+  # subqueries (window function over case_contacts, contact/hours aggregates) for every
+  # volunteer in the org just to sort and cut a page of 25 (#7398):
+  #   1. paged_relation pages ids with only the joins the active filters and the
+  #      requested sort reference -- for the default display_name sort, no
+  #      case_contacts subquery at all;
+  #   2. index_page then loads the full rows (with all subquery columns) for just those
+  #      ids, each subquery restricted to those ids.
+  #
+  # Count for the index's Pagy bar. count_relation carries no custom SELECT/ORDER, so
+  # AR's COUNT can wrap it directly; distinct guards the extra-languages join fan-out.
+  def index_count
+    count_relation.except(:includes).distinct.count("users.id")
   end
 
-  # Count for the migrated index's Pagy bar. filtered_records carries a custom SELECT
-  # (COALESCE aliases) and an ORDER by one of those aliases, neither of which AR's COUNT
-  # can wrap, so strip them and count distinct volunteers (distinct guards the
-  # extra-languages join fan-out).
-  def index_count
-    index_relation.except(:select, :order, :includes).distinct.count("users.id")
+  def index_page(offset:, limit:)
+    ids = paged_relation.except(:includes).offset(offset).limit(limit).map(&:id)
+    return [] if ids.empty?
+
+    volunteers = raw_records(volunteer_ids: ids).where(users: {id: ids}).to_a
+    preload_languages(volunteers)
+    by_id = volunteers.index_by(&:id)
+    ids.uniq.map { |id| by_id[id] }.compact
   end
 
   private
@@ -125,7 +139,152 @@ class VolunteerDatatable < ApplicationDatatable
     end
   end
 
-  def raw_records
+  # Count relation for index_count: base_relation plus only the joins the active
+  # filters reference -- the supervisor join (supervisor filter, or search on
+  # supervisor name/email) and the transition-aged-youth join (single-value transition
+  # filter). The most_recent_attempts / contacts / hours subqueries never appear here,
+  # so the COUNT no longer pays for them (#7398).
+  def count_relation
+    extra_languages_filter do
+      relation = base_relation
+      relation = relation.joins(supervisor_joins_sql) if supervisor_join_needed_for_filters?
+      relation = relation.joins(transition_aged_youth_join_sql) if transition_aged_youth_join_needed_for_filters?
+      relation
+        .where(supervisor_filter)
+        .where(active_filter)
+        .where(transition_aged_youth_filter)
+        .where(search_filter)
+    end
+  end
+
+  # Cheap relation that resolves just the page of volunteer ids: the same filters as
+  # filtered_records, but only the joins those filters -- and the requested sort --
+  # reference. For the default display_name sort this touches no case_contacts subquery.
+  def paged_relation
+    extra_languages_filter do
+      base_relation
+        .select(paged_select_clause)
+        .joins(paged_joins_clause)
+        .where(supervisor_filter)
+        .where(active_filter)
+        .where(transition_aged_youth_filter)
+        .where(search_filter)
+        .order(order_clause)
+        .order(:id)
+    end
+  end
+
+  def paged_select_clause
+    selects = [
+      "users.*",
+      "COALESCE(users.display_name, users.email) AS default_sort_order"
+    ]
+    if supervisor_join_needed?
+      selects << "COALESCE(supervisors.display_name, supervisors.email) AS supervisor_name"
+      selects << "supervisors.id AS supervisor_id"
+    end
+    if transition_aged_youth_join_needed?
+      selects << "transition_aged_youth_cases.volunteer_id IS NOT NULL AS has_transition_aged_youth_cases"
+    end
+    case order_by
+    when "contacts_made_in_past_days"
+      selects << "contacts_made_in_past_days.contact_count AS contacts_made_in_past_days"
+    when "most_recent_attempt_occurred_at"
+      selects << "most_recent_attempts.occurred_at AS most_recent_attempt_occurred_at"
+    when "hours_spent_in_days"
+      selects << "hours_spent_in_days.duration_minutes AS hours_spent_in_days"
+    end
+    selects.join(",\n")
+  end
+
+  def paged_joins_clause
+    joins = []
+    joins << supervisor_joins_sql if supervisor_join_needed?
+    joins << transition_aged_youth_join_sql if transition_aged_youth_join_needed?
+    case order_by
+    when "contacts_made_in_past_days"
+      joins << contacts_made_in_past_days_join_sql
+    when "most_recent_attempt_occurred_at"
+      joins << most_recent_attempts_join_sql
+    when "hours_spent_in_days"
+      joins << hours_spent_in_days_join_sql
+    end
+    joins.join("\n")
+  end
+
+  def supervisor_joins_sql
+    <<-SQL
+      LEFT JOIN supervisor_volunteers ON supervisor_volunteers.volunteer_id = users.id AND supervisor_volunteers.is_active
+      LEFT JOIN users supervisors ON supervisors.id = supervisor_volunteers.supervisor_id AND supervisors.active
+    SQL
+  end
+
+  # When volunteer_ids is given (page-load path), the subquery is restricted to the
+  # page's ids. The OFFSET 0 keeps Postgres (notably PG 12, the CI engine) from pulling
+  # the subquery up and re-running it per joined row; with fresh stats newer versions
+  # materialize the id-restricted subquery once on their own.
+  def transition_aged_youth_join_sql(volunteer_ids = nil)
+    <<-SQL
+      LEFT JOIN (
+        #{materialized(transition_aged_youth_cases_subquery(volunteer_ids), volunteer_ids)}
+      ) transition_aged_youth_cases ON transition_aged_youth_cases.volunteer_id = users.id
+    SQL
+  end
+
+  def most_recent_attempts_join_sql(volunteer_ids = nil)
+    <<-SQL
+      LEFT JOIN (
+        #{materialized(most_recent_attempts_subquery(volunteer_ids), volunteer_ids)}
+      ) most_recent_attempts ON most_recent_attempts.creator_id = users.id AND most_recent_attempts.contact_index = 1
+    SQL
+  end
+
+  def contacts_made_in_past_days_join_sql(volunteer_ids = nil)
+    <<-SQL
+      LEFT JOIN (
+        #{materialized(contacts_made_in_past_days_subquery(volunteer_ids), volunteer_ids)}
+      ) contacts_made_in_past_days ON contacts_made_in_past_days.creator_id = users.id
+    SQL
+  end
+
+  def hours_spent_in_days_join_sql(volunteer_ids = nil)
+    <<-SQL
+      LEFT JOIN (
+        #{materialized(hours_spent_in_days_subquery(volunteer_ids), volunteer_ids)}
+      ) hours_spent_in_days ON hours_spent_in_days.creator_id = users.id
+    SQL
+  end
+
+  def materialized(subquery_sql, volunteer_ids)
+    sql = sanitize_sql(subquery_sql)
+    volunteer_ids ? "#{sql} OFFSET 0" : sql
+  end
+
+  # The supervisor join is referenced by the supervisor filter and by search (supervisor
+  # name/email ILIKE); for the page relation also by sorting on supervisor_name.
+  def supervisor_join_needed_for_filters?
+    additional_filters[:supervisor].present? || search_term.present?
+  end
+
+  def supervisor_join_needed?
+    supervisor_join_needed_for_filters? || order_by == "supervisor_name"
+  end
+
+  # bool_filter emits "TRUE" for a multi-value transition filter, so the join is only
+  # referenced when exactly one value is selected; the page relation also needs it when
+  # sorting on has_transition_aged_youth_cases.
+  def transition_aged_youth_join_needed_for_filters?
+    filter = additional_filters[:transition_aged_youth]
+    filter.present? && filter.length == 1
+  end
+
+  def transition_aged_youth_join_needed?
+    transition_aged_youth_join_needed_for_filters? || order_by == "has_transition_aged_youth_cases"
+  end
+
+  # volunteer_ids restricts every subquery to the page's volunteers, so the window
+  # function and aggregates only scan those volunteers' case_contacts (#7398).
+  def raw_records(volunteer_ids: nil)
     base_relation
       .select(
         <<-SQL
@@ -140,78 +299,90 @@ class VolunteerDatatable < ApplicationDatatable
           hours_spent_in_days.duration_minutes AS hours_spent_in_days
         SQL
       )
+      # Arel.sql: every interpolated piece is static SQL or an AR-generated subquery
+      # already passed through sanitize_sql (see #materialized); the page ids go
+      # through AR's where(creator_id: ids) quoting inside those subqueries.
       .joins(
-        <<-SQL
-          LEFT JOIN supervisor_volunteers ON supervisor_volunteers.volunteer_id = users.id AND supervisor_volunteers.is_active
-          LEFT JOIN users supervisors ON supervisors.id = supervisor_volunteers.supervisor_id AND supervisors.active
-          LEFT JOIN (
-            #{sanitize_sql(transition_aged_youth_cases_subquery)}
-          ) transition_aged_youth_cases ON transition_aged_youth_cases.volunteer_id = users.id
-          LEFT JOIN (
-            #{sanitize_sql(most_recent_attempts_subquery)}
-          ) most_recent_attempts ON most_recent_attempts.creator_id = users.id AND most_recent_attempts.contact_index = 1
-          LEFT JOIN (
-            #{sanitize_sql(contacts_made_in_past_days_subquery)}
-          ) contacts_made_in_past_days ON contacts_made_in_past_days.creator_id = users.id
-          LEFT JOIN (
-            #{sanitize_sql(hours_spent_in_days_subquery)}
-          ) hours_spent_in_days ON hours_spent_in_days.creator_id = users.id
-        SQL
+        Arel.sql(
+          <<-SQL
+            #{supervisor_joins_sql}
+            #{transition_aged_youth_join_sql(volunteer_ids)}
+            #{most_recent_attempts_join_sql(volunteer_ids)}
+            #{contacts_made_in_past_days_join_sql(volunteer_ids)}
+            #{hours_spent_in_days_join_sql(volunteer_ids)}
+          SQL
+        )
       )
       .order(order_clause)
       .order(:id)
       .includes(:casa_cases)
   end
 
-  def transition_aged_youth_cases_subquery
-    @transition_aged_youth_cases_subquery ||=
-      CaseAssignment
-        .select(:volunteer_id)
-        .joins(:casa_case)
-        .where(casa_cases: {birth_month_year_youth: ..CasaCase::TRANSITION_AGE.years.ago})
-        .active
-        .group(:volunteer_id)
-        .to_sql
+  def transition_aged_youth_cases_subquery(volunteer_ids = nil)
+    return @transition_aged_youth_cases_subquery if volunteer_ids.nil? && @transition_aged_youth_cases_subquery
+
+    scope = CaseAssignment
+      .select(:volunteer_id)
+      .joins(:casa_case)
+      .where(casa_cases: {birth_month_year_youth: ..CasaCase::TRANSITION_AGE.years.ago})
+      .active
+      .group(:volunteer_id)
+    scope = scope.where(volunteer_id: volunteer_ids) if volunteer_ids
+    sql = scope.to_sql
+    @transition_aged_youth_cases_subquery = sql if volunteer_ids.nil?
+    sql
   end
 
-  def most_recent_attempts_subquery
-    @most_recent_attempts_subquery ||=
-      CaseContact
-        .select(
-          <<-SQL
-          *,
-          ROW_NUMBER() OVER(PARTITION BY creator_id ORDER BY occurred_at DESC NULLS LAST) AS contact_index
-          SQL
-        )
-        .to_sql
+  def most_recent_attempts_subquery(volunteer_ids = nil)
+    return @most_recent_attempts_subquery if volunteer_ids.nil? && @most_recent_attempts_subquery
+
+    scope = CaseContact
+      .select(
+        <<-SQL
+        *,
+        ROW_NUMBER() OVER(PARTITION BY creator_id ORDER BY occurred_at DESC NULLS LAST) AS contact_index
+        SQL
+      )
+    scope = scope.where(creator_id: volunteer_ids) if volunteer_ids
+    sql = scope.to_sql
+    @most_recent_attempts_subquery = sql if volunteer_ids.nil?
+    sql
   end
 
-  def contacts_made_in_past_days_subquery
-    @contacts_made_in_past_days_subquery ||=
-      CaseContact
-        .select(
-          <<-SQL
-          creator_id,
-          COUNT(*) AS contact_count
-          SQL
-        )
-        .where(contact_made: true, occurred_at: Volunteer::CONTACT_MADE_IN_PAST_DAYS_NUM.days.ago.to_date..)
-        .group(:creator_id)
-        .to_sql
+  def contacts_made_in_past_days_subquery(volunteer_ids = nil)
+    return @contacts_made_in_past_days_subquery if volunteer_ids.nil? && @contacts_made_in_past_days_subquery
+
+    scope = CaseContact
+      .select(
+        <<-SQL
+        creator_id,
+        COUNT(*) AS contact_count
+        SQL
+      )
+      .where(contact_made: true, occurred_at: Volunteer::CONTACT_MADE_IN_PAST_DAYS_NUM.days.ago.to_date..)
+      .group(:creator_id)
+    scope = scope.where(creator_id: volunteer_ids) if volunteer_ids
+    sql = scope.to_sql
+    @contacts_made_in_past_days_subquery = sql if volunteer_ids.nil?
+    sql
   end
 
-  def hours_spent_in_days_subquery
-    @hours_spent_in_days_subquery ||=
-      CaseContact
-        .select(
-          <<-SQL
-          creator_id,
-          SUM(duration_minutes) AS duration_minutes
-          SQL
-        )
-        .where(contact_made: true, occurred_at: 60.days.ago.to_date..)
-        .group(:creator_id)
-        .to_sql
+  def hours_spent_in_days_subquery(volunteer_ids = nil)
+    return @hours_spent_in_days_subquery if volunteer_ids.nil? && @hours_spent_in_days_subquery
+
+    scope = CaseContact
+      .select(
+        <<-SQL
+        creator_id,
+        SUM(duration_minutes) AS duration_minutes
+        SQL
+      )
+      .where(contact_made: true, occurred_at: 60.days.ago.to_date..)
+      .group(:creator_id)
+    scope = scope.where(creator_id: volunteer_ids) if volunteer_ids
+    sql = scope.to_sql
+    @hours_spent_in_days_subquery = sql if volunteer_ids.nil?
+    sql
   end
 
   def order_clause
