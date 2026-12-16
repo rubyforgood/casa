@@ -237,6 +237,28 @@ RSpec.describe "case_court_reports/index", type: :system do
       expect(opened_url).to be_present
       expect(opened_url).to match(/#{Regexp.escape(transition_case.case_number)}.*\.docx$/i)
     end
+
+    # The modal can sit open until its CSRF token goes stale (session timeout, signing in again in another tab).
+    context "when the page's authenticity token is stale" do
+      around do |example|
+        ActionController::Base.allow_forgery_protection = true
+        example.run
+      ensure
+        ActionController::Base.allow_forgery_protection = false
+      end
+
+      it "asks the user to reload the page" do
+        page.execute_script("document.querySelector('#generate-docx-report-modal input[name=\"authenticity_token\"]').value = 'stale'")
+
+        within "#generate-docx-report-modal" do
+          find(".ts-control").click
+          find(".ts-dropdown .option[data-value='#{casa_cases.first.case_number}']").click
+          click_button "Generate report"
+
+          expect(page).to have_selector "[data-court-report-target='error']", text: "Your page expired. Please reload the page and try again."
+        end
+      end
+    end
   end
 
   context "when the user has exactly one case", :js do
