@@ -146,36 +146,37 @@
     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
       <h2 class="text-base font-semibold text-slate-900">Communication preferences</h2>
       <p class="mt-1 text-sm text-slate-500">Tell us how you'd like to receive notifications.</p>
-      <%= form_with(model: @user, scope: :user, url: users_path, method: :patch) do |form| %>
+      <%= form_with(model: @user, scope: :user, url: users_path, method: :patch, data: {controller: "communication-preference"}) do |form| %>
         <div class="mt-4 space-y-3">
           <label class="flex items-center gap-3 text-sm text-slate-700">
-            <%= form.check_box :receive_email_notifications, class: "toggle-email-notifications #{checkbox_class}" %>
+            <%= form.check_box :receive_email_notifications, class: checkbox_class, data: {communication_preference_target: "email", action: "change->communication-preference#update"} %>
             Email me
           </label>
 
           <% if @user.casa_org.twilio_enabled? %>
             <label class="flex items-center gap-3 text-sm text-slate-700">
-              <%= form.check_box :receive_sms_notifications, class: "toggle-sms-notifications #{checkbox_class}" %>
+              <%= form.check_box :receive_sms_notifications, class: checkbox_class, data: {communication_preference_target: "sms", action: "change->communication-preference#update"} %>
               Text me
             </label>
             <div class="mt-1 space-y-2 border-l-2 border-slate-100 pl-4">
               <%= form.collection_check_boxes("sms_notification_event_ids", SmsNotificationEvent.where(user_type: @user.type), :id, :name) do |event| %>
                 <label class="flex items-center gap-3 text-sm text-slate-700">
-                  <%= event.check_box(class: checkbox_class, id: "toggle-sms-notification-event") %>
+                  <%= event.check_box(class: checkbox_class, id: "toggle-sms-notification-event", data: {communication_preference_target: "smsEvent"}) %>
                   <%= event.text %>
                 </label>
               <% end %>
             </div>
           <% else %>
             <label class="flex items-center gap-3 text-sm text-slate-500">
-              <%= form.check_box :receive_sms_notifications, class: "toggle-sms-notifications #{checkbox_class}", disabled: true %>
+              <%= form.check_box :receive_sms_notifications, class: checkbox_class, disabled: true, data: {communication_preference_target: "sms"} %>
               Enable Twilio for text messaging
             </label>
           <% end %>
         </div>
 
         <div class="mt-5">
-          <%= form.submit "Save preferences", class: "#{btn_primary} save-preference" %>
+          <%= form.submit "Save preferences", class: btn_primary, data: {communication_preference_target: "save"} %>
+          <p id="communication-preference-error" data-communication-preference-target="error" role="alert" class="mt-1.5 hidden text-sm text-slate-500"><i class="bi bi-exclamation-circle text-rose-600" aria-hidden="true"></i> Please select at least one method of contact so we can communicate with you.</p>
         </div>
       <% end %>
     </section>

@@ -221,6 +221,22 @@ RSpec.describe "users/edit", type: :system do
       expect(page).to have_field("toggle-sms-notification-event", type: "checkbox", disabled: true)
     end
 
+    it "disables saving and shows an inline message while no communication preference is selected", :js do
+      organization = create(:casa_org, twilio_enabled: true)
+      volunteer = create(:volunteer, casa_org: organization)
+
+      sign_in volunteer
+      visit edit_users_path
+
+      uncheck "user_receive_email_notifications"
+      expect(page).to have_text("Please select at least one method of contact so we can communicate with you.")
+      expect(page).to have_button("Save preferences", disabled: true)
+
+      check "user_receive_sms_notifications"
+      expect(page).not_to have_text("Please select at least one method of contact so we can communicate with you.")
+      expect(page).to have_button("Save preferences", disabled: false)
+    end
+
     it "displays the email confirmation status" do
       volunteer = create(:volunteer)
 

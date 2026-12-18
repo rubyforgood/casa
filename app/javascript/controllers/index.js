@@ -28,6 +28,9 @@ application.register("case-contact-form", CaseContactFormController)
 import ChartHoverController from "./chart_hover_controller"
 application.register("chart-hover", ChartHoverController)
 
+import CommunicationPreferenceController from "./communication_preference_controller"
+application.register("communication-preference", CommunicationPreferenceController)
+
 import ContactTopicsController from "./contact_topics_controller"
 application.register("contact-topics", ContactTopicsController)
 
