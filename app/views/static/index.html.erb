@@ -93,7 +93,7 @@
       <h1 id="lp3-hero-title" class="lp3-display lp3-h1 font-semibold text-(--lp3-ink) sm:mt-5">A year of showing up, one visit at a time</h1>
       <p class="lp3-lede mx-auto mt-5 max-w-[44rem] text-(--lp3-body)">CASA Hub brings every visit, court date, note and report together in one place, so volunteers can stay focused on the youth they support.</p>
       <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
-        <%= link_to "#contact", class: button_classes(:primary), data: {action: "lp3-dialog#open"} do %>Get started <i class="bi bi-arrow-down-short text-lg" aria-hidden="true"></i><% end %>
+        <%= link_to "Get started", "#contact", class: button_classes(:primary), data: {action: "lp3-dialog#open"} %>
         <%= link_to "Log in", new_user_session_path, class: button_classes(:secondary) %>
       </div>
       <p class="mt-4 text-sm text-(--lp3-muted)">Built with love by <a class="lp3-focus font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800" href="https://rubyforgood.org/">Ruby for Good</a>.</p>
@@ -350,7 +350,7 @@
         <li><a class="lp3-focus inline-flex min-h-11 items-center text-white underline-offset-4 hover:underline" href="https://form.typeform.com/to/iXY4BubB">Report a site issue</a></li>
         <li><%= link_to "Log in", new_user_session_path, class: "lp3-focus inline-flex min-h-11 items-center text-white underline-offset-4 hover:underline" %></li>
         <li>
-          <button type="button" class="<%= button_classes(:inverse_outline) %>" hidden aria-haspopup="dialog" aria-controls="lp3-storybook-dialog" data-lp3-dialog-target="trigger" data-action="lp3-dialog#open">About our design</button>
+          <button type="button" class="lp3-focus inline-flex min-h-11 cursor-pointer items-center text-white underline-offset-4 hover:underline" hidden aria-haspopup="dialog" aria-controls="lp3-storybook-dialog" data-lp3-dialog-target="trigger" data-action="lp3-dialog#open">About our design</button>
         </li>
       </ul>
     </nav>
