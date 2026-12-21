@@ -26,7 +26,7 @@
   <%= yield :head %>
 </head>
 <body class="<%= content_for?(:body_class) ? yield(:body_class) : "bg-white font-sans text-slate-800 antialiased" %>">
-  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg">Skip to main content</a>
+  <a href="#main" class="lp3-focus sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg">Skip to main content</a>
   <%= yield %>
 </body>
 </html>

@@ -70,10 +70,10 @@
     <% end %>
     <nav aria-label="Page sections" class="hidden lg:block">
       <ul class="flex items-center gap-5 text-[0.9375rem] font-medium xl:gap-7">
-        <li><a class="lp3-navlink lp3-focus text-(--lp3-body) hover:text-(--lp3-ink)" href="#story">The story</a></li>
-        <li><a class="lp3-navlink lp3-focus text-(--lp3-body) hover:text-(--lp3-ink)" href="#inside">What's inside</a></li>
+        <li><a class="lp3-navlink lp3-focus text-(--lp3-body) hover:text-(--lp3-ink)" href="#inside">Features</a></li>
+        <li><a class="lp3-navlink lp3-focus text-(--lp3-body) hover:text-(--lp3-ink)" href="#how-it-works">How it works</a></li>
         <li><a class="lp3-navlink lp3-focus text-(--lp3-body) hover:text-(--lp3-ink)" href="#privacy">Privacy</a></li>
-        <li><a class="lp3-navlink lp3-focus text-(--lp3-body) hover:text-(--lp3-ink)" href="#questions">Questions</a></li>
+        <li><a class="lp3-navlink lp3-focus text-(--lp3-body) hover:text-(--lp3-ink)" href="#questions">FAQ</a></li>
       </ul>
     </nav>
     <div class="flex shrink-0 items-center gap-2 lg:ml-4">
@@ -141,7 +141,7 @@
               <p class="lp3-lede mx-auto mt-4 max-w-xl text-(--lp3-body)">Every youth's story keeps going after the last page, and so does the work of showing up for them. If your CASA program is ready for a calmer way to keep track, we'd love to hear from you.</p>
               <div class="mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
                 <%= link_to "Get started", "#contact", class: button_classes(:primary), data: {action: "lp3-dialog#open"} %>
-                <a href="#inside" class="<%= ghost_class %>">See what's inside <i class="bi bi-arrow-down-short" aria-hidden="true"></i></a>
+                <a href="#inside" class="<%= ghost_class %>">See the features <i class="bi bi-arrow-down-short" aria-hidden="true"></i></a>
               </div>
             </div>
             <div class="lp3-end__art" aria-hidden="true"><%= render "#{partial}/art_end" %></div>
@@ -155,7 +155,7 @@
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-2xl text-center">
         <div class="mx-auto mb-5 w-40 sm:w-44" aria-hidden="true"><%= render "#{partial}/art_box" %></div>
-        <p class="text-sm font-semibold text-(--lp3-sage-text)">What's inside</p>
+        <p class="text-sm font-semibold text-(--lp3-sage-text)">Features</p>
         <h2 id="lp3-inside-title" class="lp3-display lp3-h2 mt-3 font-semibold text-(--lp3-ink)">Everything you need</h2>
         <p class="lp3-lede mt-4 text-(--lp3-body)">One place for the whole program, with a view made for each role.</p>
       </div>
@@ -177,7 +177,28 @@
     </div>
   </section>
 
-  <section id="privacy" class="relative bg-(--lp3-paper) py-20 sm:py-24 lg:py-28" aria-labelledby="lp3-privacy-title">
+  <section id="how-it-works" class="relative bg-(--lp3-paper) py-20 sm:py-24" aria-labelledby="lp3-how-title">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-2xl text-center">
+        <p class="text-sm font-semibold text-(--lp3-peach-text)">Getting started</p>
+        <h2 id="lp3-how-title" class="lp3-display lp3-h2 mt-3 font-semibold text-(--lp3-ink)">How it works</h2>
+        <p class="lp3-lede mt-4 text-(--lp3-body)">There's no public sign-up, so every account starts with an invitation.</p>
+      </div>
+      <ol class="mt-12 grid gap-6 lg:grid-cols-3">
+        <% [["Tell us about your program", "Email us your program's name and the name and email of your first admin, and we'll set up your organization."],
+            ["Invite your team", "Admins and supervisors invite staff and volunteers by email."],
+            ["Start logging", "Everyone sets a password from their invitation and logs in."]].each_with_index do |(title, text), i| %>
+          <li class="rounded-[1.25rem] bg-white p-6 shadow-[0_1px_2px_rgb(36_28_77/0.06),0_18px_40px_-22px_rgb(36_28_77/0.35)] sm:p-7">
+            <span class="lp3-display grid size-10 place-items-center rounded-full bg-(--lp3-peach-soft) text-lg font-semibold text-(--lp3-peach-text)" aria-hidden="true"><%= i + 1 %></span>
+            <h3 class="lp3-display mt-4 text-xl font-semibold text-(--lp3-ink)"><%= title %></h3>
+            <p class="mt-2 text-[0.9375rem] leading-relaxed text-(--lp3-body)"><%= text %></p>
+          </li>
+        <% end %>
+      </ol>
+    </div>
+  </section>
+
+  <section id="privacy" class="relative bg-(--lp3-cream) py-20 sm:py-24 lg:py-28" aria-labelledby="lp3-privacy-title">
     <div class="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:px-8">
       <div>
         <p class="text-sm font-semibold text-(--lp3-sky-text)">Privacy and security</p>
@@ -251,8 +272,8 @@
   <section id="questions" class="relative bg-(--lp3-cream) py-20 sm:py-24 lg:py-28" aria-labelledby="lp3-faq-title">
     <div class="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:px-8">
       <div>
-        <p class="text-sm font-semibold text-(--lp3-peach-text)">Questions</p>
-        <h2 id="lp3-faq-title" class="lp3-display lp3-h2 mt-3 font-semibold text-(--lp3-ink)">Questions, answered</h2>
+        <p class="text-sm font-semibold text-(--lp3-peach-text)">FAQ</p>
+        <h2 id="lp3-faq-title" class="lp3-display lp3-h2 mt-3 font-semibold text-(--lp3-ink)">Frequently asked questions</h2>
         <div id="volunteer" class="mt-10 rounded-[1.5rem] bg-(--lp3-paper) p-6 ring-1 ring-(--lp3-line) sm:p-7">
           <h3 class="lp3-display text-xl font-semibold text-(--lp3-ink)">Hoping to become a CASA volunteer?</h3>
           <p class="mt-3 text-[0.9375rem] leading-relaxed text-(--lp3-body)">Thank you for your interest. This site is for the software CASA programs use, so the best first step is to contact the CASA program where you live. The <a class="lp3-focus font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800" href="https://nationalcasagal.org/">National CASA/GAL Association's website</a> can help you find one near you.</p>
@@ -276,27 +297,6 @@
           </details>
         <% end %>
       </div>
-    </div>
-  </section>
-
-  <section id="how-it-works" class="relative bg-(--lp3-paper) py-20 sm:py-24" aria-labelledby="lp3-how-title">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-2xl text-center">
-        <p class="text-sm font-semibold text-(--lp3-peach-text)">Getting started</p>
-        <h2 id="lp3-how-title" class="lp3-display lp3-h2 mt-3 font-semibold text-(--lp3-ink)">How it works</h2>
-        <p class="lp3-lede mt-4 text-(--lp3-body)">There's no public sign-up, so every account starts with an invitation.</p>
-      </div>
-      <ol class="mt-12 grid gap-6 lg:grid-cols-3">
-        <% [["Tell us about your program", "Email us your program's name and the name and email of your first admin, and we'll set up your organization."],
-            ["Invite your team", "Admins and supervisors invite staff and volunteers by email."],
-            ["Start logging", "Everyone sets a password from their invitation and logs in."]].each_with_index do |(title, text), i| %>
-          <li class="rounded-[1.25rem] bg-white p-6 shadow-[0_1px_2px_rgb(36_28_77/0.06),0_18px_40px_-22px_rgb(36_28_77/0.35)] sm:p-7">
-            <span class="lp3-display grid size-10 place-items-center rounded-full bg-(--lp3-peach-soft) text-lg font-semibold text-(--lp3-peach-text)" aria-hidden="true"><%= i + 1 %></span>
-            <h3 class="lp3-display mt-4 text-xl font-semibold text-(--lp3-ink)"><%= title %></h3>
-            <p class="mt-2 text-[0.9375rem] leading-relaxed text-(--lp3-body)"><%= text %></p>
-          </li>
-        <% end %>
-      </ol>
     </div>
   </section>
 
@@ -350,7 +350,7 @@
         <li><a class="lp3-focus inline-flex min-h-11 items-center text-white underline-offset-4 hover:underline" href="https://form.typeform.com/to/iXY4BubB">Report a site issue</a></li>
         <li><%= link_to "Log in", new_user_session_path, class: "lp3-focus inline-flex min-h-11 items-center text-white underline-offset-4 hover:underline" %></li>
         <li>
-          <button type="button" class="lp3-focus inline-flex min-h-11 cursor-pointer items-center text-white underline-offset-4 hover:underline" hidden aria-haspopup="dialog" aria-controls="lp3-storybook-dialog" data-lp3-dialog-target="trigger" data-action="lp3-dialog#open">About our design</button>
+          <button type="button" class="lp3-focus inline-flex min-h-11 cursor-pointer items-center text-white underline-offset-4 hover:underline" hidden aria-haspopup="dialog" data-lp3-dialog-target="trigger" data-action="lp3-dialog#open">About our design</button>
         </li>
       </ul>
     </nav>
