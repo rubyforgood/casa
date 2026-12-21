@@ -2,10 +2,13 @@
 
 class CaseCourtReportsController < ApplicationController
   GENERATION_FAILED_MESSAGE = "Something went wrong generating this report. Please use the bug reporting form linked at the bottom of this page, or notify casa@rubyforgood.org"
+  PAGE_EXPIRED_MESSAGE = "Your page expired. Please reload the page and try again."
 
   before_action :set_casa_case, only: %i[show]
   after_action :verify_authorized
   skip_after_action :verify_policy_scoped # TODO: index should call policy_scope; remove this skip once it does
+
+  rescue_from ActionController::InvalidAuthenticityToken, with: :page_expired
 
   def index
     authorize CaseCourtReport
@@ -129,6 +132,15 @@ class CaseCourtReportsController < ApplicationController
       event.add_metadata(:court_report, {case_number: case_number, user_id: current_user&.id})
     end
     Rails.logger.error("Court report generation failed for case #{case_number}: #{error.class}: #{error.message}")
+  end
+
+  # The generate modal can sit open past the session timeout, leaving a stale CSRF token. Forgery
+  # protection raises before the action runs, so its rescue never sees this; answer with JSON the
+  # modal can show instead of the default HTML 422 page.
+  def page_expired
+    Rails.logger.info("Stale CSRF token on #{controller_path}##{action_name}")
+    error_messages = generate_error(PAGE_EXPIRED_MESSAGE)
+    render json: {status: :unprocessable_content, error_messages: error_messages}, status: :unprocessable_content
   end
 
   def generate_error(message)

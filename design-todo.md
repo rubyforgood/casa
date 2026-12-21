@@ -51,8 +51,8 @@ page** pattern in `design.md`.
 ## Phase 0 — Stabilize what's shipped
 - [x] Fix stale supervisor dashboard request spec (it still asserted a redirect after
   the dashboard began rendering).
-- [ ] Add a `SupervisorDashboard` service spec (stats, per-volunteer status,
-  `needs_attention`).
+- [x] Add a `SupervisorDashboard` service spec (stats, per-volunteer status,
+  `needs_attention`) — `spec/services/supervisor_dashboard_spec.rb`.
 - [x] Run the full suite (`bundle exec rspec`, background) to confirm green. Last full run
   (post Metrics/Analytics): **3470 examples, 5 failures, 42 pending** — 4 are headless-chrome
   `<unknown>` / `WebDriverError` crash flakes (each passes in isolation), and 1 was a real

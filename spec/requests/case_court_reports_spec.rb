@@ -381,5 +381,28 @@ RSpec.describe "/case_court_reports", type: :request do
         expect(Bugsnag).to have_received(:notify).with(error)
       end
     end
+
+    context "when the page's authenticity token is stale" do
+      around do |example|
+        ActionController::Base.allow_forgery_protection = true
+        example.run
+      ensure
+        ActionController::Base.allow_forgery_protection = false
+      end
+
+      let(:params) { super().merge(authenticity_token: "stale") }
+
+      it { is_expected.to have_http_status(:unprocessable_content) }
+
+      it "asks the user to reload the page", :aggregate_failures do
+        expect(request.content_type).to eq("application/json; charset=utf-8")
+        expect(request.parsed_body["error_messages"]).to include("Your page expired. Please reload the page and try again.")
+      end
+
+      it "does not generate a report" do
+        expect_any_instance_of(CaseCourtReportsController).not_to receive(:save_report)
+        request
+      end
+    end
   end
 end
