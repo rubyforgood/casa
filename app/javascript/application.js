@@ -9,7 +9,6 @@ Turbo.session.drive = false
 require('datatables.net-dt')(null, window.jQuery) // First parameter is the global object. Defaults to window if null
 require('@rails/ujs').start()
 require('@rails/activestorage').start()
-require('./src/case_contact')
 require('./src/casa_case')
 require('./src/password_confirmation')
 require('./src/require_communication_preference')
