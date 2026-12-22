@@ -1458,6 +1458,11 @@ with the data-viz method:
   CVD deltaE 31.3, all AA on white). The legend shows the line + marker key, not a swatch.
 - **A table twin per chart:** a `<details>` "View as table" with a real `<table>` (scope
   headers); the SVG carries `role="img"` + `<title>` / `<desc>`; no value is color-only.
+- **The current month is partial and says so.** Monthly charts end on the month in progress, so
+  its axis label reads "to date", the segment leading into it is faded, its markers are hollow,
+  and hover text and the table say "(month to date)".
+- **Time-of-day data names its zone.** The contact-timing heatmap converts to the chapter's
+  `casa_orgs.time_zone` (Eastern on the platform-wide console) and the card says which.
 - **Heatmaps are accessible tables:** a day x hour grid as a `<table>` with a sequential
   single-hue background and the count in every cell (color plus number).
 - **Marks:** 2px lines, hairline solid gridlines, markers with a 2px surface ring, direct

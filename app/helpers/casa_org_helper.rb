@@ -44,4 +44,9 @@ module CasaOrgHelper
   def grouped_time_zone_options
     GROUPED_TIME_ZONE_OPTIONS
   end
+
+  # The same label the chapter settings select shows, e.g. "Eastern Time (America/New_York)".
+  def time_zone_label(identifier)
+    US_TIME_ZONES.find { |_label, id| id == identifier }&.first || identifier
+  end
 end

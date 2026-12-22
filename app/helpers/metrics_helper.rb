@@ -4,6 +4,9 @@ module MetricsHelper
   SERIES_SHAPE = %i[circle square triangle diamond].freeze
   HEATMAP_RAMP = %w[#eef2ff #c7d2fe #a5b4fc #818cf8 #6366f1 #4338ca].freeze
   DAY_LABELS = %w[Sun Mon Tue Wed Thu Fri Sat].freeze
+  # Every monthly series ends on the current month, which is still in progress.
+  PARTIAL_MONTH_NOTE = "month to date"
+  PARTIAL_SEGMENT_OPACITY = 0.4
 
   def metric_tiles(items)
     tag.div(safe_join(items.map { |item| metric_tile(item) }), class: "grid grid-cols-2 gap-3 sm:flex sm:flex-wrap")
@@ -60,7 +63,7 @@ module MetricsHelper
       safe_join([tag.th("Month", scope: "col", class: "#{th} text-left")] +
         series.map { |ser| tag.th(ser[:name], scope: "col", class: th) })
     end
-    rows = labels.each_with_index.map do |lab, i|
+    rows = mark_current_month(labels).each_with_index.map do |lab, i|
       tag.tr(class: (i.zero? ? "" : "border-t border-slate-50")) do
         safe_join([tag.th(lab, scope: "row", class: th_row)] +
           series.map { |ser| tag.td(ser[:data][i], class: td) })
@@ -115,6 +118,10 @@ module MetricsHelper
 
   private
 
+  def mark_current_month(labels)
+    labels[0...-1] + ["#{labels.last} (#{PARTIAL_MONTH_NOTE})"]
+  end
+
   def metric_tile(item)
     value = item[:value]
     value_html =
@@ -145,6 +152,7 @@ module MetricsHelper
     plot_h = h - pad_t - pad_b
     ymax = nice_ceiling(series.flat_map { |s| s[:data] }.max.to_i)
     n = labels.size
+    marked_labels = mark_current_month(labels)
     xx = ->(i) { (pad_l + plot_w * i.to_f / [n - 1, 1].max).round(1) }
     yy = ->(v) { (pad_t + plot_h * (1 - v.to_f / ymax)).round(1) }
     out = %(<svg viewBox="0 0 #{w} #{h}" width="100%" class="block h-auto w-full" role="img" aria-labelledby="#{id}-t #{id}-d" preserveAspectRatio="xMidYMid meet">)
@@ -156,17 +164,22 @@ module MetricsHelper
       out << %(<text x="#{pad_l - 8}" y="#{y + 4}" text-anchor="end" font-size="11" fill="#64748b">#{(ymax * frac).round}</text>)
     end
     labels.each_with_index do |lab, i|
-      out << %(<text x="#{xx.call(i)}" y="#{h - 12}" text-anchor="middle" font-size="11" fill="#64748b">#{h(lab)}</text>)
+      out << %(<text x="#{xx.call(i)}" y="#{h - 18}" text-anchor="middle" font-size="11" fill="#64748b">#{h(lab)}</text>)
     end
+    out << %(<text x="#{xx.call(n - 1)}" y="#{h - 5}" text-anchor="middle" font-size="10" fill="#64748b">to date</text>)
     out << %(<line x1="#{pad_l}" y1="#{pad_t + plot_h}" x2="#{pad_l + plot_w}" y2="#{pad_t + plot_h}" stroke="#cbd5e1" stroke-width="1"/>)
     series.each_with_index do |ser, si|
       color = series_color(si)
       dash = series_dash(si)
       dash_attr = dash.empty? ? "" : %( stroke-dasharray="#{dash}")
-      pts = ser[:data].each_with_index.map { |v, i| "#{xx.call(i)},#{yy.call(v)}" }.join(" ")
-      out << %(<polyline points="#{pts}" fill="none" stroke="#{color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"#{dash_attr}/>)
+      pts = ser[:data].each_with_index.map { |v, i| "#{xx.call(i)},#{yy.call(v)}" }
+      line = %(fill="none" stroke="#{color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"#{dash_attr})
+      # The segment into the unfinished month is faded and its marker is hollow.
+      out << %(<polyline points="#{pts[0...-1].join(" ")}" #{line}/>)
+      out << %(<polyline points="#{pts.last(2).join(" ")}" stroke-opacity="#{PARTIAL_SEGMENT_OPACITY}" #{line}/>)
       ser[:data].each_with_index do |v, i|
-        out << %(<g><title>#{h(ser[:name])}, #{h(labels[i])}: #{v}</title>#{metric_marker(SERIES_SHAPE[si], xx.call(i), yy.call(v), color)}</g>)
+        marker = metric_marker(SERIES_SHAPE[si], xx.call(i), yy.call(v), color, hollow: i == n - 1)
+        out << %(<g><title>#{h(ser[:name])}, #{h(marked_labels[i])}: #{v}</title>#{marker}</g>)
       end
       out << %(<text x="#{xx.call(n - 1) + 8}" y="#{yy.call(ser[:data].last) + 4}" font-size="11" font-weight="700" fill="#0f172a">#{ser[:data].last}</text>)
     end
@@ -176,7 +189,7 @@ module MetricsHelper
       plotTop: pad_t,
       plotBottom: pad_t + plot_h,
       xs: (0...n).map { |i| xx.call(i) },
-      labels: labels,
+      labels: marked_labels,
       series: series.each_with_index.map { |ser, si| {name: ser[:name], color: series_color(si), values: ser[:data], ys: ser[:data].map { |v| yy.call(v) }} }
     }
     [out, config]
@@ -189,19 +202,20 @@ module MetricsHelper
     raw(%(<svg width="36" height="12" aria-hidden="true"><line x1="1" y1="6" x2="35" y2="6" stroke="#{color}" stroke-width="2"#{dash_attr}/>#{metric_marker(SERIES_SHAPE[i], 18, 6, color, 3.1)}</svg>))
   end
 
-  def metric_marker(shape, cx, cy, color, r = 3.6)
+  def metric_marker(shape, cx, cy, color, r = 3.6, hollow: false)
+    paint = hollow ? %(fill="#ffffff" stroke="#{color}") : %(fill="#{color}" stroke="#ffffff")
     case shape
     when :circle
-      %(<circle cx="#{cx}" cy="#{cy}" r="#{r}" fill="#{color}" stroke="#ffffff" stroke-width="2"/>)
+      %(<circle cx="#{cx}" cy="#{cy}" r="#{r}" #{paint} stroke-width="2"/>)
     when :square
       s = r * 1.8
-      %(<rect x="#{(cx - s / 2).round(1)}" y="#{(cy - s / 2).round(1)}" width="#{s.round(1)}" height="#{s.round(1)}" rx="1" fill="#{color}" stroke="#ffffff" stroke-width="2"/>)
+      %(<rect x="#{(cx - s / 2).round(1)}" y="#{(cy - s / 2).round(1)}" width="#{s.round(1)}" height="#{s.round(1)}" rx="1" #{paint} stroke-width="2"/>)
     when :triangle
       s = r * 2.2
-      %(<polygon points="#{cx},#{(cy - s * 0.6).round(1)} #{(cx - s * 0.55).round(1)},#{(cy + s * 0.45).round(1)} #{(cx + s * 0.55).round(1)},#{(cy + s * 0.45).round(1)}" fill="#{color}" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>)
+      %(<polygon points="#{cx},#{(cy - s * 0.6).round(1)} #{(cx - s * 0.55).round(1)},#{(cy + s * 0.45).round(1)} #{(cx + s * 0.55).round(1)},#{(cy + s * 0.45).round(1)}" #{paint} stroke-width="2" stroke-linejoin="round"/>)
     else
       s = r * 1.5
-      %(<polygon points="#{cx},#{(cy - s).round(1)} #{(cx + s).round(1)},#{cy} #{cx},#{(cy + s).round(1)} #{(cx - s).round(1)},#{cy}" fill="#{color}" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>)
+      %(<polygon points="#{cx},#{(cy - s).round(1)} #{(cx + s).round(1)},#{cy} #{cx},#{(cy + s).round(1)} #{(cx - s).round(1)},#{cy}" #{paint} stroke-width="2" stroke-linejoin="round"/>)
     end
   end
 
