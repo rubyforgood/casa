@@ -104,6 +104,88 @@ RSpec.describe "static/index", type: :system do
       end
     end
 
+    describe "the copy buttons" do
+      let(:email) { "casa@rubyforgood.org" }
+
+      def clipboard_text
+        page.evaluate_async_script(<<~JS)
+          const done = arguments[arguments.length - 1]
+          navigator.clipboard.readText().then(done, (error) => done("READ ERROR: " + error))
+        JS
+      end
+
+      before do
+        page.driver.browser.execute_cdp("Browser.grantPermissions", permissions: %w[clipboardReadWrite clipboardSanitizedWrite])
+      end
+
+      it "copies the email from the contact band" do
+        visit root_path
+        click_button "Copy email"
+        expect(page).to have_button("Copied")
+        expect(clipboard_text).to eq email
+      end
+
+      it "copies the email and the template from the dialog" do
+        visit root_path
+        within("main") { click_link "Get started", match: :first }
+        within("dialog[open]") do
+          click_button "Copy", exact: true
+          expect(page).to have_button("Copied")
+        end
+        expect(clipboard_text).to eq email
+
+        within("dialog[open]") { click_button "Copy the email template" }
+        expect(page).to have_css("dialog[open] [role='status']", text: "Email template copied", visible: :all)
+        expect(clipboard_text).to start_with "Subject: CASA Hub for [your program]"
+      end
+
+      # A phone opening a dev server by its network address is not a secure context, so
+      # navigator.clipboard is missing. The buttons must still appear and work instead of leaving the
+      # email in a box that looks like a disabled field.
+      context "without the Clipboard API (plain http)" do
+        before do
+          source = <<~JS
+            Object.defineProperty(window, "isSecureContext", {value: false, configurable: true})
+            Object.defineProperty(navigator, "clipboard", {value: undefined, configurable: true})
+          JS
+          @insecure_script_id = page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: source)["identifier"]
+        end
+
+        after do
+          page.driver.browser.execute_cdp("Page.removeScriptToEvaluateOnNewDocument", identifier: @insecure_script_id) if @insecure_script_id
+        end
+
+        def restore_clipboard_api
+          page.execute_script("delete navigator.clipboard")
+        end
+
+        it "still shows and uses Copy email in the contact band" do
+          visit root_path
+          expect(page.evaluate_script("navigator.clipboard")).to be_nil
+          click_button "Copy email"
+          expect(page).to have_button("Copied")
+          restore_clipboard_api
+          expect(clipboard_text).to eq email
+        end
+
+        it "still shows and uses both copy buttons in the dialog" do
+          visit root_path
+          within("main") { click_link "Get started", match: :first }
+          within("dialog[open]") do
+            click_button "Copy", exact: true
+            expect(page).to have_button("Copied")
+          end
+          restore_clipboard_api
+          expect(clipboard_text).to eq email
+
+          within("dialog[open]") { click_button "Copy the email template" }
+          expect(page).to have_css("dialog[open] [role='status']", text: "Email template copied", visible: :all)
+          restore_clipboard_api
+          expect(clipboard_text).to start_with "Subject: CASA Hub for [your program]"
+        end
+      end
+    end
+
     describe "the Storybook dialog" do
       it "opens the design story from the footer and restores focus on Escape" do
         visit root_path

@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus'
+import { canCopy, copyText } from './clipboard'
 
 // Each landing dialog has its own scope. Contact links fall back to #contact, while modal-only
 // buttons ship hidden until the browser can open a native dialog.
@@ -7,7 +8,7 @@ export default class extends Controller {
 
   connect () {
     if (this.supportsModal) this.triggerTargets.forEach((button) => { button.hidden = false })
-    if (navigator.clipboard && window.isSecureContext) {
+    if (canCopy()) {
       this.copyTargets.forEach((button) => { button.hidden = false })
     }
   }
@@ -46,7 +47,7 @@ export default class extends Controller {
     const label = button.querySelector('[data-label]')
     const { text, what } = event.params
     try {
-      await navigator.clipboard.writeText(text)
+      await copyText(text)
       this.flash(button, label, 'Copied', `${what} copied to the clipboard`)
     } catch {
       this.flash(button, label, 'Copy failed', `Could not copy the ${what}`)
