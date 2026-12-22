@@ -35,7 +35,7 @@
     "sweetalert2": "^11.3.5",
     "tailwindcss": "^4.3.5",
     "tom-select": "^2.6.1",
-    "trix": "^2.1.20"
+    "trix": "^2.1.21"
   },
   "version": "0.1.0",
   "devDependencies": {
