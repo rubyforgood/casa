@@ -29,7 +29,8 @@ class CaseContactsController < ApplicationController
       )
       @draft_cases = CasaCase.where(id: @case_contacts.flat_map(&:draft_case_ids).uniq).index_by(&:id)
     else
-      @pagy, @case_contacts = pagy(current_organization.case_contacts.not_active)
+      # Ordered so rows can't repeat or go missing between pages; id breaks updated_at ties.
+      @pagy, @case_contacts = pagy(current_organization.case_contacts.not_active.order(updated_at: :desc, id: :desc))
     end
     render layout: "casa_app"
   end
@@ -64,24 +65,32 @@ class CaseContactsController < ApplicationController
     redirect_back_to_referer(fallback_location: case_contacts_path)
   end
 
-  # Explicit "Discard draft" from the form. Separate from #destroy because the redirect differs: that
-  # one returns to `request.referer`, which here is the form of the record just deleted. This returns
-  # where the form was opened from (session[:return_to], set by #new), so discarding lands in the same
-  # place as Back and as a successful Submit.
+  # Explicit "Discard draft", from the form or the drafts list. Separate from #destroy because the
+  # redirect differs: that one returns to `request.referer`, which on the form is the page of the record
+  # just deleted. See #redirect_after_discard for where this one goes.
   def discard_draft
     authorize @case_contact
 
     if @case_contact.active?
       # An active contact is a real record, not a draft; deleting one goes through #destroy.
-      return redirect_back_to_referer(fallback_location: case_contacts_path)
+      return redirect_after_discard
     end
 
     @case_contact.discard!
     flash[:notice] = "Draft discarded."
-    redirect_back_to_referer(fallback_location: case_contacts_path)
+    redirect_after_discard
   end
 
   private
+
+  # The drafts list says where it is with `from=drafts`, because session[:return_to] is only set when
+  # the new-contact form opens and so holds an unrelated page there. The form keeps using it, so
+  # discarding lands in the same place as Back and as a successful Submit.
+  def redirect_after_discard
+    return redirect_to case_contacts_drafts_path if params[:from] == "drafts"
+
+    redirect_back_to_referer(fallback_location: case_contacts_path)
+  end
 
   def update_or_create_additional_expense(all_ae_params, cc)
     all_ae_params.each do |ae_params|
