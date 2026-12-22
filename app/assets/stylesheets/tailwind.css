@@ -7,6 +7,9 @@
 @import "./vendor/figtree.css";
 @import "./vendor/bootstrap-icons.css";
 
+/* The public landing page, scoped under its root class (.lp3). */
+@import "./landing/storybook.css";
+
 /* Where Tailwind should look for class names (paths are relative to this file). */
 @source "../../components/**/*.{erb,rb}";
 @source "../../views/**/*.erb";
