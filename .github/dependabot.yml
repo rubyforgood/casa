@@ -25,6 +25,10 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+    # Majors need hand migration. Renovate lists them on its dependency dashboard.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "bundler"
     directory: "/"
@@ -32,6 +36,10 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+    # Majors need hand migration. Renovate lists them on its dependency dashboard.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "docker"
     directory: "/"
