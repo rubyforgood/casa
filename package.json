@@ -12,7 +12,7 @@
     "build:css:dev": "tailwindcss -i ./app/assets/stylesheets/tailwind.css -o ./app/assets/builds/tailwind.css --watch"
   },
   "dependencies": {
-    "@babel/core": "^7.29.7",
+    "@babel/core": "^8.1.7",
     "@fortawesome/fontawesome-free": "^7.3.1",
     "@hotwired/stimulus": "^3.2.2",
     "@hotwired/turbo-rails": "^8.0.23",
@@ -22,9 +22,9 @@
     "@rails/activestorage": "^8.1.400",
     "@rails/ujs": "^7.1.600",
     "@stimulus-components/rails-nested-form": "^5.0.0",
-    "@tailwindcss/cli": "^4.3.2",
-    "add-to-calendar-button": "^3.1.0",
-    "datatables.net-dt": "^1.13.11",
+    "@tailwindcss/cli": "^4.3.5",
+    "add-to-calendar-button": "^3.7.0",
+    "datatables.net-dt": "^3.1.5",
     "esbuild": "^0.28.2",
     "jquery": "^3.7.1",
     "js-cookie": "^3.0.8",
@@ -33,13 +33,13 @@
     "popper.js": "^1.16.1",
     "strftime": "^0.10.3",
     "sweetalert2": "^11.3.5",
-    "tailwindcss": "^4.3.3",
+    "tailwindcss": "^4.3.5",
     "tom-select": "^2.6.1",
-    "trix": "^2.1.19"
+    "trix": "^2.1.20"
   },
   "version": "0.1.0",
   "devDependencies": {
-    "@babel/preset-env": "^7.29.7",
+    "@babel/preset-env": "^8.1.5",
     "faker": "^5.5.3",
     "jest": "^30.4.2",
     "jest-environment-jsdom": "^30.5.2",

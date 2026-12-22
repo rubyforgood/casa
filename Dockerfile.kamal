@@ -1,0 +1,87 @@
+# syntax=docker/dockerfile:1
+# check=error=true
+
+# Production/staging Dockerfile for Kamal deployments.
+# The existing Dockerfile is kept for local docker-compose and CI test workflows.
+
+ARG RUBY_VERSION=4.0.10
+FROM docker.io/library/node:24-trixie-slim AS node-source
+FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
+
+WORKDIR /rails
+
+LABEL service="casa-web" \
+      org.opencontainers.image.source="https://github.com/rubyforgood/casa"
+
+# Install base runtime packages
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y \
+      curl \
+      imagemagick \
+      libjemalloc2 \
+      libvips \
+      pdftk-java \
+      postgresql-client && \
+    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+
+# Set runtime environment (overridable via build arg, e.g. RAILS_ENV=staging)
+ARG RAILS_ENV="production"
+ENV RAILS_ENV="${RAILS_ENV}" \
+    BUNDLE_DEPLOYMENT="1" \
+    BUNDLE_PATH="/usr/local/bundle" \
+    BUNDLE_WITHOUT="development:test"
+
+# Throw-away build stage to reduce size of final image
+FROM base AS build
+
+# Install packages needed to build gems and compile assets
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y \
+      build-essential \
+      git \
+      libffi-dev \
+      libpq-dev \
+      libyaml-dev \
+      pkg-config && \
+    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+
+# Copy Node.js and npm for JS/CSS asset builds
+COPY --from=node-source /usr/local/bin/node /usr/local/bin/node
+COPY --from=node-source /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
+
+# Install application gems
+COPY Gemfile Gemfile.lock .ruby-version ./
+RUN bundle install && \
+    rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git
+
+# Install JS dependencies
+COPY package.json package-lock.json ./
+RUN npm ci
+
+# Copy application code
+COPY . .
+
+# Precompile assets for production without requiring RAILS_MASTER_KEY
+RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile && \
+    rm -rf node_modules
+
+# Final stage for app image
+FROM base
+
+# Copy built artifacts: gems and application
+COPY --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
+COPY --from=build /rails /rails
+
+# Run and own only the runtime files as a non-root user for security
+RUN groupadd --system --gid 1000 rails && \
+    useradd rails --uid 1000 --gid 1000 --create-home --shell /bin/bash && \
+    chown -R rails:rails db log storage tmp
+USER 1000:1000
+
+# Entrypoint prepares the database and runs after_party tasks
+ENTRYPOINT ["/rails/bin/docker-entrypoint"]
+
+# Start server via Thruster by default
+EXPOSE 80
+CMD ["./bin/thrust", "./bin/rails", "server"]

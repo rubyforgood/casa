@@ -1,0 +1,64 @@
+# Staging deployment configuration
+servers:
+  web:
+    hosts:
+      - staging.casacarehub.org
+
+proxy:
+  host: staging.casacarehub.org
+  ssl: true
+  healthcheck:
+    path: /health
+
+builder:
+  args:
+    RAILS_ENV: staging
+
+env:
+  secret:
+    - POSTGRES_PASSWORD
+    - RAILS_MASTER_KEY
+    - SECRET_KEY_BASE
+    - STORAGE_ACCOUNT_NAME
+    - STORAGE_ACCESS_KEY
+    - STORAGE_CONTAINER
+    - SCOUT_APM_KEY
+    - SCOUT_LOGS_INGEST_KEY
+    - BUGSNAG_API_KEY
+  clear:
+    ACTIVE_STORAGE_SERVICE: local
+    APP_ENVIRONMENT: staging
+    DATABASE_HOST: casa-web-db
+    DOMAIN: staging.casacarehub.org
+    POSTGRES_DB: casa_staging
+    POSTGRES_USER: casa
+    RAILS_ENV: staging
+    RAILS_LOG_LEVEL: info
+    RAILS_MAX_THREADS: 5
+    RAILS_SERVE_STATIC_FILES: "true"
+    SCOUT_NAME: CASA Staging
+    WEB_CONCURRENCY: 2
+
+volumes:
+  - "casa_staging_storage:/rails/storage"
+
+accessories:
+  db:
+    image: postgres:16
+    host: staging.casacarehub.org
+    port: "127.0.0.1:5432:5432"
+    env:
+      clear:
+        POSTGRES_USER: casa
+        POSTGRES_DB: casa_staging
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - data:/var/lib/postgresql/data
+
+ssh:
+  user: ubuntu
+  keys_only: true
+  keys:
+    - ~/.ssh/casa_web_staging.pem
+    - ~/.ssh/id_ed25519
