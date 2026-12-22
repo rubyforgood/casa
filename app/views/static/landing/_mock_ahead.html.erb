@@ -1,0 +1,20 @@
+<%# Glimpse of the emancipation checklist (decorative). Category names shortened from the app's seeds. %>
+<div class="lp3-mock p-4 sm:p-5" aria-hidden="true">
+  <div class="flex items-center justify-between gap-3">
+    <p class="text-sm font-semibold text-slate-800">Emancipation checklist</p>
+    <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">Youth 14+</span>
+  </div>
+  <ul class="mt-3 space-y-2">
+    <% [["Housing", 1], ["Budget", 2], ["Bank account", 3], ["Identifying documents", nil], ["Transportation", nil]].each do |label, tick| %>
+      <li class="flex items-center gap-2.5 text-sm text-slate-700">
+        <span class="relative grid size-5 shrink-0 place-items-center rounded-md border border-slate-300 bg-white">
+          <% if tick %>
+            <span class="lp3-checkfill lp3-checkfill-<%= tick %> absolute -inset-px rounded-md bg-emerald-600"></span>
+            <svg viewBox="0 0 16 16" class="relative size-3.5"><path class="lp3-tick lp3-tick-<%= tick %>" pathLength="1" d="M3.5 8.5l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <% end %>
+        </span>
+        <%= label %>
+      </li>
+    <% end %>
+  </ul>
+</div>

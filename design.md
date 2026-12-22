@@ -304,6 +304,7 @@ ended up mismatched). Variants:
 - `:danger` (filled rose): `bg-rose-600 text-white font-semibold hover:bg-rose-700`
 - `:danger_outline` (a **quiet outlined destructive** button): identical to `:secondary` at rest -- `border border-slate-200 bg-white text-slate-700 font-medium` -- and turns rose only on hover (`hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700`, rose focus ring). Use it for a destructive action that sits **among bordered buttons** (a toolbar/section/header of `:secondary`/`:primary`), so it matches them at rest with no always-on red; use `ghost_class(:danger)` when the neighbours are ghost (see below). No red-at-rest either way.
 - `:success` (filled emerald, for a **prominent** positive action, e.g. reactivating a deactivated user): `bg-emerald-700 text-white font-semibold hover:bg-emerald-800` (emerald-700, not 600: white on 600 is 3.77:1, below AA). A **repeated per-row/card "resolve"** (e.g. resolving a followup reminder) recedes to `:secondary` -- a filled emerald over-emphasizes a low-frequency action next to its neutral row-mates.
+- `:inverse` / `:inverse_outline` (**on a dark or brand-filled surface only** -- the public landing page's hero, a brand CTA band): `:inverse` is the filled white button (`bg-white text-brand-700 font-semibold hover:bg-brand-50`), `:inverse_outline` its quieter partner (`border-white/40 bg-white/10 text-white hover:bg-white/20`). On those surfaces the brand `:primary` sinks into the background and a hand-rolled `bg-white px-4 py-2` string drifts off the 40px token (the old landing page's hero buttons did exactly that). Both carry `focus-visible:ring-white` with `ring-offset-transparent`, so the focus ring stands clear of the button on any dark surface instead of sitting on a white offset. Never use them on white/slate surfaces.
 
 Every variant shares a base of `inline-flex h-10 items-center justify-center gap-2 rounded-lg
 px-4 text-sm shadow-sm` plus a `focus-visible` brand ring and `disabled:` states. The fixed
@@ -1753,6 +1754,14 @@ class strings are written out so the Tailwind scanner compiles them. Colors foll
   TomSelect field the guard must **not** call `.focus()` on failure -- that re-opens the dropdown over
   the error.
 
+- **Persistent callouts are the same alert card.** A standing notice (not a flash) reuses
+  `alert_classes(:warning)` with a plain glyph and one semibold-underline link, like the flashes'
+  in-banner link — e.g. the unfinished-drafts notice (`case_contacts/_unfinished_drafts_notice`,
+  issue 7287): "You have N unfinished case contacts" + **Review drafts**, rendered by the case
+  contacts page and the volunteer dashboard, hidden entirely (`positive?` guard in the partial)
+  when there is nothing to act on. The count comes from the controller (`@unfinished_drafts_count`,
+  `CaseContact.drafts_for(user).count`), so the notice and the list it links to can't disagree.
+
 ### Dropdown / popover
 Menus (the header account menu, the cases-page "More" actions menu) are a native
 `<details>/<summary>` disclosure: the `<summary>` is the trigger (styled as a button,
@@ -2002,6 +2011,54 @@ distinct from the stat/KPI **icon tile** (`rounded-xl`).
   full order is **page content ≤ z-20 < top bar `z-[25]` < mobile nav scrim `z-30`** (so the open
   drawer still dims the header) **< sidebar drawer `z-40` < native `<dialog>` modals** (top layer).
   Keep page-content z-index ≤ 20; verify overlays with `elementFromPoint`, not by eye.
+
+## Public landing page shell
+
+The logged-out marketing page has its own shell, separate from `casa_app` / `casa_auth`, because
+its job (persuade a CASA program, get a volunteer to "Log in") and its weight budget differ.
+
+- **Layout `layouts/landing`**: compiled `tailwind.css` plus a **lean `landing` JS bundle**
+  (`app/javascript/landing.js`, Stimulus only, about 85 KB unminified) instead of `application.js`
+  (about 2 MB: jQuery, Turbo, Trix, DataTables, the session-timeout poller), none of which a
+  logged-out page uses. It owns the skip link (to `#main`), meta description, Open Graph tags and
+  schema.org JSON-LD (`landing_structured_data_tag`, built in a helper because erb_lint's
+  `AllowedScriptType` rightly rejects a literal non-JS `<script>`). A page fills
+  `content_for :title`, `:head` (preloads, extra tags) and `:body_class` (its root scope class +
+  colours), and renders exactly one `<main id="main">`.
+- **Illustrations draw no people** (Storybook, option 3). Skin tone and hair were the only variety
+  the faceless figures could carry, and the whole cast read as one community, so the scenes show
+  places and objects instead (a desk, calendar, lamp, laptop, empty chairs) and the sunflower stands
+  in for the volunteer: `lp3-sunflower` (on the ground) and `lp3-sunpot` (in a terracotta pot, for
+  desks and tables) in `static/landing/_sprite.html.erb`. Keep it to a few flowers per scene, never a person,
+  and keep the product card beside each scene as the proof of what the app does.
+- **The "Get started" call to action opens a dialog, never a jump to the page bottom** (Storybook, option 3). Header, hero and story-end buttons are links to `#contact` that the `lp3-dialog` Stimulus controller turns into a native `<dialog>` (centered card from `sm` up, bottom sheet on phones), so without JavaScript they still scroll to the contact section. It lists what to email (program name, first admin's name and email; address and volunteer count optional, because the app only needs the first two to create an organization and invite its first admin), the address with a Copy button, an "Open in my email app" link with a pre-filled subject and body, and "Copy the email template" for webmail users. Copy buttons ship `hidden` and show only where the Clipboard API exists. The closing section's button uses the same pre-filled `mailto:`. Do not add a registration link: there is no public sign-up (ADR 0002).
+- **The footer's "About our design" button** opens "The Storybook" in its own `lp3-dialog` scope.
+  It shares the contact dialog's paper surface, backdrop, close control and mobile bottom sheet.
+  Use a wider desktop card for the long-form copy and scroll only its body so the title and close
+  control stay in view. The evening section echoes the landing page's night palette.
+- **Buttons on dark or brand surfaces** use `button_classes(:inverse)` / `(:inverse_outline)`
+  (see Buttons), never a hand-rolled white button.
+- **Spec-locked content** (any landing page must keep it): the visible "Log in" link to
+  `new_user_session_path`; the `#contact` text "Want to use the CASA volunteer tracking app?" and a
+  link reading `casa@rubyforgood.org` to exactly `mailto:casa@rubyforgood.org?Subject=CASA%20Interest`;
+  and `#organizations` with the heading "CASA organizations powered by our app" and one logo per card.
+  Featured programs use the bundled CASA logo; other programs with an uploaded logo keep theirs.
+  Hide the two seed example programs from the landing page without changing their records. Logos
+  are decorative (`alt: ""`) because each card renders the program name as text.
+- **Copy** may only claim what the product does; the verified fact sheet behind the current copy
+  rules out compliance/2FA claims, statistics and time-saving numbers, the word "free" anywhere
+  (say "open-source software" / "built with love by Ruby for Good", linked to rubyforgood.org),
+  app-store or offline claims, and a translated UI. Encryption may be stated only as the "Data
+  security" card does: information is encrypted in transit. Never describe the project as
+  "pro bono" or "built by volunteers": say "from Ruby for Good, a nonprofit". Use American spelling
+  ("afterward", not "afterwards").
+- **Where it lives**: the Storybook page is `static/index` (`StaticController#index`, layout `landing`), served at
+  the root for signed-out visitors. Its partials are in `app/views/static/landing/`, its styles in
+  `app/assets/stylesheets/landing/storybook.css` (scoped under `.lp3`, imported by `tailwind.css`) and its
+  Stimulus controllers in `app/javascript/landing/storybook/` (registered with an `lp3-` prefix; the
+  `lp3` namespace is historical, from the third of four candidates reviewed before this one was
+  chosen). `spec/system/static/index_spec.rb` holds it to the spec-locked content above plus one `h1`,
+  `main#main`, axe at 1280px and 390px (also with the dialog open), and the get started dialog.
 
 ## Key patterns
 - **Settings (master-detail)** (`casa_org#edit` is the reference): a `max-w-7xl` two-pane — a

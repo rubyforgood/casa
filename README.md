@@ -95,8 +95,8 @@ The complete [role description of a CASA volunteer](https://pgcasa.org/volunteer
 
 | Technology | Version |
 |---|---|
-| Ruby | 4.0.6 (see `.ruby-version`) |
-| Rails | 7.2 |
+| Ruby | 4.0.10 (see `.ruby-version`) |
+| Rails | 8.1 |
 | PostgreSQL | 14+ |
 | Node.js | LTS/Krypton (see `.nvmrc`) |
 
@@ -133,7 +133,7 @@ Key libraries: [Hotwire Turbo](https://turbo.hotwired.dev/), [Stimulus](https://
 
 **Ruby**
 1. Install a ruby version manager: [rvm](https://rvm.io/) or [rbenv](https://github.com/rbenv/rbenv)
-1. when you cd into the project directory, let your version manager install the ruby version in `.ruby-version`. Right now that's Ruby 4.0.3
+1. when you cd into the project directory, let your version manager install the ruby version in `.ruby-version`. Right now that's Ruby 4.0.10
 1. `gem install bundler`
 
 **node.js**
@@ -264,6 +264,22 @@ To see local email previews, check out http://localhost:3000/rails/mailers
 ### Running Tests
  - run the ruby test suite `bin/rails spec`. It builds the JS and CSS bundles first; a bare `bundle exec rspec` does not, so run `npm run build` and `npm run build:css` (or `bin/setup`) once before using it
  - run the javascript test suite `npm run test`
+
+#### Running specs in parallel
+
+The ruby suite can be split across CPU cores with [parallel_tests](https://github.com/grosser/parallel_tests). Each process gets its own test database (`casa_test`, `casa_test2`, ...), so create them once:
+
+```sh
+bundle exec rake parallel:setup
+```
+
+Then run the specs in parallel:
+
+```sh
+bundle exec parallel_rspec spec/
+```
+
+Like a bare `bundle exec rspec`, this does not build the JS and CSS bundles, so run `npm run build` and `npm run build:css` first. RSpec options for the parallel run live in [`.rspec_parallel`](.rspec_parallel). After pulling new migrations, run `bundle exec rake parallel:prepare` to update the test databases.
 
 If you have trouble running tests, check out CI scripts in [`.github/workflows/`](.github/workflows/) for sample commands.
 Test coverage is run by simplecov on all builds and aggregated by CodeClimate
