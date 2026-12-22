@@ -11,7 +11,7 @@ module DesignSystemHelper
   # (1.4.3), + a focus ring (2.4.7). Callers add the font size/weight (font-medium, text-sm, ...).
   def name_link_class
     "text-slate-800 underline underline-offset-2 hover:text-brand-700 " \
-      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
+      "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
   end
 
   # Class for a record/entity link (case number, court date): brand-colored so it reads as a record
@@ -20,7 +20,7 @@ module DesignSystemHelper
   # persistent `underline` (WCAG 1.4.1 -- brand-on-text is under 3:1). Callers add the font size/weight.
   def record_link_class
     "text-brand-600 hover:text-brand-700 hover:underline " \
-      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
+      "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
   end
 
   # A person's display name (honorific-free) with an email fallback. Prefer this for
@@ -56,7 +56,7 @@ module DesignSystemHelper
   # (`app/helpers/**/*.rb` is a @source) only sees class names written out in full.
   # Never build them by interpolation (e.g. "bg-#{color}-600") or they won't compile.
   def button_classes(variant = :primary)
-    base = "inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60"
+    base = "inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm shadow-sm transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60"
     variant_classes =
       case variant
       when :primary then "bg-brand-600 font-semibold text-white hover:bg-brand-700 focus-visible:ring-brand-500"
@@ -64,6 +64,11 @@ module DesignSystemHelper
       when :danger then "bg-rose-600 font-semibold text-white hover:bg-rose-700 focus-visible:ring-rose-500"
       when :danger_outline then "border border-slate-200 bg-white font-medium text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 focus-visible:ring-rose-500"
       when :success then "bg-emerald-700 font-semibold text-white hover:bg-emerald-800 focus-visible:ring-emerald-500"
+      # On a dark or brand-filled surface (the public landing page's hero, a brand CTA band) the
+      # brand primary sinks into the background, so these invert it. Same base and 40px token. The
+      # transparent ring offset lets the white focus ring stand clear of the button on any surface.
+      when :inverse then "bg-white font-semibold text-brand-700 hover:bg-brand-50 focus-visible:ring-white focus-visible:ring-offset-transparent"
+      when :inverse_outline then "border border-white/40 bg-white/10 font-medium text-white hover:bg-white/20 focus-visible:ring-white focus-visible:ring-offset-transparent"
       else raise ArgumentError, "unknown button variant: #{variant.inspect}"
       end
     "#{base} #{variant_classes}"
@@ -90,7 +95,7 @@ module DesignSystemHelper
   #               in a delete dialog (shared/confirm_button -> button_classes(:danger)).
   # Full literal strings so Tailwind's scanner compiles them.
   def ghost_class(variant = :neutral)
-    base = "inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-medium text-slate-600 focus-visible:outline-none focus-visible:ring-2"
+    base = "inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-medium text-slate-600 focus-visible:outline-hidden focus-visible:ring-2"
     hover =
       case variant
       when :neutral then "hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-brand-500"

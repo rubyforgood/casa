@@ -196,6 +196,13 @@ class CaseContact < ApplicationRecord
 
   scope :no_drafts, ->(checked) { (checked == 1) ? active : all }
 
+  # A volunteer's unfinished drafts: the two live draft statuses (started/details -- notes and
+  # expenses are legacy, "no longer used"), so the list and the "unfinished case contacts" notice
+  # count the same records. Callers add `.order(updated_at: :desc)` when listing.
+  scope :drafts_for, ->(creator) {
+    where(creator_id: creator).where(status: %w[started details])
+  }
+
   scope :with_metadata_pair, ->(key, value) { where("metadata -> ? @> ?::jsonb", key.to_s, value.to_s) }
   scope :used_create_another, -> { with_metadata_pair(:create_another, true) }
 
@@ -384,10 +391,16 @@ class CaseContact < ApplicationRecord
   end
 
   def self.case_hash_from_cases(cases)
-    casa_case_ids = cases.map(&:draft_case_ids).flatten.uniq.sort
-    casa_case_ids.each_with_object({}) do |casa_case_id, hash|
-      hash[casa_case_id] = cases.select { |c| c.casa_case_id == casa_case_id || c.draft_case_ids.include?(casa_case_id) }
+    result = Hash.new { |hash, key| hash[key] = [] }
+
+    cases.each do |contact|
+      case_ids = (Array(contact.draft_case_ids) + [contact.casa_case_id]).compact.uniq
+      case_ids.each do |case_id|
+        result[case_id] << contact
+      end
     end
+
+    result.sort.to_h
   end
 
   def casa_org_any_expenses_enabled?

@@ -102,8 +102,6 @@ ignore:
   - Rails/FindEach
 - lib/tasks/data_post_processors/contact_type_populator.rb:
   - Rails/FindEach
-- lib/tasks/deployment/20240604121427_migrate_notifications.rake:
-  - Rails/ApplicationRecord
 - lib/tasks/deployment/99991023145114_store_deploy_time.rake:
   - Rails/TimeZone
 - lib/tasks/example_recurring_task.rb:
@@ -154,8 +152,6 @@ ignore:
   - Rails/TimeZone
 - spec/requests/case_contact_reports_spec.rb:
   - Rails/Date
-- spec/requests/case_court_reports_spec.rb:
-  - Layout/EmptyLinesAfterModuleInclusion
 - spec/requests/notifications_spec.rb:
   - Rails/Date
 - spec/system/casa_cases/edit_spec.rb:
@@ -180,5 +176,3 @@ ignore:
   - Rails/Date
 - spec/views/casa_orgs/edit.html.erb_spec.rb:
   - Style/RedundantInterpolation
-- spec/views/templates/email_templates_spec.rb:
-  - Rails/RootPathnameMethods

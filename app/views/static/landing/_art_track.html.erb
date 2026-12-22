@@ -1,0 +1,70 @@
+<%# Chapter 2, "Keeping track": a desk under a two-week wall calendar, a sunflower in a pot beside the laptop. Day 1 has a check,
+    the days after it are crossed off, and day 14 is circled with a little flag; a paper-plane reminder
+    sails from the laptop out of the open window. Decorative; the plane flies as the chapter scrolls in. %>
+<svg viewBox="0 0 480 360" preserveAspectRatio="xMidYMid slice" focusable="false">
+  <defs>
+    <clipPath id="lp3-c-track"><rect x="310" y="46" width="132" height="140" /></clipPath>
+  </defs>
+  <rect width="480" height="360" fill="#e6f1e1" />
+  <rect width="480" height="360" fill="url(#lp3-dots)" />
+
+  <rect x="30" y="38" width="192" height="136" rx="10" fill="#241c4d" fill-opacity="0.07" />
+  <rect x="26" y="34" width="192" height="136" rx="10" fill="#fff" />
+  <path d="M26 62V44a10 10 0 0 1 10-10h172a10 10 0 0 1 10 10v18Z" fill="#5f9467" />
+  <rect x="92" y="44" width="60" height="8" rx="4" fill="#fff" fill-opacity="0.85" />
+  <g fill="#3d6b45"><circle cx="58" cy="34" r="5" /><circle cx="186" cy="34" r="5" /></g>
+  <% 14.times do |d| %>
+    <% cx = 33 + ((d % 7) * 26) %>
+    <% cy = d < 7 ? 70 : 120 %>
+    <rect x="<%= cx %>" y="<%= cy %>" width="22" height="44" rx="4" fill="<%= d == 13 ? "#fde6d8" : "#f1f6ee" %>" />
+    <% if d.between?(1, 12) %><path d="M<%= cx + 6 %> <%= cy + 34 %>l10-24" stroke="#c4d6bf" stroke-width="2.4" stroke-linecap="round" /><% end %>
+  <% end %>
+  <g font-size="8" font-weight="700" fill="#5d5683"><text x="37" y="80">1</text><text x="192" y="130">14</text></g>
+  <circle cx="44" cy="98" r="7" fill="#5f9467" />
+  <path d="M40.5 98.2l2.5 2.6 4.6-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="200" cy="146" r="14" fill="none" stroke="#e3855f" stroke-width="3" />
+  <path d="M197 156v-22" stroke="#9a4424" stroke-width="2" stroke-linecap="round" />
+  <path d="M197 134l12 4.5-12 4.5Z" fill="#e3855f" />
+
+  <circle cx="261" cy="74" r="21" fill="#fff" stroke="#5f9467" stroke-width="4" />
+  <path d="M261 74V62M261 74l8 5" stroke="#241c4d" stroke-width="2.6" stroke-linecap="round" />
+  <circle cx="261" cy="74" r="2.4" fill="#e3855f" />
+
+  <rect x="300" y="36" width="152" height="160" rx="8" fill="#fff" />
+  <g clip-path="url(#lp3-c-track)">
+    <rect x="310" y="46" width="132" height="140" fill="url(#lp3-g-win)" />
+    <use href="#lp3-cloud" x="388" y="62" width="50" height="19" fill="#fff" />
+    <path d="M310 166q56-30 132-10v30H310Z" fill="#a3c79f" />
+    <circle cx="352" cy="156" r="9" fill="#7aab7c" />
+    <rect x="394" y="142" width="22" height="16" fill="#f6b495" />
+    <path d="M391 143l14-11 14 11Z" fill="#4f46e5" />
+    <rect x="400" y="147" width="7" height="6" fill="#fff0c4" />
+  </g>
+  <path d="M376 46v140M376 116h66" stroke="#fff" stroke-width="5" />
+  <path d="M310 46l-24 9v122l24 9Z" fill="#fff" />
+  <path d="M305 56l-14 5v110l14 5Z" fill="#e3f1fb" />
+  <rect x="294" y="194" width="164" height="9" rx="3" fill="#fff" />
+
+  <rect y="306" width="480" height="54" fill="#efe2cc" />
+  <use href="#lp3-plant" x="392" y="232" width="62" height="83" />
+
+  <rect x="160" y="252" width="8" height="60" fill="#a8703f" />
+  <rect x="286" y="252" width="8" height="60" fill="#a8703f" />
+  <use href="#lp3-chair" x="93" y="161" width="96" height="160" color="#4f97c9" />
+  <use href="#lp3-sunpot" x="155" y="189" width="22" height="55" />
+  <rect x="150" y="244" width="152" height="10" rx="4" fill="#c98e5a" />
+  <rect x="150" y="244" width="152" height="4" rx="2" fill="#dba977" />
+  <rect x="180" y="239" width="52" height="5" rx="2" fill="#8c87b5" />
+  <path d="M232 242l11-44" stroke="#3f37c9" stroke-width="6" stroke-linecap="round" />
+  <path d="M229 238l10-38" stroke="#c9e7ff" stroke-width="2" stroke-linecap="round" />
+  <use href="#lp3-mug" x="258" y="222" width="22" height="21" color="#f7c548" />
+
+  <path d="M250 196c28-6 14-38 42-48s24-22 30-34" fill="none" stroke="#5f9467" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round" />
+  <g transform="translate(314 84)">
+    <g class="lp3-plane">
+      <path d="M40 0 0 10l16 6Z" fill="#fff" />
+      <path d="M40 0 16 16l6 14Z" fill="#dbe4f8" />
+      <path d="M40 0 0 10l16 6 6 14Z" fill="none" stroke="#4f46e5" stroke-width="1.6" stroke-linejoin="round" />
+    </g>
+  </g>
+</svg>

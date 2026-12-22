@@ -631,4 +631,161 @@ RSpec.describe VolunteerDatatable do
       end
     end
   end
+
+  # The migrated (bespoke Pagy) VolunteersController#index path (#7398): index_count must
+  # not pay for the case_contacts subqueries, and index_page must page ids first and then
+  # compute the subquery columns for just the page's volunteers.
+  describe "index_count and index_page" do
+    let(:org) { create(:casa_org) }
+    let(:supervisor) { create(:supervisor, casa_org: org) }
+    let!(:volunteers) { create_list(:volunteer, 5, casa_org: org, supervisor: supervisor) }
+    let!(:inactive_volunteer) { create(:volunteer, :inactive, casa_org: org, supervisor: supervisor) }
+    let(:transition_case) { create(:casa_case, casa_org: org, birth_month_year_youth: CasaCase::TRANSITION_AGE.years.ago) }
+    let!(:plain_case) { create(:casa_case, casa_org: org, birth_month_year_youth: 5.years.ago) }
+
+    let(:params) do
+      datatable_params(
+        additional_filters: {
+          active: %w[false true],
+          supervisor: ["", supervisor.id.to_s],
+          transition_aged_youth: %w[false true]
+        },
+        order_by: order_by,
+        order_direction: "asc",
+        page: 1,
+        per_page: 25,
+        search_term: nil
+      )
+    end
+    let(:order_by) { "display_name" }
+    let(:datatable) { described_class.new(org.volunteers, params) }
+
+    before do
+      volunteers.each_with_index do |volunteer, idx|
+        casa_case = idx.zero? ? transition_case : plain_case
+        create(:case_assignment, volunteer: volunteer, casa_case: casa_case)
+        create_list(:case_contact, 2, creator: volunteer, casa_case: casa_case, contact_made: true, occurred_at: 1.day.ago)
+      end
+    end
+
+    describe "#index_count" do
+      it "equals the distinct filtered records count" do
+        expect(datatable.index_count).to eq(datatable.send(:filtered_records).distinct.count("users.id"))
+        expect(datatable.index_count).to eq(6)
+      end
+
+      it "does not join any case_contacts subquery for the default filters" do
+        sql = datatable.send(:count_relation).to_sql
+        expect(sql).not_to include("ROW_NUMBER")
+        expect(sql).not_to include("case_contacts")
+        expect(sql).to include("supervisor_volunteers")
+      end
+
+      context "with a single-value transition_aged_youth filter" do
+        before { params[:additional_filters][:transition_aged_youth] = %w[true] }
+
+        it "counts only volunteers with transition-aged-youth cases, joining only that subquery" do
+          expect(datatable.index_count).to eq(1)
+          sql = datatable.send(:count_relation).to_sql
+          expect(sql).to include("case_assignments")
+          expect(sql).not_to include("ROW_NUMBER")
+          expect(sql).not_to include("case_contacts")
+        end
+      end
+
+      context "with a search term" do
+        let(:params) do
+          datatable_params(
+            additional_filters: {active: %w[false true], supervisor: ["", supervisor.id.to_s], transition_aged_youth: %w[false true]},
+            order_by: "display_name", order_direction: "asc", page: 1, per_page: 25,
+            search_term: volunteers.first.display_name
+          )
+        end
+
+        it "searches supervisor name/email too, so the supervisor join is present" do
+          expect(datatable.index_count).to eq(1)
+          expect(datatable.send(:count_relation).to_sql).to include("supervisor_volunteers")
+        end
+      end
+    end
+
+    describe "#index_page" do
+      it "returns the first page ordered by display_name with the subquery columns populated" do
+        page = datatable.index_page(offset: 0, limit: 2)
+        expect(page.map(&:id)).to eq(org.volunteers.order(:display_name, :id).limit(2).map(&:id))
+
+        with_transition = page.find { |v| v.id == volunteers.first.id }
+        expect(with_transition.has_transition_aged_youth_cases).to eq(true)
+        expect(with_transition.contacts_made_in_past_days).to eq(2)
+        expect(with_transition.most_recent_attempt_occurred_at).to be_within(1.minute).of(1.day.ago)
+        expect(with_transition.supervisor_name).to eq(supervisor.display_name)
+        expect(with_transition.casa_cases).to be_loaded
+        expect(with_transition.languages).to be_loaded
+      end
+
+      # disable_prosopite: looping pages re-runs the same fixed set of queries per page,
+      # which Prosopite reads as an N+1 even though index_page is a fixed 2-3 queries.
+      it "paginates every volunteer exactly once across pages", disable_prosopite: true do
+        seen = (0...6).step(2).flat_map { |offset| datatable.index_page(offset: offset, limit: 2).map(&:id) }
+        expect(seen.uniq.size).to eq(6)
+        expect(seen.sort).to eq(org.volunteers.pluck(:id).sort)
+      end
+
+      it "returns an empty array when the page is empty" do
+        expect(datatable.index_page(offset: 100, limit: 25)).to eq([])
+      end
+
+      it "restricts the page-load subqueries to the page's volunteer ids" do
+        ids = datatable.index_page(offset: 0, limit: 2).map(&:id)
+        sql = datatable.send(:raw_records, volunteer_ids: ids).where(users: {id: ids}).to_sql
+        expect(sql).to include("ROW_NUMBER")
+        ids.each { |id| expect(sql).to include(id.to_s) }
+        expect(sql).to match(/"case_contacts"\."creator_id" IN \(/)
+      end
+
+      it "pages ids without any case_contacts subquery for the default display_name sort" do
+        sql = datatable.send(:paged_relation).to_sql
+        expect(sql).not_to include("ROW_NUMBER")
+        expect(sql).not_to include("case_contacts")
+        expect(sql).to include("ORDER BY display_name asc NULLS LAST")
+      end
+
+      context "when sorting by a subquery column" do
+        let(:order_by) { "contacts_made_in_past_days" }
+
+        it "joins only that subquery for ordering and still returns the right page" do
+          sql = datatable.send(:paged_relation).to_sql
+          expect(sql).to include("contacts_made_in_past_days")
+          expect(sql).not_to include("ROW_NUMBER")
+
+          page = datatable.index_page(offset: 0, limit: 25)
+          expect(page.map(&:id).sort).to eq(org.volunteers.pluck(:id).sort)
+          # the inactive volunteer has no contacts, so its count is NULL
+          expect(page.map { |v| v.contacts_made_in_past_days }.compact).to all(eq(2))
+        end
+      end
+
+      context "with an extra_languages filter" do
+        let(:language) { create(:language, casa_org: org) }
+        let(:params) do
+          datatable_params(
+            additional_filters: {
+              active: %w[false true],
+              supervisor: ["", supervisor.id.to_s],
+              transition_aged_youth: %w[false true],
+              extra_languages: %w[true]
+            },
+            order_by: "display_name", order_direction: "asc", page: 1, per_page: 25, search_term: nil
+          )
+        end
+
+        before { create(:user_language, user: volunteers.first, language: language) }
+
+        it "counts and pages only volunteers with languages" do
+          expect(datatable.index_count).to eq(1)
+          expect(datatable.index_page(offset: 0, limit: 25).map(&:id)).to eq([volunteers.first.id])
+        end
+      end
+    end
+  end
 end

@@ -5,6 +5,7 @@ RSpec.describe "sessions/new", type: :system do
     it "renders sign in page with no flash messages" do
       visit "/"
       expect(page).to have_text "Log in"
+
       expect(page).not_to have_text "sign in before continuing"
     end
 
@@ -14,12 +15,13 @@ RSpec.describe "sessions/new", type: :system do
       end
 
       it "allows #{user_type} to click email link" do
-        expect(page).to have_text "Want to use the CASA volunteer tracking app?"
-        expect(page).to have_link("casa@rubyforgood.org", href: "mailto:casa@rubyforgood.org?Subject=CASA%20Interest")
+        expect(page).to have_text "Want to use CASA Hub?"
+        expect(page).to have_link("casa@rubyforgood.org", href: /\Amailto:casa@rubyforgood\.org\?subject=/)
       end
 
       it "renders sign in page with no flash messages" do
         expect(page).to have_text "Log in"
+
         expect(page).not_to have_text "sign in before continuing"
       end
 
@@ -52,6 +54,7 @@ RSpec.describe "sessions/new", type: :system do
 
       visit "/users/sign_in"
       expect(page).to have_text "Welcome back"
+
       expect(page).not_to have_text "sign in before continuing"
 
       fill_in "Email", with: user.email

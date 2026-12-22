@@ -170,6 +170,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_122440) do
     t.boolean "show_driving_reimbursement", default: true
     t.boolean "show_fund_request", default: false
     t.string "slug"
+    t.string "time_zone", default: "America/New_York", null: false
     t.string "twilio_account_sid"
     t.string "twilio_api_key_secret"
     t.string "twilio_api_key_sid"
@@ -509,16 +510,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_122440) do
     t.string "type"
     t.datetime "updated_at", null: false
     t.index ["recipient_type", "recipient_id"], name: "index_noticed_notifications_on_recipient"
-  end
-
-  create_table "notifications", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.jsonb "params"
-    t.datetime "read_at", precision: nil
-    t.bigint "recipient_id", null: false
-    t.string "recipient_type", null: false
-    t.string "type", null: false
-    t.datetime "updated_at", null: false
   end
 
   create_table "other_duties", force: :cascade do |t|
