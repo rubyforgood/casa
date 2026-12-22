@@ -1,0 +1,25 @@
+#!/bin/bash
+set -e
+
+# Enable jemalloc for reduced memory usage and latency.
+if [ -z "${LD_PRELOAD+x}" ]; then
+  jemalloc_path=$(find /usr/lib -name libjemalloc.so.2 -print -quit)
+  if [ -n "$jemalloc_path" ]; then
+    export LD_PRELOAD="$jemalloc_path"
+  fi
+fi
+
+# If running the rails server, ensure the schema is up to date and run
+# any pending after_party deployment tasks (without auto-seeding demo data).
+if [ "$#" -ge 2 ]; then
+  args=("$@")
+  if [ "${args[$# - 2]}" = "./bin/rails" ] && [ "${args[$# - 1]}" = "server" ]; then
+    if ./bin/rails runner 'exit(ActiveRecord::Base.connection.table_exists?("schema_migrations") ? 0 : 1)' 2>/dev/null; then
+      ./bin/rails db:migrate after_party:run
+    else
+      ./bin/rails db:create db:schema:load after_party:run
+    fi
+  fi
+fi
+
+exec "$@"

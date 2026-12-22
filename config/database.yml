@@ -26,3 +26,11 @@ production:
   # instead of holding a Puma thread while the OS TCP timeout runs. pool already matches
   # RAILS_MAX_THREADS via *default; checkout_timeout defaults to 5s and reconnect is on.
   connect_timeout: 5
+
+staging:
+  <<: *default
+  database: <%= ENV.fetch("POSTGRES_DB", "casa_staging") %>
+  username: <%= ENV.fetch("POSTGRES_USER", "casa") %>
+  password: <%= ENV["CASA_DATABASE_PASSWORD"] || ENV["POSTGRES_PASSWORD"] %>
+  host: <%= ENV["DATABASE_HOST"] %>
+  connect_timeout: 5
