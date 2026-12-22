@@ -22,7 +22,7 @@ class VolunteersController < ApplicationController
     per_page = 25
     page = params[:page].to_i.clamp(1, [(count.to_f / per_page).ceil, 1].max)
     @pagy = Pagy.new(count: count, page: page, limit: per_page)
-    @volunteers = datatable.index_relation.offset(@pagy.offset).limit(per_page).to_a
+    @volunteers = datatable.index_page(offset: @pagy.offset, limit: per_page)
     render :index, layout: "casa_app"
   end
 
