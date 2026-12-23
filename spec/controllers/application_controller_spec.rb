@@ -21,6 +21,11 @@ RSpec.describe ApplicationController, type: :controller do
       super
     end
 
+    def return_to_referer
+      skip_authorization
+      redirect_back_to_referer(fallback_location: "/case_contacts")
+    end
+
     def not_authorized_error
       raise Pundit::NotAuthorizedError
     end
@@ -143,13 +148,19 @@ RSpec.describe ApplicationController, type: :controller do
 
   describe "#store_referring_location" do
     it "stores referring location in session if referer is present and not sign in page" do
-      request.env["HTTP_REFERER"] = "http://example.com"
+      request.env["HTTP_REFERER"] = "http://test.host/case_contacts"
       controller.store_referring_location
-      expect(session[:return_to]).to eq("http://example.com")
+      expect(session[:return_to]).to eq("http://test.host/case_contacts")
     end
 
     it "does not store referring location if referer is sign in page" do
-      request.env["HTTP_REFERER"] = "http://example.com/users/sign_in"
+      request.env["HTTP_REFERER"] = "http://test.host/users/sign_in"
+      controller.store_referring_location
+      expect(session[:return_to]).to be_nil
+    end
+
+    it "does not store referring location if referer is another site" do
+      request.env["HTTP_REFERER"] = "https://www.google.com/"
       controller.store_referring_location
       expect(session[:return_to]).to be_nil
     end
@@ -158,6 +169,20 @@ RSpec.describe ApplicationController, type: :controller do
       request.env["HTTP_REFERER"] = nil
       controller.store_referring_location
       expect(session[:return_to]).to be_nil
+    end
+  end
+
+  describe "#redirect_back_to_referer" do
+    before { routes.draw { get :return_to_referer, to: "anonymous#return_to_referer" } }
+
+    it "redirects to the stored location" do
+      get :return_to_referer, session: {return_to: "http://test.host/casa_cases/1"}
+      expect(response).to redirect_to("http://test.host/casa_cases/1")
+    end
+
+    it "uses the fallback when the session already holds another site's URL" do
+      get :return_to_referer, session: {return_to: "https://www.google.com/"}
+      expect(response).to redirect_to("/case_contacts")
     end
   end
 end

@@ -111,13 +111,15 @@ class ApplicationController < ActionController::Base
   end
 
   def store_referring_location
-    if request.referer && !request.referer.end_with?("users/sign_in") && params[:ignore_referer].blank?
-      session[:return_to] = request.referer
+    referer = url_from(request.referer)
+    if referer && !referer.end_with?("users/sign_in") && params[:ignore_referer].blank?
+      session[:return_to] = referer
     end
   end
 
+  # Checked again on the way out because existing sessions may already hold an external URL.
   def redirect_back_to_referer(fallback_location:)
-    redirect_to(session[:return_to] || fallback_location)
+    redirect_to(url_from(session[:return_to]) || fallback_location)
   end
 
   private
