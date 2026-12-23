@@ -111,10 +111,11 @@ class ApplicationController < ActionController::Base
   end
 
   def store_referring_location
+    return if request.referer.blank? || params[:ignore_referer].present?
+
+    # nil for another site, which also clears a location left over from an earlier form.
     referer = url_from(request.referer)
-    if referer && !referer.end_with?("users/sign_in") && params[:ignore_referer].blank?
-      session[:return_to] = referer
-    end
+    session[:return_to] = referer unless referer&.end_with?("users/sign_in")
   end
 
   # Checked again on the way out because existing sessions may already hold an external URL.

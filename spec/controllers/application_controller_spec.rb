@@ -159,10 +159,19 @@ RSpec.describe ApplicationController, type: :controller do
       expect(session[:return_to]).to be_nil
     end
 
-    it "does not store referring location if referer is another site" do
+    it "clears a previously stored location if referer is another site" do
+      session[:return_to] = "http://test.host/casa_cases/1"
       request.env["HTTP_REFERER"] = "https://www.google.com/"
       controller.store_referring_location
       expect(session[:return_to]).to be_nil
+    end
+
+    it "keeps the stored location when ignore_referer is set" do
+      session[:return_to] = "http://test.host/casa_cases/1"
+      request.env["HTTP_REFERER"] = "https://www.google.com/"
+      controller.params[:ignore_referer] = true
+      controller.store_referring_location
+      expect(session[:return_to]).to eq("http://test.host/casa_cases/1")
     end
 
     it "does not store referring location if referer is not present" do
