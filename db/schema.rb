@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_21_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_122440) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -447,6 +447,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_21_130000) do
     t.datetime "occurred_at", precision: nil, null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.index ["user_id", "occurred_at"], name: "index_learning_hours_on_user_id_and_occurred_at"
     t.index ["user_id"], name: "index_learning_hours_on_user_id"
   end
 
@@ -509,16 +510,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_21_130000) do
     t.string "type"
     t.datetime "updated_at", null: false
     t.index ["recipient_type", "recipient_id"], name: "index_noticed_notifications_on_recipient"
-  end
-
-  create_table "notifications", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.jsonb "params"
-    t.datetime "read_at", precision: nil
-    t.bigint "recipient_id", null: false
-    t.string "recipient_type", null: false
-    t.string "type", null: false
-    t.datetime "updated_at", null: false
   end
 
   create_table "other_duties", force: :cascade do |t|

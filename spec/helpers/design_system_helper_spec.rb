@@ -7,9 +7,14 @@ RSpec.describe DesignSystemHelper, type: :helper do
     end
 
     it "gives every variant the same fixed height token so they cannot drift" do
-      %i[primary secondary danger].each do |variant|
+      %i[primary secondary danger danger_outline success inverse inverse_outline].each do |variant|
         expect(helper.button_classes(variant)).to include("h-10")
       end
+    end
+
+    it "styles the inverse variants for dark or brand-filled surfaces" do
+      expect(helper.button_classes(:inverse)).to include("bg-white", "text-brand-700", "focus-visible:ring-white")
+      expect(helper.button_classes(:inverse_outline)).to include("border-white/40", "text-white", "focus-visible:ring-white")
     end
 
     it "styles the primary variant as a filled brand button" do

@@ -12,7 +12,7 @@
     "build:css:dev": "tailwindcss -i ./app/assets/stylesheets/tailwind.css -o ./app/assets/builds/tailwind.css --watch"
   },
   "dependencies": {
-    "@babel/core": "^7.29.7",
+    "@babel/core": "^8.1.7",
     "@fortawesome/fontawesome-free": "^7.3.1",
     "@hotwired/stimulus": "^3.2.2",
     "@hotwired/turbo-rails": "^8.0.23",
@@ -39,7 +39,7 @@
   },
   "version": "0.1.0",
   "devDependencies": {
-    "@babel/preset-env": "^7.29.7",
+    "@babel/preset-env": "^8.1.5",
     "faker": "^5.5.3",
     "jest": "^30.4.2",
     "jest-environment-jsdom": "^30.5.2",
