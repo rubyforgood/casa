@@ -35,22 +35,23 @@ class LearningHour < ApplicationRecord
     end
   }
 
+  scope :volunteer_totals, ->(range = nil) {
+    occurred_in(range)
+      .select("users.id as user_id, users.display_name, SUM(learning_hours.duration_minutes + learning_hours.duration_hours * 60) AS total_time_spent")
+      .group("users.id")
+      .order("users.display_name")
+  }
+
   scope :supervisor_volunteers_learning_hours, ->(supervisor_id, range = nil) {
     joins(user: :supervisor_volunteer)
       .where(supervisor_volunteers: {supervisor_id: supervisor_id})
-      .occurred_in(range)
-      .select("users.id as user_id, users.display_name, SUM(learning_hours.duration_minutes + learning_hours.duration_hours * 60) AS total_time_spent")
-      .group("users.display_name, users.id")
-      .order("users.display_name")
+      .volunteer_totals(range)
   }
 
   scope :all_volunteers_learning_hours, ->(casa_admin_org_id, range = nil) {
     joins(:user)
       .where(users: {casa_org_id: casa_admin_org_id})
-      .occurred_in(range)
-      .select("users.id as user_id, users.display_name, SUM(learning_hours.duration_minutes + learning_hours.duration_hours * 60) AS total_time_spent")
-      .group("users.display_name, users.id")
-      .order("users.display_name")
+      .volunteer_totals(range)
   }
 
   private
@@ -89,7 +90,8 @@ end
 #
 # Indexes
 #
-#  index_learning_hours_on_user_id  (user_id)
+#  index_learning_hours_on_user_id                  (user_id)
+#  index_learning_hours_on_user_id_and_occurred_at  (user_id,occurred_at)
 #
 # Foreign Keys
 #

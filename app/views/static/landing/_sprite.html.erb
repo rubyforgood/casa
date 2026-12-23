@@ -1,0 +1,144 @@
+<%# Shared SVG defs for option 3: gradients, a halftone texture and reusable <symbol>s (clouds, birds,
+    bushes, flowers, a tree, the sticker scallop and the sunflower motif). Rendered once;
+    every illustration on the page points at these with <use>. Not display:none, because gradients
+    inside a display:none SVG do not paint in some browsers. %>
+<svg class="pointer-events-none absolute h-0 w-0 overflow-hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="lp3-g-sun" cx="0.42" cy="0.38" r="0.66">
+      <stop offset="0" stop-color="#fff7d9" />
+      <stop offset="0.55" stop-color="#fbd468" />
+      <stop offset="1" stop-color="#f3b03a" />
+    </radialGradient>
+    <radialGradient id="lp3-g-glow">
+      <stop offset="0" stop-color="#ffe7a3" stop-opacity="0.9" />
+      <stop offset="0.45" stop-color="#ffd98a" stop-opacity="0.38" />
+      <stop offset="1" stop-color="#ffd98a" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="lp3-g-far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cdc6f3" />
+      <stop offset="1" stop-color="#e6e1fa" />
+    </linearGradient>
+    <linearGradient id="lp3-g-mid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c2dcb6" />
+      <stop offset="1" stop-color="#a6caa0" />
+    </linearGradient>
+    <linearGradient id="lp3-g-near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#93c08f" />
+      <stop offset="1" stop-color="#77ab7c" />
+    </linearGradient>
+    <linearGradient id="lp3-g-path" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbe9cd" />
+      <stop offset="1" stop-color="#f4d3a6" />
+    </linearGradient>
+    <linearGradient id="lp3-g-night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2c2470" />
+      <stop offset="1" stop-color="#4a3f9e" />
+    </linearGradient>
+    <linearGradient id="lp3-g-trail-1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8c7fe6" /><stop offset="1" stop-color="#e3855f" /></linearGradient>
+    <linearGradient id="lp3-g-trail-2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3855f" /><stop offset="1" stop-color="#5f9467" /></linearGradient>
+    <linearGradient id="lp3-g-trail-3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f9467" /><stop offset="1" stop-color="#e3a227" /></linearGradient>
+    <linearGradient id="lp3-g-trail-4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3a227" /><stop offset="1" stop-color="#4f97c9" /></linearGradient>
+    <linearGradient id="lp3-g-trail-5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f97c9" /><stop offset="1" stop-color="#8c7fe6" /></linearGradient>
+    <linearGradient id="lp3-g-trail-6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8c7fe6" /><stop offset="1" stop-color="#e3a227" /></linearGradient>
+    <linearGradient id="lp3-g-win" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfe8f8" />
+      <stop offset="1" stop-color="#fff1d2" />
+    </linearGradient>
+    <linearGradient id="lp3-g-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d3eafa" />
+      <stop offset="1" stop-color="#fff3df" />
+    </linearGradient>
+    <linearGradient id="lp3-g-beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a8" stop-opacity="0.75" />
+      <stop offset="1" stop-color="#ffe9a8" stop-opacity="0.12" />
+    </linearGradient>
+    <pattern id="lp3-dots" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="2.5" cy="2.5" r="1.15" fill="#fff" fill-opacity="0.32" />
+    </pattern>
+    <pattern id="lp3-windows" width="12" height="14" patternUnits="userSpaceOnUse">
+      <rect x="3" y="3" width="6" height="7" rx="1" fill="#fff8e0" />
+    </pattern>
+
+    <symbol id="lp3-cloud" viewBox="0 0 160 60">
+      <path d="M22 58C6 58 4 38 20 35 18 18 40 10 54 22 62 6 94 4 102 24 116 14 142 20 140 40 156 41 158 58 142 58Z" />
+    </symbol>
+    <symbol id="lp3-bird" viewBox="0 0 24 12">
+      <path d="M1.5 9.5Q6.5 2.5 12 8.5 17.5 2.5 22.5 9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="lp3-bush" viewBox="0 0 120 60">
+      <path d="M8 60C0 44 12 30 28 34 30 16 52 8 64 22 74 10 98 14 98 32 114 30 124 46 114 60Z" />
+    </symbol>
+    <symbol id="lp3-flower" viewBox="0 0 20 20">
+      <circle cx="10" cy="5" r="4" /><circle cx="15" cy="9" r="4" /><circle cx="13" cy="15" r="4" /><circle cx="7" cy="15" r="4" /><circle cx="5" cy="9" r="4" />
+      <circle cx="10" cy="10.5" r="3" fill="#fff6d6" />
+    </symbol>
+    <symbol id="lp3-sparkle" viewBox="0 0 20 20">
+      <path d="M10 0C11 7 13 9 20 10 13 11 11 13 10 20 9 13 7 11 0 10 7 9 9 7 10 0Z" />
+    </symbol>
+    <symbol id="lp3-scallop" viewBox="-4 -4 108 108">
+      <path d="M50 7Q61.9-2.2 68.7 11.3Q83.4 8.1 83.6 23.2Q98.2 26.8 91.9 40.4Q103.5 50 91.9 59.6Q98.2 73.2 83.6 76.8Q83.4 91.9 68.7 88.7Q61.9 102.2 50 93Q38.1 102.2 31.3 88.7Q16.6 91.9 16.4 76.8Q1.8 73.2 8.1 59.6Q-3.5 50 8.1 40.4Q1.8 26.8 16.4 23.2Q16.6 8.1 31.3 11.3Q38.1-2.2 50 7Z" />
+    </symbol>
+    <symbol id="lp3-tree" viewBox="0 0 200 300">
+      <path d="M90 300C92 250 94 210 92 178 82 160 66 150 56 146L60 138C74 142 88 152 96 164 100 148 112 136 128 130L132 138C116 146 106 160 106 178 104 210 106 250 110 300Z" fill="#8b5a3c" />
+      <circle cx="100" cy="98" r="70" fill="#6a9c70" />
+      <circle cx="52" cy="128" r="46" fill="#7aab7c" />
+      <circle cx="150" cy="122" r="48" fill="#6a9c70" />
+      <circle cx="102" cy="58" r="50" fill="#83b585" />
+      <circle cx="62" cy="84" r="34" fill="#8fbf8d" />
+      <circle cx="142" cy="80" r="30" fill="#7aab7c" />
+      <circle cx="84" cy="46" r="16" fill="#a9d1a3" />
+      <g fill="#f6b495"><circle cx="70" cy="112" r="4.5" /><circle cx="122" cy="70" r="4.5" /><circle cx="152" cy="120" r="4.5" /><circle cx="98" cy="134" r="4.5" /><circle cx="40" cy="140" r="4" /><circle cx="110" cy="30" r="4" /></g>
+    </symbol>
+    <symbol id="lp3-chair" viewBox="0 0 120 200">
+      <rect x="22" y="70" width="10" height="72" rx="4" fill="currentColor" />
+      <rect x="24" y="134" width="60" height="9" rx="3" fill="currentColor" />
+      <path d="M31 143l-5 50M76 143l5 50" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+    </symbol>
+    <%# The sunflower: the story's recurring character, standing in for the volunteer. It marks where
+        someone has been showing up, and no person is drawn anywhere on the page. lp3-sunflower stands
+        on the ground (stem to the bottom edge); lp3-sunpot is the same flower in a terracotta pot, for
+        desks and tables. %>
+    <symbol id="lp3-sunflower" viewBox="0 0 40 80">
+      <path d="M20 24V80" stroke="#5f9467" stroke-width="3.2" stroke-linecap="round" fill="none" />
+      <path d="M20 62q-13-2-15-13q11 0 15 13Z" fill="#7aab7c" />
+      <path d="M20 54q13-2 15-13q-11 0-15 13Z" fill="#5f9467" />
+      <g fill="#f7c548"><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(0 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(30 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(60 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(90 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(120 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(150 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(180 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(210 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(240 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(270 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(300 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(330 20 20)" /></g><circle cx="20" cy="20" r="7.5" fill="#7a4a2a" /><circle cx="18" cy="18" r="1.2" fill="#a8703f" /><circle cx="22" cy="21" r="1.2" fill="#a8703f" />
+    </symbol>
+    <symbol id="lp3-sunpot" viewBox="0 0 40 100">
+      <path d="M20 24V86" stroke="#5f9467" stroke-width="3.2" stroke-linecap="round" fill="none" />
+      <path d="M20 66q-13-2-15-13q11 0 15 13Z" fill="#7aab7c" />
+      <path d="M20 58q13-2 15-13q-11 0-15 13Z" fill="#5f9467" />
+      <g fill="#f7c548"><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(0 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(30 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(60 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(90 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(120 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(150 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(180 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(210 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(240 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(270 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(300 20 20)" /><ellipse cx="20" cy="9" rx="4" ry="8" transform="rotate(330 20 20)" /></g><circle cx="20" cy="20" r="7.5" fill="#7a4a2a" /><circle cx="18" cy="18" r="1.2" fill="#a8703f" /><circle cx="22" cy="21" r="1.2" fill="#a8703f" />
+      <path d="M10.5 86h19l-2.5 13h-14Z" fill="#e3855f" />
+      <rect x="8.5" y="83" width="23" height="5" rx="2" fill="#d9734e" />
+    </symbol>
+    <symbol id="lp3-books" viewBox="0 0 150 56">
+      <rect y="8" width="13" height="48" rx="2" fill="#e3855f" />
+      <rect x="14" y="15" width="10" height="41" rx="2" fill="#4f97c9" />
+      <rect x="25" y="4" width="15" height="52" rx="2" fill="#5f9467" />
+      <rect x="41" y="19" width="9" height="37" rx="2" fill="#f7c548" />
+      <rect x="51" y="10" width="12" height="46" rx="2" fill="#8c7fe6" />
+      <path d="M66 56l9.5-43.5 11 2.4L77 58.4Z" fill="#f6b495" />
+      <rect x="96" y="12" width="12" height="44" rx="2" fill="#4f46e5" />
+      <rect x="109" y="21" width="10" height="35" rx="2" fill="#a3c79f" />
+      <rect x="120" y="6" width="14" height="50" rx="2" fill="#e3a227" />
+      <rect x="135" y="17" width="11" height="39" rx="2" fill="#e3855f" />
+      <g fill="#fff" fill-opacity="0.55"><rect x="2" y="16" width="9" height="2.5" /><rect x="27" y="12" width="11" height="2.5" /><rect x="27" y="44" width="11" height="2.5" /><rect x="53" y="18" width="8" height="2.5" /><rect x="98" y="20" width="8" height="2.5" /><rect x="122" y="14" width="10" height="2.5" /></g>
+    </symbol>
+    <symbol id="lp3-mug" viewBox="0 0 32 30">
+      <path d="M22 9h3a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="3" />
+      <path d="M2 4h22v20a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5Z" fill="currentColor" />
+      <rect x="2" y="4" width="22" height="3" fill="#fff" fill-opacity="0.35" />
+    </symbol>
+    <symbol id="lp3-plant" viewBox="0 0 60 80">
+      <path d="M30 52C18 44 8 30 12 14c10 6 16 20 18 38Z" fill="#6a9c70" />
+      <path d="M30 52C42 42 54 30 50 12c-12 6-18 22-20 40Z" fill="#83b585" />
+      <path d="M30 52C27 36 29 18 30 4c6 10 6 30 0 48Z" fill="#5f9467" />
+      <path d="M14 50h32l-4 28H18Z" fill="#e3855f" />
+      <rect x="12" y="48" width="36" height="7" rx="2" fill="#d9734e" />
+    </symbol>
+    <symbol id="lp3-pennant" viewBox="0 0 20 24">
+      <path d="M0 0h20L10 24Z" />
+    </symbol>
+  </defs>
+</svg>

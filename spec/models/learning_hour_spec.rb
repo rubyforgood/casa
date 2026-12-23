@@ -91,14 +91,53 @@ RSpec.describe LearningHour, type: :model do
           expect(supervisor_volunteers_learning_hours.first.total_time_spent).to eq(180)
         end
       end
+
+      context "with a date range" do
+        let(:range) { Date.current.beginning_of_year..Date.current }
+
+        before do
+          create(:learning_hour, user: volunteer1, duration_hours: 4, duration_minutes: 0, occurred_at: 2.years.ago)
+          late_today = create(:learning_hour, user: volunteer1, duration_hours: 0, duration_minutes: 30, occurred_at: Date.current)
+          late_today.update_columns(occurred_at: Date.current.end_of_day - 1.minute)
+        end
+
+        it "includes entries through the end of the final day and excludes older entries" do
+          rows = described_class.supervisor_volunteers_learning_hours(supervisor.id, range)
+
+          expect(rows.length).to eq(1)
+          expect(rows.first.user_id).to eq(volunteer1.id)
+          expect(rows.first.display_name).to eq("Volunteer 1")
+          expect(rows.first.total_time_spent).to eq(210)
+        end
+      end
     end
 
     describe ".all_volunteers_learning_hours" do
       subject(:all_volunteers_learning_hours) { described_class.all_volunteers_learning_hours(casa_admin.casa_org_id) }
 
-      it "returns the total time spent for all volunteers" do
+      it "returns the total time spent for all volunteers in the org ordered by display name" do
         expect(all_volunteers_learning_hours.length).to eq(2)
+        expect(all_volunteers_learning_hours.map(&:user_id)).to eq([volunteer1.id, volunteer2.id])
         expect(all_volunteers_learning_hours.last.total_time_spent).to eq(240)
+      end
+
+      it "excludes volunteers from other organizations" do
+        expect(all_volunteers_learning_hours.map(&:user_id)).not_to include(volunteer3.id)
+      end
+
+      context "with a date range" do
+        let(:range) { Date.current.beginning_of_year..Date.current }
+
+        before do
+          create(:learning_hour, user: volunteer1, duration_hours: 5, duration_minutes: 0, occurred_at: Date.current.beginning_of_year - 1.day)
+        end
+
+        it "only totals learning hours occurring within the range" do
+          rows = described_class.all_volunteers_learning_hours(casa_admin.casa_org_id, range)
+
+          expect(rows.first.total_time_spent).to eq(180)
+          expect(rows.last.total_time_spent).to eq(240)
+        end
       end
     end
   end
