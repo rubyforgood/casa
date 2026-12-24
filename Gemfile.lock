@@ -95,7 +95,7 @@ GEM
       dumb_delegator
     axe-core-rspec (4.14.0)
       axe-core-api (= 4.14.0)
-    azure-blob (0.9.0)
+    azure-blob (0.10.0)
       cgi
       rexml
     barnes (1.0.1)
@@ -513,7 +513,7 @@ GEM
     responders (3.2.1)
       actionpack (>= 7.0)
       railties (>= 7.0)
-    rexml (3.4.8)
+    rexml (3.5.2)
     rspec-core (3.13.7)
       rspec-support (~> 3.13.0)
     rspec-expectations (3.13.6)
