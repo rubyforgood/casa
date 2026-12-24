@@ -337,7 +337,7 @@ GEM
     net-http (0.11.1)
       net-protocol (>= 0.3.0)
       uri (>= 0.11.1)
-    net-imap (0.6.9)
+    net-imap (0.7.0)
       date
       net-protocol
     net-pop (0.1.2)
@@ -352,7 +352,7 @@ GEM
       net-protocol
     net-ssh (7.3.10)
       logger
-    nio4r (2.7.5)
+    nio4r (2.8.1)
     nokogiri (1.19.8)
       mini_portile2 (~> 2.8.2)
       racc (~> 1.4)
@@ -362,7 +362,7 @@ GEM
       racc (~> 1.4)
     nokogiri (1.19.8-x86_64-linux-gnu)
       racc (~> 1.4)
-    noticed (3.2.0)
+    noticed (3.3.0)
       rails (>= 7.1.0)
     oj (3.17.8)
       bigdecimal (>= 3.0)
