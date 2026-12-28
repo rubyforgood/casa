@@ -37,20 +37,21 @@ RSpec.describe "static/index", type: :system do
       end
     end
 
-    describe "the featured organization cards" do
-      it "uses the CASA logo for the featured programs and hides the two example cards" do
+    describe "the organization cards" do
+      it "uses each organization's uploaded logo and hides the two example cards" do
         create(:casa_org, :with_logo, name: "CASA Organization #1", display_name: "CASA Organization #1")
         create(:casa_org, :with_logo, name: "CASA Organization #2", display_name: "CASA Organization #2")
-        create(:casa_org, :with_logo, display_name: "Prince George CASA")
-        create(:casa_org, :with_logo, display_name: "Anne Arundel County CASA")
+        prince_george = create(:casa_org, :with_logo, display_name: "Prince George CASA")
+        anne_arundel = create(:casa_org, :with_logo, display_name: "Anne Arundel County CASA")
         visit root_path
 
         within("#organizations") do
-          ["Anne Arundel County CASA, Inc.", "Voices for Children Montgomery", "Southeast Nebraska CASA"].each do |name|
-            expect(find("li", text: name)).to have_css("img.org_logo[src='/logo.jpeg']")
+          [prince_george, anne_arundel].each do |org|
+            expect(find("li", text: org.display_name)).to have_css("img.org_logo[src$='#{rails_blob_path(org.logo, only_path: true)}']")
           end
-          expect(page).to have_css("li", text: "Anne Arundel County CASA", count: 1)
-          expect(page).to have_text "Prince George CASA"
+          expect(page).to have_no_css("img.org_logo[src='/logo.jpeg']")
+          expect(page).to have_no_text "Voices for Children Montgomery"
+          expect(page).to have_no_text "Southeast Nebraska CASA"
           expect(page).to have_no_text "CASA Organization #1"
           expect(page).to have_no_text "CASA Organization #2"
         end

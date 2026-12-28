@@ -2042,7 +2042,7 @@ its job (persuade a CASA program, get a volunteer to "Log in") and its weight bu
   `new_user_session_path`; the `#contact` text "Want to use the CASA volunteer tracking app?" and a
   link reading `casa@rubyforgood.org` to exactly `mailto:casa@rubyforgood.org?Subject=CASA%20Interest`;
   and `#organizations` with the heading "CASA organizations powered by our app" and one logo per card.
-  Featured programs use the bundled CASA logo; other programs with an uploaded logo keep theirs.
+  Each program with an uploaded logo uses its own logo from the database.
   Hide the two seed example programs from the landing page without changing their records. Logos
   are decorative (`alt: ""`) because each card renders the program name as text.
 - **Copy** may only claim what the product does; the verified fact sheet behind the current copy
