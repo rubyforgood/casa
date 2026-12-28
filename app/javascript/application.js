@@ -1,4 +1,3 @@
-/* global window */
 import './jQueryGlobalizer.js'
 import '@hotwired/turbo-rails'
 import './controllers'
@@ -6,7 +5,6 @@ import 'trix'
 import '@rails/actiontext'
 Turbo.session.drive = false
 
-require('datatables.net-dt')(null, window.jQuery) // First parameter is the global object. Defaults to window if null
 require('@rails/ujs').start()
 require('@rails/activestorage').start()
 require('./src/casa_case')
