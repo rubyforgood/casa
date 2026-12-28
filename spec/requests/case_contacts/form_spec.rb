@@ -195,6 +195,18 @@ RSpec.describe "CaseContacts::Forms", type: :request do
       expect(response).to redirect_to case_contacts_path(success: true)
     end
 
+    it "redirects to the page the form was opened from" do
+      get new_case_contact_path, headers: {"HTTP_REFERER" => casa_case_url(casa_case)}
+      request
+      expect(response).to redirect_to casa_case_url(casa_case)
+    end
+
+    it "redirects to the fallback when the form was opened from another site" do
+      get new_case_contact_path, headers: {"HTTP_REFERER" => "https://www.google.com/"}
+      request
+      expect(response).to redirect_to case_contacts_path(success: true)
+    end
+
     context "with invalid attributes" do
       let(:attributes) { invalid_attributes }
 
