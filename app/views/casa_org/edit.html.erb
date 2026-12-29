@@ -215,6 +215,17 @@
           </div>
         </section>
 
+        <section data-settings-nav-target="section" data-key="standard-court-orders" id="standard-court-orders" class="<%= sec %>">
+          <button type="button" data-settings-nav-acc data-key="standard-court-orders" data-action="settings-nav#toggle" aria-controls="standard-court-orders-body" aria-expanded="false" class="<%= acc_btn %>">
+            <span class="text-base font-bold tracking-tight text-slate-900">Standard court orders</span>
+            <i data-settings-nav-chevron class="bi bi-chevron-down text-slate-400 transition-transform duration-200" aria-hidden="true"></i>
+          </button>
+          <div id="standard-court-orders-body" data-settings-nav-body class="<%= panel_body %>">
+            <h2 class="<%= section_title %> hidden lg:block">Manage standard court orders</h2>
+            <%= render "standard_court_orders", standard_court_orders: @standard_court_orders %>
+          </div>
+        </section>
+
         <section data-settings-nav-target="section" data-key="sent-emails" id="sent-emails" class="<%= sec %>">
           <button type="button" data-settings-nav-acc data-key="sent-emails" data-action="settings-nav#toggle" aria-controls="sent-emails-body" aria-expanded="false" class="<%= acc_btn %>">
             <span class="text-base font-bold tracking-tight text-slate-900">Sent emails</span>

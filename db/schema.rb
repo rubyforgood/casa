@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_122440) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -586,6 +586,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_122440) do
     t.string "user_type"
   end
 
+  create_table "standard_court_orders", force: :cascade do |t|
+    t.string "value", null: false
+    t.bigint "casa_org_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["casa_org_id", "value"], name: "index_standard_court_orders_on_casa_org_id_and_value", unique: true
+    t.index ["casa_org_id"], name: "index_standard_court_orders_on_casa_org_id"
+  end
+
   create_table "supervisor_volunteers", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.boolean "is_active", default: true
@@ -713,6 +722,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_122440) do
   add_foreign_key "preference_sets", "users"
   add_foreign_key "sent_emails", "casa_orgs"
   add_foreign_key "sent_emails", "users"
+  add_foreign_key "standard_court_orders", "casa_orgs"
   add_foreign_key "supervisor_volunteers", "users", column: "supervisor_id"
   add_foreign_key "supervisor_volunteers", "users", column: "volunteer_id"
   add_foreign_key "user_reminder_times", "users"

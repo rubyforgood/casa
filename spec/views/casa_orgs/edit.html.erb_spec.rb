@@ -14,6 +14,7 @@ RSpec.describe "casa_org/edit", type: :view do
     assign(:contact_topics, [])
     assign(:custom_org_links, [])
     assign(:placement_types, [])
+    assign(:standard_court_orders, [])
 
     allow(view).to receive(:current_organization).and_return(organization)
 
@@ -38,6 +39,20 @@ RSpec.describe "casa_org/edit", type: :view do
     expect(rendered).to have_text("Test details")
     expect(rendered).to have_css("#contact-topics [id='contact_topic-#{contact_topic.id}']", text: "Test Question")
     expect(rendered).to have_link("Edit", href: edit_contact_topic_path(contact_topic))
+  end
+
+  it "has standard court orders content" do
+    standard_court_order = build_stubbed(:standard_court_order, casa_org: organization, value: "Standard court order value")
+    assign(:standard_court_orders, [standard_court_order])
+
+    render template: "casa_org/edit"
+
+    expect(rendered).to have_text("Standard court orders")
+    expect(rendered).to have_table("standard-court-orders-table",
+      with_rows: [
+        ["Standard court order value", "Edit Delete"]
+      ])
+    expect(rendered).to have_link("Edit", href: edit_standard_court_order_path(standard_court_order))
   end
 
   it "has contact types content" do

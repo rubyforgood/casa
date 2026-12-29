@@ -14,6 +14,7 @@ RSpec.describe CasaOrg, type: :model do
   it { is_expected.to have_one_attached(:court_report_template) }
   it { is_expected.to have_many(:contact_topics) }
   it { is_expected.to have_many(:custom_org_links).dependent(:destroy) }
+  it { is_expected.to have_many(:standard_court_orders).dependent(:destroy) }
 
   it "has unique name" do
     org = create(:casa_org)
@@ -174,6 +175,19 @@ RSpec.describe CasaOrg, type: :model do
       it "matches default contact topics" do
         expected = fake_topics.pluck("question")
         expect(contact_topics).to include(*expected)
+      end
+    end
+
+    describe "generates default standard court orders" do
+      let(:standard_court_orders) { StandardCourtOrder.where(casa_org: org).pluck(:value) }
+
+      it "matches the default standard court orders" do
+        expect(standard_court_orders).to match_array(StandardCourtOrder::DEFAULT_STANDARD_COURT_ORDERS)
+      end
+
+      it "does not duplicate defaults when run again" do
+        expect { org.generate_defaults }
+          .not_to change { StandardCourtOrder.where(casa_org: org).count }
       end
     end
   end
