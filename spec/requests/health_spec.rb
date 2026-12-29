@@ -33,4 +33,12 @@ RSpec.describe "Health", type: :request do
       expect(hash_body.keys).to contain_exactly("latest_deploy_time")
     end
   end
+
+  describe "GET /health/old_objects" do
+    it "is gone (removed in #7218)" do
+      get "/health/old_objects"
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 end
