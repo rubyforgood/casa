@@ -355,6 +355,116 @@ RSpec.describe CasaCase, type: :model do
     end
   end
 
+  describe "#next_court_date" do
+    context "with UTC-midnight date-only court hearings in America/New_York" do
+      let(:ny_org) { create(:casa_org, time_zone: "America/New_York") }
+      let(:ny_case) { create(:casa_case, casa_org: ny_org) }
+      let(:ny_dec_15) { Time.utc(2026, 12, 15, 15, 0, 0) } # 10:00 AM EST on Dec 15
+
+      it "keeps a hearing stored at today's UTC midnight as the next court date" do
+        travel_to ny_dec_15 do
+          today_hearing = create(:court_date, casa_case: ny_case, date: Time.utc(2026, 12, 15, 0, 0, 0))
+
+          expect(ny_case.next_court_date).to eq(today_hearing)
+          ny_case.court_dates.load
+          expect(ny_case.next_court_date).to eq(today_hearing)
+        end
+      end
+
+      it "treats a hearing stored at yesterday's UTC midnight as past" do
+        travel_to ny_dec_15 do
+          create(:court_date, casa_case: ny_case, date: Time.utc(2026, 12, 14, 0, 0, 0))
+
+          expect(ny_case.next_court_date).to be_nil
+        end
+      end
+
+      it "keeps a hearing stored at tomorrow's UTC midnight as upcoming" do
+        travel_to ny_dec_15 do
+          tomorrow_hearing = create(:court_date, casa_case: ny_case, date: Time.utc(2026, 12, 16, 0, 0, 0))
+
+          expect(ny_case.next_court_date).to eq(tomorrow_hearing)
+        end
+      end
+
+      it "selects today's UTC-midnight hearing over yesterday's and before tomorrow's" do
+        travel_to ny_dec_15 do
+          create(:court_date, casa_case: ny_case, date: Time.utc(2026, 12, 14, 0, 0, 0))
+          today_hearing = create(:court_date, casa_case: ny_case, date: Time.utc(2026, 12, 15, 0, 0, 0))
+          create(:court_date, casa_case: ny_case, date: Time.utc(2026, 12, 16, 0, 0, 0))
+
+          expect(ny_case.next_court_date).to eq(today_hearing)
+        end
+      end
+    end
+
+    context "with local-midnight court hearings in east-of-UTC and UTC timezones" do
+      it "handles today, yesterday, and tomorrow in Asia/Tokyo" do
+        tokyo_org = create(:casa_org, time_zone: "Asia/Tokyo")
+        tokyo_case = create(:casa_case, casa_org: tokyo_org)
+        # 2026-12-15 10:00:00 JST = 2026-12-15 01:00:00 UTC
+        travel_to Time.utc(2026, 12, 15, 1, 0, 0) do
+          create(:court_date, casa_case: tokyo_case, date: Time.utc(2026, 12, 13, 15, 0, 0))
+          today_hearing = create(:court_date, casa_case: tokyo_case, date: Time.utc(2026, 12, 14, 15, 0, 0))
+          create(:court_date, casa_case: tokyo_case, date: Time.utc(2026, 12, 15, 15, 0, 0))
+
+          expect(tokyo_case.next_court_date).to eq(today_hearing)
+          tokyo_case.court_dates.load
+          expect(tokyo_case.next_court_date).to eq(today_hearing)
+        end
+      end
+
+      it "handles today in Pacific/Auckland" do
+        auckland_org = create(:casa_org, time_zone: "Pacific/Auckland")
+        auckland_case = create(:casa_case, casa_org: auckland_org)
+        travel_to Time.utc(2026, 12, 14, 21, 0, 0) do
+          today_hearing = create(:court_date, casa_case: auckland_case, date: Time.utc(2026, 12, 14, 11, 0, 0))
+
+          expect(auckland_case.next_court_date).to eq(today_hearing)
+        end
+      end
+
+      it "handles today in UTC" do
+        utc_org = create(:casa_org, time_zone: "UTC")
+        utc_case = create(:casa_case, casa_org: utc_org)
+        travel_to Time.utc(2026, 12, 15, 12, 0, 0) do
+          create(:court_date, casa_case: utc_case, date: Time.utc(2026, 12, 14, 0, 0, 0))
+          today_hearing = create(:court_date, casa_case: utc_case, date: Time.utc(2026, 12, 15, 0, 0, 0))
+
+          expect(utc_case.next_court_date).to eq(today_hearing)
+        end
+      end
+    end
+
+    context "with date-string assignment under organization time zone" do
+      it "keeps today's hearing visible when submitted as YYYY-MM-DD in America/New_York" do
+        ny_org = create(:casa_org, time_zone: "America/New_York")
+        ny_case = create(:casa_case, casa_org: ny_org)
+
+        travel_to Time.utc(2026, 12, 15, 15, 0, 0) do
+          today_hearing = Time.use_zone(Time.find_zone!(ny_org.time_zone)) { create(:court_date, casa_case: ny_case, date: "2026-12-15") }
+
+          expect(ny_case.next_court_date).to eq(today_hearing)
+          ny_case.court_dates.load
+          expect(ny_case.next_court_date).to eq(today_hearing)
+        end
+      end
+
+      it "keeps today's hearing visible when submitted as YYYY-MM-DD in Asia/Tokyo" do
+        tokyo_org = create(:casa_org, time_zone: "Asia/Tokyo")
+        tokyo_case = create(:casa_case, casa_org: tokyo_org)
+
+        travel_to Time.utc(2026, 12, 15, 1, 0, 0) do
+          today_hearing = Time.use_zone(Time.find_zone!(tokyo_org.time_zone)) { create(:court_date, casa_case: tokyo_case, date: "2026-12-15") }
+
+          expect(tokyo_case.next_court_date).to eq(today_hearing)
+          tokyo_case.court_dates.load
+          expect(tokyo_case.next_court_date).to eq(today_hearing)
+        end
+      end
+    end
+  end
+
   describe "#most_recent_past_court_date" do
     let(:casa_case) { create(:casa_case) }
 
