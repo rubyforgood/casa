@@ -11,6 +11,14 @@ class OtherDuty < ApplicationRecord
     greater_than_or_equal_to: "1989-01-01".to_date,
     message: "is not valid. Occured on date cannot be prior to 1/1/1989."
   }
+
+  before_save :sync_occurred_on
+
+  private
+
+  def sync_occurred_on
+    self.occurred_on = occurred_at&.to_date if will_save_change_to_occurred_at?
+  end
 end
 
 # == Schema Information

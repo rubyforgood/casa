@@ -4,6 +4,8 @@ class LearningHour < ApplicationRecord
   belongs_to :learning_hour_topic, optional: true
   has_one :casa_org, through: :user
 
+  before_save :sync_occurred_on
+
   validates :duration_minutes, presence: true
   validates :duration_minutes, numericality: {greater_than: 0, message: "and hours (total duration) must be greater than 0"}, if: :zero_duration_hours?
   validates :name, presence: {message: "/ Title cannot be blank"}
@@ -70,6 +72,10 @@ class LearningHour < ApplicationRecord
 
   def user_org_learning_topic_enable?
     user.casa_org.learning_topic_active
+  end
+
+  def sync_occurred_on
+    self.occurred_on = occurred_at&.to_date if will_save_change_to_occurred_at?
   end
 end
 
