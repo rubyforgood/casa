@@ -9,7 +9,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 // Mirrors app/views/emancipations/show.html.erb. The controller element wraps the list.
 // Each .category-options div is the immediate sibling after its .emancipation-category h2.
-// The collapse icon sits beside, not inside, the .emacipation-category-input-label-pair.
+// The collapse icon sits beside, not inside, the .emancipation-category-input-label-pair.
 const pageHtml = () => `
   <div data-controller="emancipation-checklist"
        data-emancipation-checklist-save-path-value="/casa_cases/case-1/emancipation/save">
@@ -17,10 +17,10 @@ const pageHtml = () => `
     <p role="alert" data-emancipation-checklist-target="error"></p>
 
     <h2 class="emancipation-category" id="category" data-is-open="false">
-      <div class="emacipation-category-input-label-pair" data-action="click->emancipation-checklist#toggleCategory">
+      <div class="emancipation-category-input-label-pair" data-action="click->emancipation-checklist#toggleCategory">
         <input type="checkbox" class="emancipation-category-check-box" value="7">
       </div>
-      <span class="category-collapse-icon" data-action="click->emancipation-checklist#toggleChildren">+</span>
+      <button type="button" class="category-collapse-icon" data-action="click->emancipation-checklist#toggleChildren">+</button>
     </h2>
     <div class="category-options" id="options" style="display: none;">
       <div class="check-item" data-action="click->emancipation-checklist#toggleOption">
@@ -30,10 +30,10 @@ const pageHtml = () => `
     </div>
 
     <h2 class="emancipation-category" id="control-category" data-is-open="false">
-      <div class="emacipation-category-input-label-pair" data-action="click->emancipation-checklist#toggleCategory">
+      <div class="emancipation-category-input-label-pair" data-action="click->emancipation-checklist#toggleCategory">
         <input type="checkbox" class="emancipation-category-check-box" value="9">
       </div>
-      <span class="category-collapse-icon" data-action="click->emancipation-checklist#toggleChildren">+</span>
+      <button type="button" class="category-collapse-icon" data-action="click->emancipation-checklist#toggleChildren">+</button>
     </h2>
     <div class="category-options" id="control-options" style="display: none;">
       <div class="check-item" data-action="click->emancipation-checklist#toggleOption">
@@ -72,7 +72,7 @@ describe('emancipation_checklist_controller', () => {
 
   const category = () => document.querySelector('#category')
   const categoryCheckbox = () => document.querySelector('.emancipation-category-check-box')
-  const categoryLabelPair = () => category().querySelector('.emacipation-category-input-label-pair')
+  const categoryLabelPair = () => category().querySelector('.emancipation-category-input-label-pair')
   const collapseIcon = () => category().querySelector('.category-collapse-icon')
   const options = () => document.querySelector('#options')
   const optionItem = () => options().querySelector('.check-item')
@@ -96,6 +96,7 @@ describe('emancipation_checklist_controller', () => {
     expect(category().dataset.isOpen).toBe('true')
     expect(options().style.display).toBe('')
     expect(collapseIcon().textContent).toBe('−')
+    expect(collapseIcon().getAttribute('aria-expanded')).toBe('true')
     expect(statusEl().textContent).toBe('Saved')
     expect(errorEl().textContent).toBe('')
 
@@ -111,10 +112,10 @@ describe('emancipation_checklist_controller', () => {
         <p role="status" data-emancipation-checklist-target="status"></p>
         <p role="alert" data-emancipation-checklist-target="error"></p>
         <h2 class="emancipation-category" id="category" data-is-open="true">
-          <div class="emacipation-category-input-label-pair" data-action="click->emancipation-checklist#toggleCategory">
+          <div class="emancipation-category-input-label-pair" data-action="click->emancipation-checklist#toggleCategory">
             <input type="checkbox" class="emancipation-category-check-box" value="7" checked>
           </div>
-          <span class="category-collapse-icon" data-action="click->emancipation-checklist#toggleChildren">−</span>
+          <button type="button" class="category-collapse-icon" data-action="click->emancipation-checklist#toggleChildren">−</button>
         </h2>
         <div class="category-options" id="options">
           <div class="check-item" data-action="click->emancipation-checklist#toggleOption">
@@ -135,6 +136,7 @@ describe('emancipation_checklist_controller', () => {
     expect(optionInput().checked).toBe(false)
     expect(statusEl().textContent).toBe('Unchecked With friend')
     expect(collapseIcon().textContent).toBe('+')
+    expect(collapseIcon().getAttribute('aria-expanded')).toBe('false')
   })
 
   test('checking an option saves add_option and unchecking saves delete_option', async () => {
@@ -209,7 +211,7 @@ describe('emancipation_checklist_controller', () => {
         <p role="status" data-emancipation-checklist-target="status"></p>
         <p role="alert" data-emancipation-checklist-target="error"></p>
         <h2 class="emancipation-category" id="category" data-is-open="true">
-          <div class="emacipation-category-input-label-pair" data-action="click->emancipation-checklist#toggleCategory">
+          <div class="emancipation-category-input-label-pair" data-action="click->emancipation-checklist#toggleCategory">
             <input type="checkbox" class="emancipation-category-check-box" value="7" checked>
           </div>
         </h2>
@@ -241,7 +243,7 @@ describe('emancipation_checklist_controller', () => {
         <p role="status" data-emancipation-checklist-target="status"></p>
         <p role="alert" data-emancipation-checklist-target="error"></p>
         <h2 class="emancipation-category" id="category" data-is-open="true">
-          <div class="emacipation-category-input-label-pair" data-action="click->emancipation-checklist#toggleCategory">
+          <div class="emancipation-category-input-label-pair" data-action="click->emancipation-checklist#toggleCategory">
             <input type="checkbox" class="emancipation-category-check-box" value="7" checked>
           </div>
         </h2>
@@ -284,6 +286,7 @@ describe('emancipation_checklist_controller', () => {
     expect(category().dataset.isOpen).toBe('true')
     expect(options().style.display).toBe('')
     expect(collapseIcon().textContent).toBe('−')
+    expect(collapseIcon().getAttribute('aria-expanded')).toBe('true')
 
     collapseIcon().click()
     await flush()
@@ -291,5 +294,6 @@ describe('emancipation_checklist_controller', () => {
     expect(category().dataset.isOpen).toBe('false')
     expect(options().style.display).toBe('none')
     expect(collapseIcon().textContent).toBe('+')
+    expect(collapseIcon().getAttribute('aria-expanded')).toBe('false')
   })
 })
