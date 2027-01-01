@@ -8,20 +8,17 @@ class CaseContactTypesReminder
       raise "NEW_CASE_CONTACT_PAGE_PATH environment variable not defined"
     end
     responses = []
-    eligible_volunteers = Volunteer.where(receive_sms_notifications: true)
+    eligible_volunteers = Volunteer.active.where(receive_sms_notifications: true)
       .where.not(phone_number: nil)
       .select { |v| !last_reminder_within_quarter(v) }
 
     eligible_volunteers.each do |volunteer|
       uncontacted_case_contact_type_names = uncontacted_case_contact_types(volunteer)
       if uncontacted_case_contact_type_names.count > 0
-        responses.push(
-          {
-            volunteer: volunteer,
-            messages: send_sms_messages(volunteer, uncontacted_case_contact_type_names)
-          }
-        )
-        UserReminderTime.find_by(user_id: volunteer.id)&.update(case_contact_types: DateTime.now)
+        messages = send_sms_messages(volunteer, uncontacted_case_contact_type_names)
+        responses.push({volunteer: volunteer, messages: messages})
+        # nothing is sent when the organization has no Twilio
+        UserReminderTime.find_or_initialize_by(user: volunteer).update!(case_contact_types: DateTime.now) if messages
       end
     end
 
