@@ -32,6 +32,6 @@ class PlacementExportCsvService
   end
 
   def fetch_placements
-    @casa_org.placements
+    @casa_org.placements.preload(:casa_case, :creator)
   end
 end

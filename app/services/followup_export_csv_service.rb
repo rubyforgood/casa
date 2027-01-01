@@ -6,11 +6,7 @@ class FollowupExportCsvService
   end
 
   def perform
-    # Call to includes will run 5 selects, one for each association
-    # regardless of how many followup records that exist in the
-    # export. This prevents an N+1 query for getting the case_number
-    # and volunteer display_name.
-    followups = @casa_org.followups.includes(case_contact: {casa_case: :volunteers})
+    followups = @casa_org.followups.includes(:creator, case_contact: {casa_case: :volunteers})
 
     CSV.generate(headers: true) do |csv|
       # generate the header row

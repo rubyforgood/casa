@@ -8,6 +8,10 @@ class LearningHoursExportCsvService
   end
 
   def perform
+    ActiveRecord::Associations::Preloader.new(
+      records: learning_hours.to_a, associations: [:user, :learning_hour_type]
+    ).call
+
     CSV.generate(headers: true) do |csv|
       csv << filtered_learning_hours.keys.map(&:to_s).map(&:titleize)
       @learning_hours.each do |learning_hour|

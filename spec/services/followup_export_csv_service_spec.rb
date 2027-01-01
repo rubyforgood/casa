@@ -23,4 +23,16 @@ RSpec.describe FollowupExportCsvService do
       expect(results[1]).to eq %(#{case_contact.casa_case.case_number},Alice and Bob,Craig,"#{followup.note}")
     end
   end
+
+  it_behaves_like "a CSV export without per-row queries" do
+    def create_export_row(org)
+      casa_case = create(:casa_case, :with_one_case_assignment, casa_org: org)
+      contact = create(:case_contact, casa_case: casa_case, creator: casa_case.volunteers.first)
+      create(:followup, case_contact: contact, creator: create(:supervisor, casa_org: org))
+    end
+
+    def export_csv(org)
+      described_class.new(org).perform
+    end
+  end
 end
