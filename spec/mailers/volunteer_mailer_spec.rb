@@ -28,6 +28,7 @@ RSpec.describe VolunteerMailer, type: :mailer do
   describe ".case_contacts_reminder" do
     it "sends an email reminding volunteer" do
       mail = VolunteerMailer.case_contacts_reminder(volunteer, [])
+      expect(mail.subject).to eq("Reminder to input case contacts")
       expect(mail.body.encoded).to match("Hello #{volunteer.display_name}")
       expect(mail.body.encoded).to match("as a reminder")
       expect(mail.body.encoded).to include(case_contacts_url.to_s)
