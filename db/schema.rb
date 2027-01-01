@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_122440) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -113,6 +113,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_122440) do
     t.string "name"
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.index ["casa_org_id"], name: "index_banners_on_casa_org_id"
   end
 
   create_table "casa_case_contact_types", force: :cascade do |t|
@@ -247,6 +248,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_122440) do
     t.datetime "created_at", null: false
     t.string "name"
     t.datetime "updated_at", null: false
+    t.index ["casa_org_id"], name: "index_case_groups_on_casa_org_id"
   end
 
   create_table "checklist_items", force: :cascade do |t|
@@ -278,6 +280,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_122440) do
     t.string "question"
     t.boolean "soft_delete", default: false, null: false
     t.datetime "updated_at", null: false
+    t.index ["casa_org_id"], name: "index_contact_topics_on_casa_org_id"
   end
 
   create_table "contact_type_groups", force: :cascade do |t|
@@ -286,6 +289,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_122440) do
     t.datetime "created_at", null: false
     t.string "name", null: false
     t.datetime "updated_at", null: false
+    t.index ["casa_org_id"], name: "index_contact_type_groups_on_casa_org_id"
   end
 
   create_table "contact_types", force: :cascade do |t|
@@ -403,6 +407,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_122440) do
     t.bigint "casa_org_id", null: false
     t.string "checklist_updated_date", default: "None", null: false
     t.string "name", null: false
+    t.index ["casa_org_id"], name: "index_hearing_types_on_casa_org_id"
   end
 
   create_table "judges", force: :cascade do |t|
@@ -411,6 +416,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_122440) do
     t.datetime "created_at", null: false
     t.string "name"
     t.datetime "updated_at", null: false
+    t.index ["casa_org_id"], name: "index_judges_on_casa_org_id"
   end
 
   create_table "languages", force: :cascade do |t|
@@ -418,6 +424,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_122440) do
     t.datetime "created_at", null: false
     t.string "name"
     t.datetime "updated_at", null: false
+    t.index ["casa_org_id"], name: "index_languages_on_casa_org_id"
   end
 
   create_table "learning_hour_topics", force: :cascade do |t|
@@ -426,6 +433,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_122440) do
     t.string "name", null: false
     t.integer "position", default: 1
     t.datetime "updated_at", null: false
+    t.index ["casa_org_id"], name: "index_learning_hour_topics_on_casa_org_id"
   end
 
   create_table "learning_hour_types", force: :cascade do |t|
@@ -435,6 +443,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_122440) do
     t.string "name"
     t.integer "position", default: 1
     t.datetime "updated_at", null: false
+    t.index ["casa_org_id"], name: "index_learning_hour_types_on_casa_org_id"
   end
 
   create_table "learning_hours", force: :cascade do |t|
@@ -479,6 +488,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_122440) do
     t.boolean "is_active", default: true
     t.datetime "updated_at", null: false
     t.bigint "user_id"
+    t.index ["casa_org_id"], name: "index_mileage_rates_on_casa_org_id"
   end
 
   create_table "notes", force: :cascade do |t|
@@ -549,6 +559,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_122440) do
     t.datetime "created_at", null: false
     t.string "name", null: false
     t.datetime "updated_at", null: false
+    t.index ["casa_org_id"], name: "index_placement_types_on_casa_org_id"
   end
 
   create_table "placements", force: :cascade do |t|
@@ -577,6 +588,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_122440) do
     t.string "sent_address"
     t.datetime "updated_at", null: false
     t.bigint "user_id"
+    t.index ["casa_org_id"], name: "index_sent_emails_on_casa_org_id"
   end
 
   create_table "sms_notification_events", force: :cascade do |t|
