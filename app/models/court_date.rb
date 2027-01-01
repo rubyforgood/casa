@@ -24,6 +24,7 @@ class CourtDate < ApplicationRecord
   accepts_nested_attributes_for :case_court_orders, reject_if: :all_blank, allow_destroy: true
 
   before_save :set_court_report_due_date
+  before_save :sync_date_only_columns
 
   scope :ordered_ascending, -> { order("date asc") }
 
@@ -64,6 +65,11 @@ class CourtDate < ApplicationRecord
     if date.present? && court_report_due_date.blank?
       self.court_report_due_date = date - 3.weeks
     end
+  end
+
+  def sync_date_only_columns
+    self.date_on = date&.to_date if will_save_change_to_date?
+    self.court_report_due_on = court_report_due_date&.to_date if will_save_change_to_court_report_due_date?
   end
 end
 # == Schema Information

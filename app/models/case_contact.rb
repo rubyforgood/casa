@@ -11,6 +11,7 @@ class CaseContact < ApplicationRecord
     :volunteer_address_city, :volunteer_address_state, :volunteer_address_zip,
     :reimbursement_volunteer_id
   before_validation :compose_volunteer_address
+  before_save :sync_occurred_on
 
   validates :contact_made, inclusion: {in: [true, false], message: :must_be_true_or_false}
   validates :miles_driven, numericality: {greater_than_or_equal_to: 0, less_than: 10000}
@@ -405,6 +406,10 @@ class CaseContact < ApplicationRecord
 
   def casa_org_any_expenses_enabled?
     creator.casa_org.additional_expenses_enabled || creator.casa_org.show_driving_reimbursement
+  end
+
+  def sync_occurred_on
+    self.occurred_on = occurred_at&.to_date if will_save_change_to_occurred_at?
   end
 
   private_class_method def self.sorted_by_params
