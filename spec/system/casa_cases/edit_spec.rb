@@ -585,12 +585,24 @@ RSpec.describe "Edit CASA Case", type: :system do
     end
 
     it "adds a standard court order", :js do
+      create(:standard_court_order, value: "Family therapy", casa_org: volunteer.casa_org)
+
       visit edit_casa_case_path(casa_case)
       select("Family therapy", from: "Court order type")
       click_button("Add a court order")
 
       textarea = all("textarea.court-order-text-entry").last
       expect(textarea.value).to eq("Family therapy")
+    end
+
+    it "only lists standard court orders for the current organization" do
+      create(:standard_court_order, value: "Org court order", casa_org: volunteer.casa_org)
+      create(:standard_court_order, value: "Other org court order", casa_org: create(:casa_org))
+
+      visit edit_casa_case_path(casa_case)
+
+      expect(page).to have_select("Court order type", with_options: ["Org court order"])
+      expect(page).not_to have_select("Court order type", with_options: ["Other org court order"])
     end
 
     it "adds a custom court order", :js do

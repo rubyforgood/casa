@@ -36,6 +36,7 @@ class CasaOrg < ApplicationRecord
   has_one_attached :logo
   has_one_attached :court_report_template
   has_many :placement_types, dependent: :destroy
+  has_many :standard_court_orders, dependent: :destroy
 
   def casa_admins
     CasaAdmin.in_organization(self)
@@ -112,6 +113,7 @@ class CasaOrg < ApplicationRecord
       ContactTopic.generate_for_org!(self)
       ContactTypeGroup.generate_for_org!(self)
       HearingType.generate_for_org!(self)
+      StandardCourtOrder.generate_for_org!(self)
     end
   end
 

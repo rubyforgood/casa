@@ -65,6 +65,7 @@ class SeederMain
       ContactTopic,
       ContactTopicAnswer,
       CaseCourtOrder,
+      StandardCourtOrder,
       CaseAssignment,
       ChecklistItem,
       CourtDate,
@@ -126,6 +127,7 @@ class SeederMain
     db_populator.create_users(casa_org, options)
     db_populator.create_cases(casa_org, options)
     db_populator.create_hearing_types(casa_org)
+    db_populator.create_standard_court_orders(casa_org)
     db_populator.create_checklist_items
     db_populator.create_judges(casa_org)
     db_populator.create_languages(casa_org)

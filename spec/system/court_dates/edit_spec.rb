@@ -11,6 +11,7 @@ RSpec.describe "court_dates/edit", type: :system do
   let!(:casa_case) { create(:casa_case, casa_org: organization) }
   let!(:past_court_date) { create(:court_date, :with_court_details, casa_case: casa_case, date: now - 1.week) }
   let!(:future_court_date) { create(:court_date, :with_court_details, casa_case: casa_case, date: now + 1.week) }
+  let!(:standard_court_order) { create(:standard_court_order, value: "Family therapy", casa_org: organization) }
 
   before do
     travel_to now

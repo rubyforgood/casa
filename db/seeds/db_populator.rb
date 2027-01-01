@@ -48,6 +48,10 @@ class DbPopulator
     2.times { Judge.create(name: Faker::Name.name, casa_org: casa_org) }
   end
 
+  def create_standard_court_orders(casa_org)
+    StandardCourtOrder.generate_for_org!(casa_org)
+  end
+
   # Creates 3 users, 1 each for [Volunteer, Supervisor, CasaAdmin].
   # For org's after the first one created, adds an org number to the email address so that they will be globally unique
   def create_users(casa_org, options)

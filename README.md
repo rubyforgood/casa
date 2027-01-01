@@ -34,6 +34,7 @@ A CASA (Court Appointed Special Advocate) is a role where a volunteer advocates 
     - [Logging in with seed users](#logging-in-with-seed-users)
     - [Local email](#local-email)
     - [Running Tests](#running-tests)
+      - [Running specs in parallel](#running-specs-in-parallel)
     - [Cleaning up before you pull request](#cleaning-up-before-you-pull-request)
     - [Frontend Architecture](#frontend-architecture)
   - [Keeping Your Local Environment Up to Date](#keeping-your-local-environment-up-to-date)
