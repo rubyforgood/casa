@@ -20,6 +20,44 @@ RSpec.describe "/notifications", type: :request do
           expect(response.body).to include("You currently don't have any notifications. Notifications are generated when someone requests follow-up on a case contact.")
         end
 
+        it "omits deleted followups from both the list and the unread badge" do
+          notification = create(:notification, :followup_with_note, recipient: admin)
+          followup = notification.event.params[:followup]
+          FollowupResolvedNotifier.with(followup: followup, created_by: admin).deliver(admin)
+          followup.destroy!
+          create(:notification, :reimbursement_complete, recipient: admin)
+
+          get notifications_url
+
+          html = Nokogiri.HTML5(response.body)
+          expect(html.css("a[data-notification-list-item]").size).to eq(1)
+          expect(html.at_css("a[data-notification-list-item]").text).to include("Reimbursement Approved")
+          expect(html.at_css("a[aria-label='Notifications (1 unread)']")).to be_present
+        end
+
+        it "paginates visible notifications newest first and only marks reminders on the current page as read" do
+          oldest = create(:notification, :youth_birthday, recipient: admin)
+          event = create(:followup_notifier, :with_note)
+          recent = create_list(:notification, Pagy::DEFAULT[:limit], recipient: admin, event: event)
+          deleted = create(:notification, :followup_with_note, recipient: admin)
+          deleted.event.params[:followup].destroy!
+
+          get notifications_url
+
+          html = Nokogiri.HTML5(response.body)
+          links = html.css("a[data-notification-list-item]").pluck("href")
+          expect(links).to eq(recent.reverse.map { |notification| mark_as_read_notification_path(notification) })
+          expect(html.at_css("a[rel=next]")["href"]).to eq(notifications_path(page: 2))
+          expect(oldest.reload).to be_unread
+
+          get notifications_url(page: 2)
+
+          html = Nokogiri.HTML5(response.body)
+          expect(html.css("a[data-notification-list-item]").pluck("href")).to eq([mark_as_read_notification_path(oldest)])
+          expect(html.at_css("a[rel=next]")).to be_nil
+          expect(oldest.reload).to be_read
+        end
+
         context "when there is a deploy date" do
           before do
             Health.instance.update_attribute(:latest_deploy_time, Date.today)
@@ -81,6 +119,22 @@ RSpec.describe "/notifications", type: :request do
             get notifications_url
 
             expect(response.body).not_to include("You currently don't have any notifications. Notifications are generated when someone requests follow-up on a case contact.")
+          end
+
+          it "shows patch notes once between newer and older notifications across pages" do
+            event = create(:followup_notifier, :with_note)
+            create(:notification, recipient: admin, event: event, created_at: 1.day.ago)
+            create_list(:notification, Pagy::DEFAULT[:limit] + 1, recipient: admin, event: event)
+
+            get notifications_url
+
+            expect(response.body).not_to include(patch_note_1.note)
+
+            get notifications_url(page: 2)
+
+            items = Nokogiri.HTML5(response.body).css("[data-notification-list-item]")
+            expect(items.size).to eq(3)
+            expect(items[1].text).to include(patch_note_1.note)
           end
 
           it "does not show patch notes made after the deploy date" do

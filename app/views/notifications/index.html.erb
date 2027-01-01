@@ -7,22 +7,23 @@
       <p class="mt-1 text-sm text-slate-500">Follow-up requests, reminders, and product updates.</p>
     </div>
 
-    <% has_notifications = @notifications.any? %>
+    <% has_notifications = @notifications.present? %>
     <% has_patch_notes = !(@deploy_time.nil? || @patch_notes.empty?) %>
 
     <% if has_notifications || has_patch_notes %>
       <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white py-2 shadow-sm">
         <div class="divide-y divide-slate-100">
-          <% notifications_after_and_including_deploy(@notifications).each do |notification| %>
+          <% notifications_after_and_including_deploy(@notifications, @deploy_time).each do |notification| %>
             <%= render NotificationComponent.new(notification: notification) %>
           <% end %>
           <% if has_patch_notes %>
             <%= render partial: "patch_notes", locals: {deploy_time: @deploy_time, patch_notes: patch_notes_as_hash_keyed_by_type_name(@patch_notes)} %>
           <% end %>
-          <% notifications_before_deploy(@notifications).each do |notification| %>
+          <% notifications_before_deploy(@notifications, @deploy_time).each do |notification| %>
             <%= render NotificationComponent.new(notification: notification) %>
           <% end %>
         </div>
+        <%= render "shared/pagination", pagy: @pagy %>
       </div>
     <% else %>
       <div class="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">

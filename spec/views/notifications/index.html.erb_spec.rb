@@ -15,6 +15,7 @@ RSpec.describe "notifications/index", type: :view do
 
   before do
     assign(:notifications, Noticed::Notification.all.newest_first)
+    assign(:pagy, Pagy.new(count: 0))
     assign(:patch_notes, PatchNote.all)
     assign(:deploy_time, deploy_time)
   end

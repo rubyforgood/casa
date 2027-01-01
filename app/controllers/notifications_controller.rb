@@ -9,14 +9,11 @@ class NotificationsController < ApplicationController
     authorize Noticed::Notification, policy_class: NotificationPolicy
 
     @deploy_time = Health.instance.latest_deploy_time
-    notifications = current_user.notifications.includes([:event]).newest_first
-    # Hide notifications whose target record is gone (e.g. a deleted followup); they would otherwise
-    # render as an empty item. renderable? is a Ruby check, so drop them by id to keep a relation for
-    # the date-split helpers.
-    hidden_ids = notifications.reject { |notification| notification.event&.renderable? }.map(&:id)
-    @notifications = hidden_ids.any? ? notifications.where.not(id: hidden_ids) : notifications
-    # includes(:patch_note_type) because the view groups the notes by type name.
-    @patch_notes = PatchNote.notes_available_for_user(current_user).includes(:patch_note_type)
+    notifications = current_user.visible_notifications.newest_first.order(id: :desc)
+    count = notifications.count
+    page = params[:page].to_i.clamp(1, [(count.to_f / Pagy::DEFAULT[:limit]).ceil, 1].max)
+    @pagy, @notifications = pagy(notifications.preload(:event), count: count, page: page)
+    @patch_notes = patch_notes_for_page(notifications)
   end
 
   def mark_as_read
@@ -27,6 +24,17 @@ class NotificationsController < ApplicationController
   end
 
   private
+
+  def patch_notes_for_page(notifications)
+    return PatchNote.none unless @deploy_time
+
+    notes = PatchNote.notes_available_for_user(current_user).includes(:patch_note_type)
+    return notes if @pagy.pages == 1 || notes.empty?
+
+    # Show the notes once, after the last notification at or after the deploy (or first on page 1).
+    newer_count = notifications.where(created_at: @deploy_time..).count
+    (@pagy.from..@pagy.to).cover?([newer_count, 1].max) ? notes : PatchNote.none
+  end
 
   def set_notification
     @notification = Noticed::Notification.find(params[:id])
