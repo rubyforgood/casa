@@ -136,7 +136,7 @@ class LearningHoursController < ApplicationController
   end
 
   def set_learning_hour
-    @learning_hour = LearningHour.find(params[:id])
+    @learning_hour = LearningHour.where(user_id: current_organization.users.select(:id)).find(params[:id])
   rescue ActiveRecord::RecordNotFound
     redirect_to learning_hours_path
   end

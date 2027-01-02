@@ -37,6 +37,6 @@ class NotificationsController < ApplicationController
   end
 
   def set_notification
-    @notification = Noticed::Notification.find(params[:id])
+    @notification = current_user.notifications.find(params[:id])
   end
 end

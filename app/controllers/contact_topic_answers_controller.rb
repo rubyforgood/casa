@@ -13,7 +13,7 @@ class ContactTopicAnswersController < ApplicationController
   end
 
   def destroy
-    @contact_topic_answer = ContactTopicAnswer.find(params[:id])
+    @contact_topic_answer = ContactTopicAnswer.where(case_contact_id: CaseContact.with_deleted.where(creator_id: current_organization.users.select(:id))).find(params[:id])
     authorize @contact_topic_answer
 
     @contact_topic_answer.destroy!

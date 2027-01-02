@@ -81,6 +81,6 @@ class OtherDutiesController < ApplicationController
   end
 
   def set_other_duty
-    @other_duty = OtherDuty.find(params[:id])
+    @other_duty = OtherDuty.where(creator_id: current_organization.users.select(:id)).find(params[:id])
   end
 end
