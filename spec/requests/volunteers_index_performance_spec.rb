@@ -14,7 +14,7 @@ require "rails_helper"
 #
 #   bundle exec rspec spec/requests/volunteers_index_performance_spec.rb
 # disable_prosopite: this spec renders the full index page to measure its SQL; the
-# layout's own known N+1s (see PROSOPITE_TODO.md) are out of scope for the measurement.
+# layout's own known N+1s (see spec/prosopite_todo.yml) are out of scope for the measurement.
 RSpec.describe "volunteers index query performance", type: :request, disable_prosopite: true do
   let(:volunteer_count) { 400 }
   let(:contacts_per_volunteer) { 100 }

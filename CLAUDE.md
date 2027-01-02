@@ -73,6 +73,7 @@ Hotwire-first: Turbo for navigation/forms, Stimulus controllers in `app/javascri
 - Use `build` for unit tests; `create` only when persistence is required. `let` for lazy, `let!` when the record must exist before the example.
 - shoulda-matchers handles association/validation tests.
 - No `sleep` in tests — rely on Capybara waiting.
+- **N+1 queries fail the suite** (Prosopite). `spec/prosopite_todo.yml` lists the ones that predate enforcement; never add to it. After fixing one, run the whole suite, then `bin/prosopite_todo prune`.
 - Flaky tests are disabled with `xit` + a tracking issue, never deleted.
 
 ## Style
