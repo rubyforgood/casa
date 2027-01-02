@@ -13,7 +13,7 @@ Use the channel that keeps your question closest to the work:
 
 - Ask issue-specific questions in the GitHub issue.
 - Ask pull request questions in the pull request thread.
-- Join the Ruby for Good [Slack](https://join.slack.com/t/rubyforgood/shared_invite/zt-35218k86r-vlIiWqig54c9t~_LkGpQ7Q)
+- Join the Ruby for Good [Slack](https://join.slack.com/t/rubyforgood/shared_invite/zt-4mitl4vyd-_H3Qjl628zPpZ~CYSHe~0g)
   and use the `#casa` channel for fast help.
 - Join the CASA [Discord](https://discord.gg/qJcw2RZH8Q) for office hours and
   project discussion.
