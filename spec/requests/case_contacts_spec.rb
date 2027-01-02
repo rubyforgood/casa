@@ -9,7 +9,7 @@ RSpec.describe "/case_contacts", type: :request do
 
   describe "GET /index" do
     subject(:request) do
-      get case_contacts_path(filterrific: filterrific)
+      get case_contacts_path(filterrific: filterrific, page: page)
 
       response
     end
@@ -18,6 +18,7 @@ RSpec.describe "/case_contacts", type: :request do
     let!(:past_contact) { create(:case_contact, casa_case: casa_case, occurred_at: 3.weeks.ago) }
     let!(:recent_contact) { create(:case_contact, casa_case: casa_case, occurred_at: 3.days.ago) }
     let(:filterrific) { {} }
+    let(:page) { nil }
 
     it { is_expected.to have_http_status(:success) }
 
@@ -33,6 +34,41 @@ RSpec.describe "/case_contacts", type: :request do
         page = request.parsed_body.to_html
         expect(page).to include(recent_contact.creator.display_name)
         expect(page).not_to include(past_contact.creator.display_name)
+      end
+    end
+
+    context "when page exceeds the total number of pages" do
+      let(:page) { 999 }
+
+      it "renders the last page" do
+        expect(request).to have_http_status(:success)
+        html = request.parsed_body.to_html
+        expect(html).to include(past_contact.creator.display_name, recent_contact.creator.display_name)
+      end
+
+      context "when a filter shortens the list" do
+        let(:page) { 2 }
+        let(:filterrific) { {occurred_starting_at: 1.week.ago} }
+
+        before do
+          create_list(:case_contact, Pagy::DEFAULT[:limit], casa_case: casa_case, creator: past_contact.creator, occurred_at: 3.weeks.ago)
+        end
+
+        it "renders the last page of the filtered results" do
+          expect(request).to have_http_status(:success)
+          html = request.parsed_body.to_html
+          expect(html).to include(recent_contact.creator.display_name)
+          expect(html).not_to include(past_contact.creator.display_name)
+        end
+      end
+
+      context "when the list is empty" do
+        let(:filterrific) { {occurred_starting_at: 1.day.from_now} }
+
+        it "renders the empty state" do
+          expect(request).to have_http_status(:success)
+          expect(request.parsed_body.to_html).to include("No case contacts have been found.")
+        end
       end
     end
 
