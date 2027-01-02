@@ -13,7 +13,7 @@ A merge to `main` deploys to staging. Required reviews can be bypassed by some m
 gh run list --branch main --limit 15 --json workflowName,conclusion,status,headSha
 ```
 
-If `rspec`, `docker`, a linter or `Deploy to Staging` failed or is still running on the newest commit, stop and say so.
+If `rspec`, `docker`, a linter or `Deploy to Staging` failed on the newest commit, or `rspec`, `docker` or a linter is still running there, stop and say so. Do not wait for `Deploy to Staging`: a running or superseded (`cancelled`) deploy does not block. Check the last finished deploy instead, and stop if it failed.
 
 ## 2. List candidates
 
@@ -75,4 +75,4 @@ gh pr merge N --merge --match-head-commit <headRefOid>
 
 Add `--admin` only for a missing review, only on PRs the user confirmed knowing that. Never use it to get past checks or conflicts. If the head moved, review again.
 
-After each merge, wait for the `main` runs (including `Deploy to Staging`) to pass before the next. On a failure, stop and report it. A newer push cancels the `rspec` and `docker` runs in progress; `cancelled` is not a pass, so wait for the runs on the newest commit. Merging one lockfile PR can make the next conflict, so check `mergeable` again.
+After each merge, wait for the `main` test and lint runs to pass before the next, but not for `Deploy to Staging`. On a failure, including a deploy that has already failed, stop and report it. A newer push cancels the `rspec` and `docker` runs in progress; `cancelled` is not a pass, so wait for the runs on the newest commit. Merging one lockfile PR can make the next conflict, so check `mergeable` again.
