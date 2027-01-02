@@ -294,6 +294,7 @@ class VolunteerDatatable < ApplicationDatatable
           supervisors.id AS supervisor_id,
           transition_aged_youth_cases.volunteer_id IS NOT NULL AS has_transition_aged_youth_cases,
           most_recent_attempts.casa_case_id AS most_recent_attempt_case_id,
+          most_recent_attempt_cases.slug AS most_recent_attempt_case_slug,
           most_recent_attempts.occurred_at AS most_recent_attempt_occurred_at,
           contacts_made_in_past_days.contact_count AS contacts_made_in_past_days,
           hours_spent_in_days.duration_minutes AS hours_spent_in_days
@@ -308,6 +309,7 @@ class VolunteerDatatable < ApplicationDatatable
             #{supervisor_joins_sql}
             #{transition_aged_youth_join_sql(volunteer_ids)}
             #{most_recent_attempts_join_sql(volunteer_ids)}
+            LEFT JOIN casa_cases most_recent_attempt_cases ON most_recent_attempt_cases.id = most_recent_attempts.casa_case_id
             #{contacts_made_in_past_days_join_sql(volunteer_ids)}
             #{hours_spent_in_days_join_sql(volunteer_ids)}
           SQL

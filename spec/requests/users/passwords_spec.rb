@@ -108,6 +108,17 @@ RSpec.describe "Users::PasswordsController", type: :request do
       end
     end
 
+    context "when the request forges the host name" do
+      let(:params) { {user: {email: "", phone_number: user.phone_number}} }
+
+      it "texts a link to the configured site, not the forged host" do
+        post user_password_url, params: params, headers: {"X-Forwarded-Host" => "attacker.example"}
+
+        expect(short_url_service_double).to have_received(:create_short_url)
+          .with(a_string_starting_with("http://localhost:3000/users/password/edit?reset_password_token="))
+      end
+    end
+
     context "with invalid parameters" do
       let(:params) { {user: {email: "", phone_number: ""}} }
 

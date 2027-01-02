@@ -41,4 +41,5 @@ test:
 
 staging:
   <<: *defaults
+  errors_enabled: true
   dev_trace: true

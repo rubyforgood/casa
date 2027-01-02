@@ -27,6 +27,6 @@ class EmancipationChecklistReminderNotifier < BaseNotifier
   end
 
   def url
-    casa_case_emancipation_path(params[:casa_case].id)
+    casa_case_emancipation_path(params[:casa_case])
   end
 end

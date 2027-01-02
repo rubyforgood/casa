@@ -16,12 +16,26 @@ RSpec.describe SupervisorVolunteerPolicy do
       expect(subject).to permit(supervisor)
     end
 
-    it "allows volunteer" do
-      expect(subject).to permit(volunteer)
+    it "does not permit volunteer" do
+      expect(subject).not_to permit(volunteer)
     end
   end
 
   permissions :unassign? do
+    it "allows casa_admins" do
+      expect(subject).to permit(casa_admin)
+    end
+
+    it "allows supervisor" do
+      expect(subject).to permit(supervisor)
+    end
+
+    it "does not permit volunteer" do
+      expect(subject).not_to permit(volunteer)
+    end
+  end
+
+  permissions :bulk_assignment? do
     it "allows casa_admins" do
       expect(subject).to permit(casa_admin)
     end
