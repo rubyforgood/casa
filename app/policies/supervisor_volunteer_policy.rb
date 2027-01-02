@@ -1,6 +1,6 @@
 class SupervisorVolunteerPolicy < ApplicationPolicy
   def create?
-    user.casa_admin? || user.supervisor? || user.volunteer?
+    user.casa_admin? || user.supervisor?
   end
 
   def unassign?

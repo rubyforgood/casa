@@ -29,7 +29,7 @@ class CaseContactTypesReminder
 
   def uncontacted_case_contact_types(volunteer)
     contacted_types = volunteer.case_contacts.where("occurred_at > ?", 2.months.ago).joins(:contact_types).pluck(:name)
-    ContactType.all.pluck(:name).uniq - contacted_types
+    ContactType.for_organization(volunteer.casa_org).pluck(:name).uniq - contacted_types
   end
 
   def send_sms_messages(volunteer, uncontacted_case_contact_type_names)

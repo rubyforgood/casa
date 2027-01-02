@@ -7,9 +7,6 @@ import { application } from "./application"
 import AddToCalendarController from "./add_to_calendar_controller"
 application.register("add-to-calendar", AddToCalendarController)
 
-import AlertController from "./alert_controller"
-application.register("alert", AlertController)
-
 import AutoDismissController from "./auto_dismiss_controller"
 application.register("auto-dismiss", AutoDismissController)
 

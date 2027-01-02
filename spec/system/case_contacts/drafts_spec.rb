@@ -24,6 +24,18 @@ RSpec.describe "case_contacts/drafts", type: :system do
       expect(page).not_to have_content("NOTE_B")
       expect(page).not_to have_content("NOTE_D")
     end
+
+    it "lists drafts most recently updated first, then by id" do
+      past_contact_draft.update_columns(updated_at: 1.hour.ago)
+      recent_contact_draft.update_columns(updated_at: 2.hours.ago)
+      tied_draft = create(:case_contact, :started_status, casa_case: casa_case, notes: "NOTE_F")
+      tied_draft.update_columns(updated_at: recent_contact_draft.updated_at)
+      sign_in admin
+
+      visit case_contacts_drafts_path
+
+      expect(page.text.scan(/NOTE_[CEF]/)).to eq(%w[NOTE_C NOTE_F NOTE_E])
+    end
   end
 
   context "as a volunteer" do
@@ -71,6 +83,25 @@ RSpec.describe "case_contacts/drafts", type: :system do
       expect(page).to have_text("Draft discarded.")
       expect(page).not_to have_content("MY DRAFT NOTE")
       expect { my_draft.reload }.to raise_error(ActiveRecord::RecordNotFound)
+    end
+
+    it "returns to the drafts list after discarding, even after the new contact form was opened", :js do
+      casa_case
+      sign_in volunteer
+
+      # Opening the form from another page stores that page as the place to return to.
+      visit case_contacts_path
+      click_on "New case contact"
+      expect(page).to have_current_path(new_case_contact_path)
+
+      visit case_contacts_drafts_path
+      within(:xpath, "//div[contains(@class, 'rounded-2xl')][.//p[contains(., 'MY DRAFT NOTE')]]") do
+        click_on "Discard"
+        within("dialog") { click_button "Discard draft" }
+      end
+
+      expect(page).to have_text("Draft discarded.")
+      expect(page).to have_current_path(case_contacts_drafts_path)
     end
 
     it "paginates the list" do

@@ -121,6 +121,16 @@ class Users::PasswordsController < Devise::PasswordsController
 
   def create_short_url
     @short_io_service = ShortUrlService.new
-    @short_io_service.create_short_url(request.base_url + "/users/password/edit?reset_password_token=#{@reset_token}")
+    @short_io_service.create_short_url(password_reset_url)
+  end
+
+  # The host must come from configuration, as in the reset email: request.host follows the
+  # client's X-Forwarded-Host header, which would let anyone point a victim's link at their own site.
+  def password_reset_url
+    edit_user_password_url(
+      **Rails.application.config.action_mailer.default_url_options,
+      protocol: request.protocol,
+      reset_password_token: @reset_token
+    )
   end
 end

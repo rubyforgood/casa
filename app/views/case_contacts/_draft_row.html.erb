@@ -25,7 +25,7 @@
           <i class="bi bi-pencil" aria-hidden="true"></i> Continue
         <% end %>
         <%= render "shared/confirm_button",
-          url: discard_draft_case_contact_path(contact),
+          url: discard_draft_case_contact_path(contact, from: "drafts"),
           title: "Discard this draft?",
           message: "This draft and anything autosaved into it -- notes, topic answers and expenses -- will be deleted. This cannot be undone.",
           confirm_label: "Discard draft",

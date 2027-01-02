@@ -38,7 +38,7 @@ export default class extends Controller {
 
     const category = labelPair.closest('.emancipation-category')
     const checkbox = category.querySelector('.emancipation-category-check-box')
-    const wasChecked = checkbox.checked
+    const wasChecked = this.checkedBeforeClick(event, checkbox)
 
     this.busy(labelPair)
     const saved = await this.save(wasChecked ? 'delete_category' : 'add_category', checkbox.value)
@@ -69,7 +69,9 @@ export default class extends Controller {
     if (!input) { return }
 
     if (input.type === 'radio') {
-      if (input.checked) { return }
+      // Space and the arrow keys click the radio itself, and the browser has already checked it,
+      // so we can't tell if it was selected before. Save anyway: set_option is idempotent.
+      if (input.checked && event.target !== input) { return }
 
       // Setting one radio replaces the whole group on the server. Block every sibling while
       // the save is in flight. The jQuery version disabled the group too.
@@ -84,7 +86,7 @@ export default class extends Controller {
       return
     }
 
-    const wasChecked = input.checked
+    const wasChecked = this.checkedBeforeClick(event, input)
 
     this.busy(item)
     const saved = await this.save(wasChecked ? 'delete_option' : 'add_option', input.value)
@@ -102,6 +104,11 @@ export default class extends Controller {
 
     const category = event.currentTarget.closest('.emancipation-category')
     this.setExpanded(category, !this.isOpen(category))
+  }
+
+  // Return the state before the click.
+  checkedBeforeClick (event, input) {
+    return event.target === input ? !input.checked : input.checked
   }
 
   // ----- the save -----
@@ -164,7 +171,10 @@ export default class extends Controller {
     // The glyph must match EmancipationsHelper#emancipation_category_collapse_icon, which
     // renders the same two characters for the server-rendered state.
     const icon = category.querySelector('.category-collapse-icon')
-    if (icon) { icon.textContent = expanded ? '−' : '+' }
+    if (icon) {
+      icon.textContent = expanded ? '−' : '+'
+      icon.setAttribute('aria-expanded', expanded)
+    }
   }
 
   // The options list is the element right after the category header (the view renders them as

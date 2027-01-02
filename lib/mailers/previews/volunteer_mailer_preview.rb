@@ -25,7 +25,7 @@ class VolunteerMailerPreview < ActionMailer::Preview
     if volunteer.nil?
       DebugPreviewMailer.invalid_user("volunteer")
     else
-      VolunteerMailer.court_report_reminder(volunteer, true)
+      VolunteerMailer.case_contacts_reminder(volunteer, [])
     end
   end
 

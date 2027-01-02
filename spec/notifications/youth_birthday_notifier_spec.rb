@@ -18,7 +18,7 @@ RSpec.describe YouthBirthdayNotifier, type: :model do
 
   describe "url" do
     it "returns the casa case path" do
-      expect(notifier.url).to eq "/casa_cases/#{casa_case.id}"
+      expect(notifier.url).to eq "/casa_cases/#{casa_case.slug}"
     end
   end
 end
