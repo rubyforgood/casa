@@ -77,6 +77,24 @@ describe('patch_notes_controller', () => {
     expect(warning.textContent).toContain('Cannot save an empty patch note')
   })
 
+  test('a successful create clears the empty note warning but keeps a pending delete warning', async () => {
+    await mount()
+    const create = document.querySelector('[data-patch-notes-target="createButton"]')
+    cardBody().querySelector('.button-delete').click()
+    create.click()
+    const messages = document.querySelector('#notifications .messages')
+    expect(messages.textContent).toContain('Cannot save an empty patch note')
+
+    global.fetch.mockResolvedValue(okResponse({ html: NOTE_HTML.replaceAll('42', '43') }))
+    document.querySelector('[data-patch-notes-target="newNote"]').value = 'new note text'
+    create.click()
+    await flush()
+
+    expect(document.querySelector('#patch-note-43')).not.toBeNull()
+    expect(messages.textContent).not.toContain('Cannot save an empty patch note')
+    expect(messages.textContent).toContain('Click 2 more times to delete')
+  })
+
   test('create POSTs JSON and inserts the server-rendered note marked as new', async () => {
     await mount()
     global.fetch.mockResolvedValue(okResponse({ status: 'created', id: 43, html: NOTE_HTML.replaceAll('42', '43').replaceAll('new note text', 'hello world') }))
@@ -116,6 +134,23 @@ describe('patch_notes_controller', () => {
     expect(error.textContent).toContain("Note can't be blank")
     expect(createButton.disabled).toBe(false)
     expect(document.querySelector('.patch-note-list-item.new')).toBeNull()
+  })
+
+  test('retrying a failed create clears the server error after the note is saved', async () => {
+    await mount()
+    global.fetch
+      .mockResolvedValueOnce({ ok: false, status: 422, json: async () => ({ errors: 'Invalid note' }) })
+      .mockResolvedValueOnce(okResponse({ html: NOTE_HTML.replaceAll('42', '43') }))
+    const create = document.querySelector('[data-patch-notes-target="createButton"]')
+    document.querySelector('[data-patch-notes-target="newNote"]').value = 'new note text'
+    create.click()
+    await flush()
+    expect(document.querySelector('.danger-notification').textContent).toContain('Invalid note')
+
+    create.click()
+    await flush()
+    expect(document.querySelector('#patch-note-43')).not.toBeNull()
+    expect(document.querySelector('.danger-notification')).toBeNull()
   })
 
   test('edit enables the inputs and swaps to the save/cancel buttons', async () => {

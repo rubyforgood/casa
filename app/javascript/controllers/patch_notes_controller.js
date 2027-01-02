@@ -8,7 +8,7 @@ import { Controller } from '@hotwired/stimulus'
 // strings. A newly created note is inserted from the `html` fragment the server returns, so
 // it gets the exact same markup as a page load would.
 export default class extends Controller {
-  static targets = ['list', 'newNoteItem', 'newNote', 'newType', 'newGroup', 'createButton']
+  static targets = ['list', 'newNoteItem', 'newNote', 'newType', 'newGroup', 'createButton', 'createNotification']
   static values = { path: String }
 
   // ----- create -----
@@ -18,7 +18,7 @@ export default class extends Controller {
 
     const note = this.newNoteTarget.value
     if (!note) {
-      this.notify('Cannot save an empty patch note', 'warn')
+      this.notify('Cannot save an empty patch note', 'warn', { forCreate: true })
       return
     }
 
@@ -34,6 +34,7 @@ export default class extends Controller {
       })
       this.newNoteTarget.value = ''
       this.insertNewNote(body.html)
+      this.createNotificationTargets.forEach(notification => notification.remove())
     } catch {
       // request() already surfaced the error as a notification
     } finally {
@@ -189,7 +190,7 @@ export default class extends Controller {
       } catch {
         message = errors || message
       }
-      this.notify(message, 'error')
+      this.notify(message, 'error', { forCreate: options.method === 'POST' })
       throw new Error(message)
     }
     return body
@@ -213,12 +214,13 @@ export default class extends Controller {
 
   // Minimal port of src/notifier.js's markup (no jQuery): a dismissable
   // `.{level}-notification` row inside #notifications .messages.
-  notify (message, level) {
+  notify (message, level, { forCreate = false } = {}) {
     const levelClass = { error: 'danger', info: 'success', warn: 'warning' }[level] || 'success'
     const container = this.element.querySelector('#notifications .messages')
     if (!container) return
 
     const notification = document.createElement('div')
+    if (forCreate) notification.dataset.patchNotesTarget = 'createNotification'
     notification.className = `${levelClass}-notification`
     const span = document.createElement('span')
     span.textContent = message
