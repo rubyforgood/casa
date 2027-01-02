@@ -133,7 +133,7 @@ class CasaAdminsController < ApplicationController
   end
 
   def set_admin
-    @casa_admin = CasaAdmin.find(params[:id])
+    @casa_admin = current_organization.casa_admins.find(params[:id])
   end
 
   def update_casa_admin_params

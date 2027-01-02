@@ -113,7 +113,6 @@ class VolunteersController < ApplicationController
 
   def resend_invitation
     authorize @volunteer
-    @volunteer = Volunteer.find(params[:id])
     if @volunteer.invitation_accepted_at.nil?
       @volunteer.invite!(current_user)
       redirect_to edit_volunteer_path(@volunteer), notice: "Invitation sent"
@@ -164,7 +163,7 @@ class VolunteersController < ApplicationController
   private
 
   def set_volunteer
-    @volunteer = Volunteer.find(params[:id])
+    @volunteer = current_organization.volunteers.find(params[:id])
   end
 
   # Shared setup for the actions that render the casa_app edit page (edit + the

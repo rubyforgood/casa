@@ -36,8 +36,7 @@ RSpec.describe "/casa_admins", type: :request do
           sign_in casa_admin
           get edit_casa_admin_path(casa_admin_diff_org)
 
-          expect(response).to redirect_to root_path
-          expect(response.request.flash[:alert]).to eq "Sorry, you are not authorized to perform this action."
+          expect(response).to have_http_status(:not_found)
         end
       end
     end

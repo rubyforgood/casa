@@ -108,7 +108,7 @@ class SupervisorsController < ApplicationController
   private
 
   def set_supervisor
-    @supervisor = Supervisor.find(params[:id])
+    @supervisor = current_organization.supervisors.find(params[:id])
   end
 
   def set_active_nav
