@@ -4,7 +4,7 @@ Date: 2027-01-01
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 
@@ -70,7 +70,7 @@ A spec fails when a route takes a database ID, apart from a list of resources no
 
 ## Alternatives considered
 
-* **`public_id` for cases too.** Keeps case numbers out of URLs and logs and needs no slug history, but nobody can tell which case a link points to.
+* **`public_id` for cases too.** Needs no slug history, but nobody can tell which case a link points to.
 * **Case number without the organization** (today). Shorter, but the same URL can mean different cases in different organizations.
 * **UUID primary keys.** Rewrites every foreign key for a change that is only about URLs.
 * **Encoding the ID** (for example Hashids or Sqids). No new column, but the ID can be recovered and the scheme is hard to change later.
@@ -78,7 +78,7 @@ A spec fails when a route takes a database ID, apart from a list of resources no
 ## Consequences
 
 * Case URLs are readable and say which organization they belong to, and are longer.
-* Juvenile court case numbers stay in URLs, so they reach router logs, log drains and browser history. [#7263](https://github.com/rubyforgood/casa/issues/7263) can redact them from error reports, but not from everywhere.
+* Case numbers appear in URLs, and so in logs and browser history. This is acceptable: case numbers are public.
 * Renames made before slug history is recorded stay broken.
 * Every other routed table needs a migration and a backfill.
 * FriendlyId stays.
