@@ -27,7 +27,7 @@ RSpec.describe "casa_cases/show", type: :system do
       expect(category).to have_css(".emancipation-category-check-box:not(:checked)")
       expect(category["data-is-open"]).to eq("false")
 
-      category.find(".emacipation-category-input-label-pair").click
+      category.find(".emancipation-category-input-label-pair").click
 
       expect(category).to have_css(".emancipation-category-check-box:checked")
       expect(page).to have_content(emancipation_option.name)
@@ -39,7 +39,7 @@ RSpec.describe "casa_cases/show", type: :system do
       expect(page).to have_css(".check-item input:checked")
       expect(casa_case.reload.emancipation_options).to include(emancipation_option)
 
-      category.find(".emacipation-category-input-label-pair").click
+      category.find(".emancipation-category-input-label-pair").click
 
       expect(category).to have_css(".emancipation-category-check-box:not(:checked)")
       expect(page).to have_css('[data-emancipation-checklist-target="status"]', text: "Unchecked #{emancipation_option.name}")
@@ -49,13 +49,44 @@ RSpec.describe "casa_cases/show", type: :system do
       expect(casa_case.reload.emancipation_options).not_to include(emancipation_option)
     end
 
+    it "toggles a category with the space bar" do
+      category = page.find(".emancipation-category", text: emancipation_category.name)
+      checkbox = category.find(".emancipation-category-check-box")
+
+      checkbox.send_keys(:space)
+      expect(category).to have_css(".emancipation-category-check-box:checked")
+      expect(casa_case.reload.emancipation_categories).to include(emancipation_category)
+
+      checkbox.send_keys(:space)
+      expect(category).to have_css(".emancipation-category-check-box:not(:checked)")
+      expect(casa_case.reload.emancipation_categories).not_to include(emancipation_category)
+    end
+
+    it "selects a radio option with the space bar and arrow keys" do
+      second_option = create(:emancipation_option, emancipation_category: emancipation_category)
+      visit casa_case_emancipation_path(casa_case)
+
+      category = page.find(".emancipation-category", text: emancipation_category.name)
+      category.find(".emancipation-category-input-label-pair").click
+      expect(category).to have_css(".emancipation-category-check-box:checked")
+
+      find("#O#{emancipation_option.id}").send_keys(:space)
+      expect(page).to have_css("#O#{emancipation_option.id}:checked")
+      expect(casa_case.reload.emancipation_options).to contain_exactly(emancipation_option)
+
+      find("#O#{emancipation_option.id}").send_keys(:down)
+      expect(page).to have_css("#O#{second_option.id}:checked")
+      expect(page).to have_css("#O#{emancipation_option.id}:not(:checked)")
+      expect(casa_case.reload.emancipation_options).to contain_exactly(second_option)
+    end
+
     it "toggles a non-exclusive option and persists it" do
       checkbox_category = create(:emancipation_category, mutually_exclusive: false)
       checkbox_option = create(:emancipation_option, emancipation_category: checkbox_category)
       visit casa_case_emancipation_path(casa_case)
 
       category = page.find(".emancipation-category", text: checkbox_category.name)
-      category.find(".emacipation-category-input-label-pair").click
+      category.find(".emancipation-category-input-label-pair").click
       expect(category).to have_css(".emancipation-category-check-box:checked")
 
       option = find(".check-item", text: checkbox_option.name)
@@ -70,11 +101,15 @@ RSpec.describe "casa_cases/show", type: :system do
 
     it "shows and hides the options through collapse icon" do
       emancipation_category_el = page.find(".emancipation-category", text: emancipation_category.name)
-      emancipation_category_el.find(".category-collapse-icon").click
+      toggle = emancipation_category_el.find("button[aria-label='#{emancipation_category.name} options']")
+      expect(toggle["aria-expanded"]).to eq("false")
+      toggle.click
       expect(emancipation_category_el["data-is-open"]).to eq("true")
+      expect(toggle["aria-expanded"]).to eq("true")
       expect(page).to have_content(emancipation_option.name)
-      emancipation_category_el.find(".category-collapse-icon").click
+      toggle.click
       expect(emancipation_category_el["data-is-open"]).to eq("false")
+      expect(toggle["aria-expanded"]).to eq("false")
       expect(page).not_to have_content(emancipation_option.name)
     end
   end

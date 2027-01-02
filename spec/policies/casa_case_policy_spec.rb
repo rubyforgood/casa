@@ -50,9 +50,23 @@ RSpec.describe CasaCasePolicy do
         end
       end
 
-      context "a volunteer user" do
+      context "a volunteer user actively assigned to the case" do
         it "can update" do
+          create(:case_assignment, volunteer: volunteer, casa_case: casa_case)
           expect(subject).to permit(volunteer, casa_case)
+        end
+      end
+
+      context "a volunteer user not assigned to the case" do
+        it "can not update" do
+          expect(subject).not_to permit(volunteer, casa_case)
+        end
+      end
+
+      context "a volunteer user with an inactive assignment to the case" do
+        it "can not update" do
+          create(:case_assignment, volunteer: volunteer, casa_case: casa_case, active: false)
+          expect(subject).not_to permit(volunteer, casa_case)
         end
       end
     end
@@ -92,9 +106,23 @@ RSpec.describe CasaCasePolicy do
         end
       end
 
-      context "a volunteer user" do
+      context "a volunteer user actively assigned to the case" do
         it "is allowed to update" do
+          create(:case_assignment, volunteer: volunteer, casa_case: casa_case)
           expect(subject).to permit(volunteer, casa_case)
+        end
+      end
+
+      context "a volunteer user not assigned to the case" do
+        it "is not allowed to update" do
+          expect(subject).not_to permit(volunteer, casa_case)
+        end
+      end
+
+      context "a volunteer user with an inactive assignment to the case" do
+        it "is not allowed to update" do
+          create(:case_assignment, volunteer: volunteer, casa_case: casa_case, active: false)
+          expect(subject).not_to permit(volunteer, casa_case)
         end
       end
     end

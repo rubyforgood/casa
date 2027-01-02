@@ -61,6 +61,11 @@ class CaseCourtReportsController < ApplicationController
 
     error_messages = generate_error("Template is not found")
     render json: {status: :not_found, error_messages: error_messages}, status: :not_found
+  rescue ActiveRecord::RecordInvalid => e
+    report_generation_error(e)
+
+    error_messages = generate_error(invalid_case_message(e.record))
+    render json: {status: :unprocessable_content, error_messages: error_messages}, status: :unprocessable_content
   rescue => e
     report_generation_error(e)
 
@@ -118,10 +123,18 @@ class CaseCourtReportsController < ApplicationController
     Tempfile.create do |t|
       t.binmode.write(report_data)
       t.rewind
-      casa_case.court_reports.attach(
+      # attach saves the case, and returns nil rather than raising when the case is invalid.
+      attached = casa_case.court_reports.attach(
         io: File.open(t.path), filename: "#{casa_case.case_number}.docx"
       )
+      raise ActiveRecord::RecordInvalid, casa_case unless attached
     end
+  end
+
+  def invalid_case_message(casa_case)
+    "The report could not be saved because this case has invalid information. " \
+      "Please ask a supervisor or admin to correct the case, then try again. " \
+      "#{casa_case.errors.full_messages.join(" ")}"
   end
 
   # Report the exception rather than rendering it, so devs get technical details and users are spared them.
