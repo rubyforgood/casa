@@ -93,6 +93,8 @@ end
 group :development do
   gem "annotaterb" # Adds database field listings to models as comments
   gem "bundler-audit" # Checks for security issues in gems
+  gem "debride", require: false # Finds potentially unused methods
+  gem "debride-erb", require: false # Lets debride see method calls in ERB views
   gem "letter_opener" # Opens emails in new tab for easier testing
   gem "simplecov-mcp" # SimpleCov MCP integration
   gem "spring" # Speeds up development by keeping your application running in the background
