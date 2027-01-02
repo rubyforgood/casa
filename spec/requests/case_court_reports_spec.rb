@@ -346,6 +346,23 @@ RSpec.describe "/case_court_reports", type: :request do
       end
     end
 
+    context "when the case is invalid, so the report cannot be saved" do
+      before do
+        casa_case.update_column(:date_in_care, 1.year.from_now)
+      end
+
+      it { is_expected.to have_http_status(:unprocessable_content) }
+
+      it "does not return a download link or store a report", :aggregate_failures do
+        expect { request }.not_to change { casa_case.court_reports.count }
+        expect(response.parsed_body["link"]).to be_blank
+      end
+
+      it "says what is wrong with the case" do
+        expect(request.parsed_body["error_messages"]).to include("Date in Care cannot be a future date")
+      end
+    end
+
     context "when zip report fails" do
       before do
         expect_any_instance_of(CaseCourtReportsController).to receive(:save_report).and_raise Zip::Error.new
