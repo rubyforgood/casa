@@ -159,7 +159,8 @@ class CasaCasesController < ApplicationController
   # columns (next court date, assigned volunteer) use correlated subqueries; a secondary
   # sort by case number keeps pagination stable.
   def order_casa_cases(scope)
-    today = ActiveRecord::Base.connection.quote(Date.current)
+    cutoff = CasaCase.court_date_cutoff(current_organization)
+    today = ActiveRecord::Base.connection.quote(cutoff)
     clause =
       case @sort
       when "status" then "casa_cases.active"
