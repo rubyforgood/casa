@@ -89,6 +89,8 @@ class Rack::Attack
         req.path.match?(/etc\/passwd/) ||
         req.path.match(/wp-admin/i) ||
         req.path.match(/wp-login/i) ||
+        req.path.match?(%r{/wp-content/}i) ||
+        req.path.match?(%r{/wp-includes/}i) ||
         req.path.match(/php/i) ||
         req.path.match(/sql/i) ||
         req.path.match(/PMA\d+/i) ||
