@@ -1,6 +1,9 @@
 require "digest"
 
 class ApiCredential < ApplicationRecord
+  # Matches the database default for token_expires_at.
+  API_TOKEN_LIFETIME = 7.hours
+
   belongs_to :user
 
   before_save :generate_api_token
@@ -8,7 +11,7 @@ class ApiCredential < ApplicationRecord
 
   # Securely confirm/deny that Hash in db is same as current users token Hash
   def authenticate_api_token(api_token)
-    Digest::SHA256.hexdigest(api_token) == api_token_digest
+    ActiveSupport::SecurityUtils.secure_compare(Digest::SHA256.hexdigest(api_token), api_token_digest.to_s)
   end
 
   def authenticate_refresh_token(refresh_token)
@@ -18,7 +21,7 @@ class ApiCredential < ApplicationRecord
   # Securely generate and then return new tokens
   def return_new_api_token!
     new_token = generate_api_token
-    update_column(:api_token_digest, api_token_digest)
+    update_columns(api_token_digest: api_token_digest, token_expires_at: API_TOKEN_LIFETIME.from_now)
     {api_token: new_token}
   end
 
@@ -35,7 +38,7 @@ class ApiCredential < ApplicationRecord
 
   # Verifying token has or has not expired
   def is_api_token_expired?
-    token_expires_at < Time.current
+    token_expires_at.nil? || token_expires_at < Time.current
   end
 
   def is_refresh_token_expired?
