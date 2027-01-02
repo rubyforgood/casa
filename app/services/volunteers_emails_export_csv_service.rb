@@ -4,7 +4,7 @@ class VolunteersEmailsExportCsvService
   attr_reader :volunteers
 
   def initialize(casa_org)
-    @volunteers = Volunteer.active.in_organization(casa_org)
+    @volunteers = Volunteer.active.in_organization(casa_org).preload(:casa_cases)
   end
 
   def call
@@ -19,7 +19,9 @@ class VolunteersEmailsExportCsvService
   private
 
   def full_data(volunteer = nil)
-    active_casa_cases = volunteer&.casa_cases&.active&.map { |c| [c.case_number, c.in_transition_age?] }.to_h
+    active_casa_cases = volunteer&.casa_cases&.filter_map do |casa_case|
+      [casa_case.case_number, casa_case.in_transition_age?] if casa_case.active?
+    end.to_h
     old_emails = volunteer&.old_emails? ? volunteer.old_emails.join(", ") : "No Old Emails"
     {
       email: volunteer&.email,

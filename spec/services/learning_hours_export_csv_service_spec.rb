@@ -14,6 +14,10 @@ RSpec.describe LearningHoursExportCsvService do
   describe "#perform" do
     let(:result) { described_class.new(LearningHour.all).perform }
 
+    it "produces the same CSV for already loaded records" do
+      expect(described_class.new([learning_hour]).perform).to eq(result)
+    end
+
     it "returns a csv as a string starting with the learning hours headers" do
       csv_headers = "Volunteer Name,Learning Hours Title,Learning Hours Type,Duration,Date Of Learning\n"
 
@@ -29,6 +33,17 @@ RSpec.describe LearningHoursExportCsvService do
       end
 
       expect(result).to end_with(csv_values)
+    end
+  end
+
+  it_behaves_like "a CSV export without per-row queries" do
+    def create_export_row(org)
+      create(:learning_hour, user: create(:volunteer, casa_org: org),
+        learning_hour_type: create(:learning_hour_type, casa_org: org))
+    end
+
+    def export_csv(org)
+      LearningHoursReport.new(org.id).to_csv
     end
   end
 end
