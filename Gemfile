@@ -55,7 +55,7 @@ gem "rswag-api" # Swagger API documentation
 gem "rswag-ui" # Swagger UI
 gem "sablon" # Word document templating tool for Case Court Reports
 gem "scout_apm" # Application performance monitoring
-gem "scout_apm_logging", "~> 2.1" # Scout APM logging integration
+gem "scout_apm_logging", "~> 2.2" # Scout APM logging integration
 gem "sprockets-rails" # Asset pipeline for Rails
 gem "stimulus-rails" # Stimulus JavaScript framework
 gem "strong_migrations" # Catch unsafe database migrations
@@ -93,6 +93,8 @@ end
 group :development do
   gem "annotaterb" # Adds database field listings to models as comments
   gem "bundler-audit" # Checks for security issues in gems
+  gem "debride", require: false # Finds potentially unused methods
+  gem "debride-erb", require: false # Lets debride see method calls in ERB views
   gem "letter_opener" # Opens emails in new tab for easier testing
   gem "simplecov-mcp" # SimpleCov MCP integration
   gem "spring" # Speeds up development by keeping your application running in the background

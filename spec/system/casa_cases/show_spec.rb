@@ -45,12 +45,6 @@ RSpec.describe "casa_cases/show", type: :system do
   describe "Report Generation", :js do
     let(:user) { volunteer }
 
-    before do
-      travel_to Date.new(2021, 1, 1)
-      sign_in user
-      visit casa_case_path(casa_case.id)
-    end
-
     it "keeps the generate button inside the closed modal" do
       expect(page).to have_button("Generate report", visible: false)
     end
@@ -63,9 +57,9 @@ RSpec.describe "casa_cases/show", type: :system do
         expect(page).to have_content(casa_case.case_number)
         expect(page).to have_unchecked_field("Include sections with no entries")
         # No past hearing, so the window starts the day the case was opened in CASA -- not "today",
-        # which would be an empty window. (The case is created before this example freezes the clock.)
+        # which would be an empty window.
         expect(page.find("#start_date").value).to eq(casa_case.created_at.to_date.to_s)
-        # Filled by JS with today in the browser's zone, which travel_to cannot freeze.
+        # Filled by JS with today in the browser's zone.
         expect(page.find("#end_date").value).to eq(browser_today)
 
         click_button "Generate report"

@@ -98,7 +98,7 @@
                     <td class="<%= td %>"><%= safe_join(volunteer.casa_cases.map { |cc| link_to cc.case_number, casa_case_path(cc), class: "text-brand-600 hover:text-brand-700 hover:underline" }, ", ").presence || tag.span("\u2014", class: "text-slate-500") %></td>
                     <td class="<%= td %>">
                       <% if volunteer.most_recent_attempt_case_id %>
-                        <%= link_to I18n.l(volunteer.most_recent_attempt_occurred_at, format: :full, default: "\u2014"), casa_case_path(volunteer.most_recent_attempt_case_id), class: "text-brand-600 hover:text-brand-700 hover:underline" %>
+                        <%= link_to I18n.l(volunteer.most_recent_attempt_occurred_at, format: :full, default: "\u2014"), casa_case_path(volunteer.most_recent_attempt_case_slug || volunteer.most_recent_attempt_case_id), class: "text-brand-600 hover:text-brand-700 hover:underline" %>
                       <% else %>
                         <span class="text-slate-500">None</span>
                       <% end %>

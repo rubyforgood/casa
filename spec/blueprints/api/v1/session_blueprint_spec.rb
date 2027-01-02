@@ -39,4 +39,13 @@ RSpec.describe Api::V1::SessionBlueprint do
     expect(user.api_credential.reload.refresh_token_expires_at)
       .to be_within(1.minute).of(1.year.from_now)
   end
+
+  it "reports the new token's expiry, not the previous one" do
+    user = create(:volunteer)
+    user.api_credential.update_column(:token_expires_at, 1.day.ago)
+
+    result = JSON.parse(described_class.render(user))
+
+    expect(Time.zone.parse(result.dig("user", "token_expires_at"))).to be_future
+  end
 end

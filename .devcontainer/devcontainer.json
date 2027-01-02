@@ -25,7 +25,7 @@
       "version": "latest"
     },
     "ghcr.io/devcontainers/features/node:1": {
-      "version": "24.13.0"
+      "version": "26.15.1"
     }
   },
 
