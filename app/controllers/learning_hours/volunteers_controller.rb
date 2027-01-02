@@ -12,6 +12,6 @@ class LearningHours::VolunteersController < ApplicationController
   private
 
   def set_volunteer
-    @volunteer = User.includes(:learning_hours).find(params[:id])
+    @volunteer = current_organization.users.includes(:learning_hours).find(params[:id])
   end
 end

@@ -30,7 +30,7 @@ RSpec.describe "/volunteers", type: :request do
       it "does not show" do
         sign_in other_org_admin
         get volunteer_path(volunteer.id)
-        expect(response).to redirect_to("/")
+        expect(response).to have_http_status(:not_found)
       end
     end
   end
