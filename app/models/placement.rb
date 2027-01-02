@@ -4,6 +4,7 @@ class Placement < ApplicationRecord
   belongs_to :creator, class_name: "User"
   has_one :casa_org, through: :casa_case
 
+  validates :placement_started_at, presence: true
   validates :placement_started_at, comparison: {
     greater_than_or_equal_to: "1989-01-01".to_date,
     message: "cannot be prior to 1/1/1989.",
