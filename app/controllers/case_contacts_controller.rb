@@ -92,20 +92,6 @@ class CaseContactsController < ApplicationController
     redirect_back_to_referer(fallback_location: case_contacts_path)
   end
 
-  def update_or_create_additional_expense(all_ae_params, cc)
-    all_ae_params.each do |ae_params|
-      id = ae_params[:id]
-      current = AdditionalExpense.find_by(id: id)
-      if current
-        current.assign_attributes(other_expense_amount: ae_params[:other_expense_amount], other_expenses_describe: ae_params[:other_expenses_describe])
-        save_or_add_error(current, cc)
-      else
-        create_new_exp = cc.additional_expenses.build(ae_params)
-        save_or_add_error(create_new_exp, cc)
-      end
-    end
-  end
-
   def set_contact_types
     @contact_types = ContactType.for_organization(current_organization)
   end

@@ -56,11 +56,6 @@ class AllCasaAdmins::PatchNotesController < AllCasaAdminsController
 
   private
 
-  # Use callbacks to share common setup or constraints between actions.
-  def set_patch_note
-    @patch_note = PatchNote.find(params[:id])
-  end
-
   # Only allow a list of trusted parameters through.
   def patch_note_params
     params.permit(:note, :patch_note_group_id, :patch_note_type_id)
