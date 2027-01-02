@@ -93,8 +93,10 @@ FileUtils.chdir APP_ROOT do
   abort_with <<~MSG if node_version.empty?
     Node.js was not found on your PATH.
 
-    Install nvm (https://github.com/nvm-sh/nvm), then run `nvm install` from this
-    directory to pick up the version in .nvmrc.
+    With nvm:   install it (https://github.com/nvm-sh/nvm), then run `nvm install`
+    With asdf:  asdf plugin add nodejs && asdf install
+
+    Run these from this directory to pick up the version in .nvmrc or .tool-versions.
   MSG
 
   expected_node_major = JSON.parse(File.read("package.json")).dig("engines", "node").to_s[/\d+/]
@@ -103,7 +105,10 @@ FileUtils.chdir APP_ROOT do
     abort_with <<~MSG
       Node.js #{expected_node_major}.x is required, but this is #{node_version}.
 
-      Run `nvm install` from this directory to install the version in .nvmrc.
+      With nvm:   nvm install
+      With asdf:  asdf plugin add nodejs && asdf install
+
+      Run these from this directory to pick up the version in .nvmrc or .tool-versions.
     MSG
   end
   puts "Node #{node_version} ✓"
