@@ -36,7 +36,7 @@ class ContactTypesController < ApplicationController
   private
 
   def set_contact_type
-    @contact_type = ContactType.find(params[:id])
+    @contact_type = ContactType.for_organization(current_organization).find(params[:id])
   end
 
   # The group decides which org a contact type belongs to, so it must come from the current org.

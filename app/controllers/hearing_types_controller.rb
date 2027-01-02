@@ -36,7 +36,7 @@ class HearingTypesController < ApplicationController
   private
 
   def set_hearing_type
-    @hearing_type = HearingType.find(params[:id])
+    @hearing_type = current_organization.hearing_types.find(params[:id])
   end
 
   def hearing_type_params

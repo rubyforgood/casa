@@ -53,7 +53,7 @@ class ContactTopicsController < ApplicationController
 
   # Use callbacks to share common setup or constraints between actions.
   def set_contact_topic
-    @contact_topic = ContactTopic.find(params[:id])
+    @contact_topic = current_organization.contact_topics.find(params[:id])
   end
 
   # Only allow a list of trusted parameters through. The org is never taken from params: new topics

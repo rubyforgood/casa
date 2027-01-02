@@ -39,7 +39,7 @@ class LanguagesController < ApplicationController
   private
 
   def set_language
-    @language = Language.find(params[:id] || params[:language_id])
+    @language = current_organization.languages.find(params[:id] || params[:language_id])
   end
 
   def language_params

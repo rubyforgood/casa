@@ -36,7 +36,7 @@ class JudgesController < ApplicationController
   private
 
   def set_judge
-    @judge = Judge.find(params[:id])
+    @judge = Judge.for_organization(current_organization).find(params[:id])
   end
 
   def judge_params
