@@ -432,7 +432,7 @@ GEM
     pg (1.7.1-x86_64-linux)
     pg_query (18.1.0)
       google-protobuf (>= 4.34.0)
-    pghero (4.1.0)
+    pghero (4.1.1)
       activerecord (>= 7.2)
     pp (0.6.4)
       prettyprint
