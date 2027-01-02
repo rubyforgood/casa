@@ -8,6 +8,11 @@ RSpec.describe NotificationsHelper, type: :helper do
     let(:notification_created_before_deploy_a) { create(:notification, created_at: 2.days.ago - 1.hour) }
     let(:notification_created_before_deploy_b) { create(:notification, created_at: 3.days.ago) }
 
+    let(:notifications) do
+      [notification_created_after_deploy_a, notification_created_after_deploy_b, notification_created_at_deploy,
+        notification_created_before_deploy_a, notification_created_before_deploy_b]
+    end
+
     before do
       travel_to Time.new(2022, 1, 1, 0, 0, 0)
 
@@ -22,7 +27,7 @@ RSpec.describe NotificationsHelper, type: :helper do
     end
 
     describe "#notifications_after_and_including_deploy" do
-      let(:notifications_after_and_including_deploy) { helper.notifications_after_and_including_deploy(Noticed::Notification.all) }
+      let(:notifications_after_and_including_deploy) { helper.notifications_after_and_including_deploy(notifications) }
 
       it "returns all notifications from the given list after and including deploy time" do
         expect(notifications_after_and_including_deploy).to include(notification_created_after_deploy_a)
@@ -37,7 +42,7 @@ RSpec.describe NotificationsHelper, type: :helper do
     end
 
     describe "#notifications_before_deploy" do
-      let(:notifications_before_deploy) { helper.notifications_before_deploy(Noticed::Notification.all) }
+      let(:notifications_before_deploy) { helper.notifications_before_deploy(notifications) }
 
       it "returns all notifications from the given list before deploy time" do
         expect(notifications_before_deploy).to include(notification_created_before_deploy_a)

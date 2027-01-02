@@ -47,6 +47,33 @@ RSpec.describe User, type: :model do
 
   it { is_expected.to have_many(:notes) }
 
+  describe "#unread_notification_count" do
+    let(:user) { create(:volunteer) }
+
+    it "counts unread notifications in one query regardless of the number of followups" do
+      create(:notification, :followup_read, recipient: user)
+      create(:notification, :followup_with_note)
+      create(:notification, :followup_with_note, recipient: user)
+
+      expect(unread_count_queries).to eq(1)
+      expect(user.unread_notification_count).to eq(1)
+
+      create_list(:notification, 5, :followup_with_note, recipient: user)
+
+      expect(unread_count_queries).to eq(1)
+      expect(user.unread_notification_count).to eq(6)
+    end
+
+    def unread_count_queries
+      queries = 0
+      counter = ->(*, payload) { queries += 1 if payload[:sql].start_with?("SELECT") }
+      ActiveSupport::Notifications.subscribed(counter, "sql.active_record") do
+        ActiveRecord::Base.uncached { user.unread_notification_count }
+      end
+      queries
+    end
+  end
+
   describe "model validations" do
     it "requires display name" do
       user = build(:user, display_name: "")

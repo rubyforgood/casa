@@ -3,18 +3,17 @@ module NotificationsHelper
     %w[YouthBirthdayNotifier::Notification VolunteerBirthdayNotifier::Notification EmancipationChecklistReminderNotifier::Notification]
   end
 
-  def notifications_after_and_including_deploy(notifications)
-    latest_deploy_time = Health.instance.latest_deploy_time
+  # Split the current page in memory. Adding WHERE clauses would paginate each group separately.
+  def notifications_after_and_including_deploy(notifications, deploy_time = Health.instance.latest_deploy_time)
+    return [] unless deploy_time
 
-    if latest_deploy_time.nil?
-      []
-    else
-      notifications.where(created_at: latest_deploy_time..)
-    end
+    notifications.select { |notification| notification.created_at >= deploy_time }
   end
 
-  def notifications_before_deploy(notifications)
-    notifications.where(created_at: ...Health.instance.latest_deploy_time)
+  def notifications_before_deploy(notifications, deploy_time = Health.instance.latest_deploy_time)
+    return notifications unless deploy_time
+
+    notifications.select { |notification| notification.created_at < deploy_time }
   end
 
   def patch_notes_as_hash_keyed_by_type_name(patch_notes)

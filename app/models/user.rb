@@ -89,6 +89,21 @@ class User < ApplicationRecord
     volunteers.active.size
   end
 
+  # Noticed stores the followup as a GlobalID in event params. Check it before counting or paging
+  # so deleted followups neither inflate the badge nor leave gaps in the list.
+  def visible_notifications
+    notifications.joins(:event).where(<<~SQL, [FollowupNotifier.name, FollowupResolvedNotifier.name])
+      noticed_events.type NOT IN (?) OR EXISTS (
+        SELECT 1 FROM followups
+        WHERE followups.id = substring(noticed_events.params #>> '{followup,_aj_globalid}' FROM '/Followup/([0-9]+)$')::bigint
+      )
+    SQL
+  end
+
+  def unread_notification_count
+    visible_notifications.unread.count
+  end
+
   def create_preference_set
     self.preference_set = PreferenceSet.create
   end
