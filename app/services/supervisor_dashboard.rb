@@ -46,7 +46,7 @@ class SupervisorDashboard
   end
 
   def volunteers
-    @volunteers ||= @supervisor.volunteers.to_a
+    @volunteers ||= @supervisor.volunteers.active.to_a
   end
 
   def rows
