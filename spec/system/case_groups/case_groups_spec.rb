@@ -56,7 +56,7 @@ RSpec.describe "Case groups", :js, type: :system do
     end
     case2_selector = find(".ts-control > div.item", text: casa_case2.case_number)
     within case2_selector do
-      find("a").click
+      find(".remove").click
     end
     click_on "Submit"
 
