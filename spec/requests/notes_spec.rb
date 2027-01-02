@@ -17,6 +17,30 @@ RSpec.describe "/volunteers/notes", type: :request do
         expect(response).to redirect_to edit_volunteer_path(volunteer)
         expect(Note.last.content).to eq "Very nice!"
       end
+
+      it "does not create a note with blank content" do
+        volunteer = create(:volunteer, :with_assigned_supervisor, casa_org: organization)
+
+        sign_in user
+
+        expect do
+          post volunteer_notes_path(volunteer), params: {note: {content: ""}}
+        end.not_to change(Note, :count)
+        expect(response).to redirect_to edit_volunteer_path(volunteer)
+        expect(flash[:alert]).to eq "Content can't be blank"
+      end
+
+      it "does not create a note with whitespace-only content" do
+        volunteer = create(:volunteer, :with_assigned_supervisor, casa_org: organization)
+
+        sign_in user
+
+        expect do
+          post volunteer_notes_path(volunteer), params: {note: {content: "   "}}
+        end.not_to change(Note, :count)
+        expect(response).to redirect_to edit_volunteer_path(volunteer)
+        expect(flash[:alert]).to eq "Content can't be blank"
+      end
     end
 
     context "when in a different organization" do
@@ -85,6 +109,30 @@ RSpec.describe "/volunteers/notes", type: :request do
 
         expect(response).to redirect_to(edit_volunteer_path(volunteer))
         expect(note.reload.content).to eq "Very nice!"
+      end
+
+      it "does not update note with blank content" do
+        volunteer = create(:volunteer, :with_assigned_supervisor, casa_org: organization)
+        note = create(:note, notable: volunteer, creator: user, content: "Good job.")
+
+        sign_in user
+        patch volunteer_note_path(volunteer, note), params: {note: {content: ""}}
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("Content can&#39;t be blank")
+        expect(note.reload.content).to eq "Good job."
+      end
+
+      it "does not update note with whitespace-only content" do
+        volunteer = create(:volunteer, :with_assigned_supervisor, casa_org: organization)
+        note = create(:note, notable: volunteer, creator: user, content: "Good job.")
+
+        sign_in user
+        patch volunteer_note_path(volunteer, note), params: {note: {content: "   "}}
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("Content can&#39;t be blank")
+        expect(note.reload.content).to eq "Good job."
       end
     end
 
