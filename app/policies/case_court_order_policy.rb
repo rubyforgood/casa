@@ -1,3 +1,5 @@
 class CaseCourtOrderPolicy < ApplicationPolicy
-  alias_method :destroy?, :admin_or_supervisor_or_volunteer_same_org?
+  def destroy?
+    CasaCasePolicy.new(user, record.casa_case).update_court_orders?
+  end
 end

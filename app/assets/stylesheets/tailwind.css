@@ -116,7 +116,7 @@
    it -- unreachable by hover on touch, undiscoverable everywhere else, and a tabindex=0 control left
    at zero opacity. The chevron hides unconditionally to match, since the two share the right edge.
    Single-select keeps tom-select's hover/focus reveal: there the x replaces the chevron. */
-.ts-wrapper.multi.plugin-clear_button.has-items .clear-button { opacity: 1; }
+.ts-wrapper.multi.plugin-clear_button.has-items .clear-button { opacity: 1; pointer-events: auto; } /* tom-select ignores clicks on the x until hover/focus */
 .ts-wrapper.multi.has-items::after { opacity: 0; }
 /* 1.5rem square: tom-select's x measures 23x22, just under the 24x24 target-size minimum. */
 .ts-wrapper .clear-button {

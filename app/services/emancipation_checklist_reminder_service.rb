@@ -11,12 +11,10 @@ class EmancipationChecklistReminderService
   end
 
   def send_reminders
-    if Time.now.utc.to_date.day == 1
-      cases.each do |assignment|
-        ::EmancipationChecklistReminderNotifier
-          .with(casa_case: assignment.casa_case)
-          .deliver(assignment.volunteer)
-      end
+    cases.each do |assignment|
+      ::EmancipationChecklistReminderNotifier
+        .with(casa_case: assignment.casa_case)
+        .deliver(assignment.volunteer)
     end
   end
 end

@@ -1,5 +1,5 @@
 desc "Clear court dates and report information when date has passed, run by heroku scheduler"
-task clear_passed_dates: :environment do
+task clear_passed_dates: :wait_for_database do
   puts "Checking case due dates..."
 
   CasaOrg.find_each do |casa_org|

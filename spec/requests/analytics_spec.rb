@@ -27,6 +27,12 @@ RSpec.describe "Analytics", type: :request do
         expect(response.body).to include("Cases needing contact")
       end
 
+      it "names the chapter's time zone on the heatmap card" do
+        organization.update!(time_zone: "America/Chicago")
+        get analytics_path
+        expect(response.body).to include("hour of day, in Central Time (America/Chicago).")
+      end
+
       it "computes the month-over-month contact delta" do
         kase = create(:casa_case, casa_org: organization)
         2.times { create(:case_contact, :active, casa_case: kase, created_at: Time.current.beginning_of_month + 1.day) }

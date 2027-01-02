@@ -1,5 +1,5 @@
 desc "Send learning hours report to all Casa Admins and Supervisors; run daily in Heroku Scheduler, only acts on the 1st"
-task send_learning_hour_reports: :environment do
+task send_learning_hour_reports: :wait_for_database do
   next unless Date.current.day == 1 || ENV["FORCE"] == "true"
 
   admins = CasaAdmin.active.where(monthly_learning_hours_report: true)

@@ -8,6 +8,8 @@
 class MetricsReport
   ALLOWED_RANGES = [3, 6, 12].freeze
   DEFAULT_RANGE = 12
+  # Zone the heatmap reads in when no single chapter is given (all-CASA Metrics).
+  PLATFORM_TIME_ZONE = "America/New_York"
 
   # Clamp a user-supplied ?range= to one of the allowed presets (default 12 months).
   def self.clamp_range(value)
@@ -54,10 +56,11 @@ class MetricsReport
   end
 
   def contact_creation_heatmap(months_back)
+    local = local_created_at_sql
     grid = case_contacts.where(created_at: months_back.months.ago.beginning_of_month..)
-      .group("EXTRACT(DOW FROM case_contacts.created_at)::int")
-      .group("EXTRACT(HOUR FROM case_contacts.created_at)::int").count
-    {grid: grid, max: grid.values.max || 0}
+      .group(Arel.sql("EXTRACT(DOW FROM #{local})::int"))
+      .group(Arel.sql("EXTRACT(HOUR FROM #{local})::int")).count
+    {grid: grid, max: grid.values.max || 0, time_zone: time_zone}
   end
 
   # Contacts logged (by created_at, matching the trend charts) in the current calendar
@@ -74,6 +77,17 @@ class MetricsReport
   private
 
   attr_reader :casa_org
+
+  # IANA identifier: the chapter's own zone, or Eastern for the platform-wide report.
+  def time_zone
+    casa_org ? casa_org.time_zone : PLATFORM_TIME_ZONE
+  end
+
+  # created_at is stored as UTC without a zone, so label it UTC first and then convert.
+  # Converting with a named zone lets Postgres apply daylight saving time per row.
+  def local_created_at_sql
+    CaseContact.sanitize_sql(["(case_contacts.created_at AT TIME ZONE 'UTC' AT TIME ZONE ?)", time_zone])
+  end
 
   # CaseContact has no casa_org_id of its own; it reaches an org through its casa_case,
   # so we use the model's dedicated `casa_org` scope (joins casa_cases) rather than the
