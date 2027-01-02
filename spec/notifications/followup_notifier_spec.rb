@@ -82,4 +82,36 @@ RSpec.describe FollowupNotifier, type: :model do
       expect(notifier).not_to be_renderable
     end
   end
+
+  describe "email delivery" do
+    let(:volunteer) { create(:volunteer, receive_email_notifications: true) }
+    let(:case_contact) { create(:case_contact, creator: volunteer) }
+    let(:followup) { create(:followup, :without_note, case_contact: case_contact) }
+
+    # Notifying enqueues one job, which then enqueues the email as a second job.
+    def deliver_after
+      FollowupNotifier.with(followup: followup, created_by: created_by).deliver(volunteer)
+      perform_enqueued_jobs
+      yield
+      perform_enqueued_jobs
+    end
+
+    it "emails the recipient" do
+      deliver_after {}
+
+      expect(ActionMailer::Base.deliveries.map(&:to)).to eq([[volunteer.email]])
+    end
+
+    it "sends nothing when the case contact is deleted before the job runs" do
+      deliver_after { case_contact.destroy }
+
+      expect(ActionMailer::Base.deliveries).to be_empty
+    end
+
+    it "sends nothing when the draft is discarded before the job runs" do
+      deliver_after { case_contact.discard! }
+
+      expect(ActionMailer::Base.deliveries).to be_empty
+    end
+  end
 end

@@ -33,6 +33,13 @@ RSpec.describe UserMailer, type: :mailer do
       expect(mail.body.encoded).to match("needs follow-up")
       expect(mail.body.encoded).to match("Please add the signature")
     end
+
+    it "sends nothing when the case contact has been deleted" do
+      followup.case_contact.destroy
+
+      expect { described_class.followup_notification(user, followup.reload).deliver_now }
+        .not_to change { ActionMailer::Base.deliveries.count }
+    end
   end
 
   describe "followup_resolved" do
@@ -49,6 +56,13 @@ RSpec.describe UserMailer, type: :mailer do
     it "renders the body", :aggregate_failures do
       expect(mail.body.encoded).to match("Hello #{user.display_name}")
       expect(mail.body.encoded).to match("has been resolved")
+    end
+
+    it "sends nothing when the case contact has been deleted" do
+      followup.case_contact.destroy
+
+      expect { described_class.followup_resolved(user, followup.reload).deliver_now }
+        .not_to change { ActionMailer::Base.deliveries.count }
     end
   end
 end
