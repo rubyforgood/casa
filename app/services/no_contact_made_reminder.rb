@@ -2,7 +2,7 @@ class NoContactMadeReminder
   def send!
     responses = []
 
-    eligible_volunteers = Volunteer.where(receive_sms_notifications: true)
+    eligible_volunteers = Volunteer.active.where(receive_sms_notifications: true)
       .where.not(phone_number: nil)
       .select { |v| valid_past_reminders(v) }
 
@@ -21,13 +21,10 @@ class NoContactMadeReminder
     return responses unless contact_types.count > 0
 
     contact_types.each do |type|
-      responses.push(
-        {
-          volunteer: volunteer,
-          message: NoContactMadeSmsReminderService.no_contact_made_reminder(volunteer, type)
-        }
-      )
-      UserReminderTime.find_by(user_id: volunteer.id)&.update(no_contact_made: DateTime.now)
+      message = NoContactMadeSmsReminderService.no_contact_made_reminder(volunteer, type)
+      responses.push({volunteer: volunteer, message: message})
+      # nothing is sent when the organization has no Twilio
+      UserReminderTime.find_or_initialize_by(user: volunteer).update!(no_contact_made: DateTime.now) if message
     end
 
     responses

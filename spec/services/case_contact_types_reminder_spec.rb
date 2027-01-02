@@ -88,15 +88,37 @@ RSpec.describe CaseContactTypesReminder do
 
   context "volunteer with uncontacted contact types, sms notifications on, and reminder out of last quarter" do
     it "sends sms reminder" do
-      UserReminderTime.destroy_all
-      Volunteer.all do |v|
-        create(:user_case_contact_types_reminder, user_id: v.id, reminder_sent: 4.months.ago)
-      end
+      create(:user_reminder_time, user: volunteer, case_contact_types: 4.months.ago)
       responses = CaseContactTypesReminder.new.send!
       expect(responses.count).to match 1
       expect(responses[0][:messages][0].body).to eq CaseContactTypesReminder::FIRST_MESSAGE.strip
       expect(responses[0][:messages][1].body).to include contact_type.name
       expect(responses[0][:messages][2].body).to match CaseContactTypesReminder::THIRD_MESSAGE + "https://42ni.short.gy/jzTwdF"
+    end
+  end
+
+  context "when run twice and the volunteer has no reminder time yet" do
+    it "sends sms reminder only the first time" do
+      expect(CaseContactTypesReminder.new.send!.count).to eq 1
+      expect(CaseContactTypesReminder.new.send!.count).to eq 0
+    end
+  end
+
+  context "when the casa org does not have twilio enabled" do
+    it "does not record a reminder" do
+      casa_org.update!(twilio_enabled: false)
+      CaseContactTypesReminder.new.send!
+      expect(UserReminderTime.count).to eq 0
+    end
+  end
+
+  context "when the volunteer is deactivated" do
+    it "does not send sms reminder until the volunteer is active again" do
+      volunteer.deactivate
+      expect(CaseContactTypesReminder.new.send!.count).to eq 0
+
+      volunteer.activate
+      expect(CaseContactTypesReminder.new.send!.count).to eq 1
     end
   end
 end

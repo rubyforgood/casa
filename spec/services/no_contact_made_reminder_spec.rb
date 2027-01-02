@@ -124,4 +124,29 @@ RSpec.describe NoContactMadeReminder do
       expect(responses.count).to eq 0
     end
   end
+
+  context "when run twice and the volunteer has no reminder time yet" do
+    it "sends sms reminder only the first time" do
+      expect(NoContactMadeReminder.new.send!.count).to eq 1
+      expect(NoContactMadeReminder.new.send!.count).to eq 0
+    end
+  end
+
+  context "when the casa org does not have twilio enabled" do
+    it "does not record a reminder" do
+      casa_org.update!(twilio_enabled: false)
+      NoContactMadeReminder.new.send!
+      expect(UserReminderTime.count).to eq 0
+    end
+  end
+
+  context "when the volunteer is deactivated" do
+    it "does not send sms reminder until the volunteer is active again" do
+      volunteer.deactivate
+      expect(NoContactMadeReminder.new.send!.count).to eq 0
+
+      volunteer.activate
+      expect(NoContactMadeReminder.new.send!.count).to eq 1
+    end
+  end
 end
