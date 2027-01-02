@@ -1,7 +1,6 @@
 /* global DOMParser */
 
-// Button/alert helpers shared by a few src/ scripts (password_confirmation,
-// require_communication_preference) and the Jest suite.
+// Button/alert helpers shared by src/password_confirmation.js and the Jest suite.
 //
 // The court-report and copy-court-orders code that used to live here is gone: both are Stimulus
 // controllers now (court_report / copy_court_orders), and the jQuery left behind was not merely dead.
