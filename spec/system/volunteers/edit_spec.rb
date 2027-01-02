@@ -599,6 +599,41 @@ RSpec.describe "volunteers/edit", type: :system do
 
       expect(page).to have_css ".notes .table tbody tr", count: 2
     end
+
+    it "shows an error and does not save a blank note" do
+      organization = create(:casa_org)
+      admin = create(:casa_admin, casa_org_id: organization.id)
+      volunteer = create(:volunteer, :with_assigned_supervisor, casa_org_id: organization.id)
+
+      sign_in admin
+      visit edit_volunteer_path(volunteer)
+
+      within(".notes") do
+        click_on("Save note")
+      end
+
+      expect(page).to have_current_path(edit_volunteer_path(volunteer), ignore_query: true)
+      expect(page).to have_text("Content can't be blank")
+      expect(volunteer.notes.reload).to be_empty
+    end
+
+    it "displays and allows deleting an existing blank note" do
+      organization = create(:casa_org)
+      admin = create(:casa_admin, casa_org_id: organization.id)
+      volunteer = create(:volunteer, :with_assigned_supervisor, casa_org_id: organization.id)
+      blank_note = volunteer.notes.build(creator: admin, content: "")
+      blank_note.save!(validate: false)
+
+      sign_in admin
+      visit edit_volunteer_path(volunteer)
+
+      expect(page).to have_css ".notes .table tbody tr", count: 1
+
+      click_on("Delete", match: :first)
+
+      expect(page).to have_no_css ".notes .table tbody tr"
+      expect(Note.exists?(blank_note.id)).to be(false)
+    end
   end
 
   context "logged in as a supervisor" do

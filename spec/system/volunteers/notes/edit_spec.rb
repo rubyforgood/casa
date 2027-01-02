@@ -25,5 +25,14 @@ RSpec.describe "volunteers/notes/edit", type: :system do
 
       expect(note.reload.content).to eq "Great job!"
     end
+
+    scenario "submitting blank content shows a validation error" do
+      fill_in("note[content]", with: "   ")
+
+      click_on("Update note")
+
+      expect(page).to have_text("Content can't be blank")
+      expect(note.reload.content).to eq "Good job."
+    end
   end
 end
