@@ -102,6 +102,18 @@ jobs:
           fi
           cat "${runtime_logs[@]}" > tmp/parallel_runtime_rspec.log
 
+      - name: Check the N+1 todo list
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE_SHA" ]; then
+            git fetch --quiet --depth=1 origin "$BASE_SHA"
+            if git cat-file -e "$BASE_SHA:spec/prosopite_todo.yml" 2>/dev/null; then
+              git show "$BASE_SHA:spec/prosopite_todo.yml" > tmp/prosopite_base.yml
+            fi
+          fi
+          bin/prosopite_todo check tmp/prosopite_base.yml
+
       - name: Merge coverage
         run: |
           bundle exec ruby -rsimplecov -e 'resultsets = Dir["coverage/parallel*/.resultset.json"]; abort "Expected 4 SimpleCov resultsets, found #{resultsets.size}" unless resultsets.size == 4; SimpleCov.collate(resultsets)'

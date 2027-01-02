@@ -2,11 +2,12 @@
 
 return unless defined?(Prosopite)
 
+require_relative "prosopite_todo"
+
 # Test configuration — this file owns all Prosopite settings for the test env
 Prosopite.enabled = true
-# Raising is opted into per example via Prosopite.start_raise (see the around
-# hook below) so that the directories listed in .prosopite_ignore can still be
-# scanned and logged without failing the build.
+# The around hook below decides what fails, so that the queries in prosopite_todo.yml can still be
+# logged without failing the build.
 Prosopite.raise = false
 Prosopite.rails_logger = true
 Prosopite.prosopite_logger = true
@@ -41,40 +42,17 @@ Prosopite.allow_stack_paths = [
   "config/initializers/sent_email_event.rb"                       # fires once per delivered email
 ]
 
-# Load ignore list from file for gradual rollout — examples under a directory
-# listed in .prosopite_ignore are still scanned, and any N+1 is written to
-# log/prosopite.log, but they do not fail the build. Remove a directory from
-# that file to start enforcing it.
-PROSOPITE_IGNORE = if File.exist?("spec/.prosopite_ignore")
-  File.read("spec/.prosopite_ignore")
-    .lines
-    .map(&:chomp)
-    .reject { |line| line.empty? || line.start_with?("#") }
-else
-  []
+# Every N+1 that Prosopite reports, from this thread or from the app server thread of a browser spec
+PROSOPITE_FOUND = Queue.new
+ActiveSupport::Notifications.subscribe("n_plus_one_queries.prosopite") do |*, notification|
+  PROSOPITE_FOUND << notification
 end
 
-# Prosopite reports every repeated query in an example, including ones the spec itself causes by
-# looping over records to build an expectation. Those are not application N+1s, so enforcement
-# only fails an example when the N+1 is attributable to app/ or lib/. Rails' backtrace cleaner
-# silences everything else (spec/ included), so a report with no app frame came from test code.
-class ProsopiteAppOnlyReporter
-  APP_FRAME = %r{^\s+(app|lib)/}
-
-  def initialize
-    @reports = []
-  end
-
-  def warn(report)
-    @reports << report
-  end
-
-  def app_n_plus_one?
-    @reports.any? { |report| report.match?(APP_FRAME) }
-  end
-
-  def message
-    @reports.join("\n")
+# Selenium specs serve requests on another thread, which the scan around the example does not see.
+# Requests from rack_test and request specs are already in that scan, so this does nothing for them.
+module ProsopiteServerScan
+  def self.wrap(app)
+    ->(env) { Prosopite.scan { app.call(env) } }
   end
 end
 
@@ -106,9 +84,19 @@ RSpec.configure do |config|
     end
   end
 
+  known = ProsopiteTodo.load.to_h { |entry| [ProsopiteTodo.key(entry), true] }
+  seen = {}
+
+  config.before(:suite) do
+    Capybara.app = ProsopiteServerScan.wrap(Capybara.app) if defined?(Capybara) && Capybara.app
+  end
+
+  config.after(:suite) do
+    ProsopiteTodo.write(seen.values, "#{ProsopiteTodo::SEEN_DIR}/seen#{ENV["TEST_ENV_NUMBER"]}.yml")
+  end
+
   config.around do |example|
-    case prosopite_mode(example)
-    when :off
+    if example.metadata[:disable_prosopite]
       original_enabled = Prosopite.enabled?
       Prosopite.enabled = false
       begin
@@ -116,35 +104,21 @@ RSpec.configure do |config|
       ensure
         Prosopite.enabled = original_enabled
       end
-    when :log_only
-      Prosopite.scan { example.run }
     else
-      reporter = ProsopiteAppOnlyReporter.new
-      Prosopite.custom_logger = reporter
-      begin
-        Prosopite.scan { example.run }
-      ensure
-        Prosopite.custom_logger = false
+      PROSOPITE_FOUND.clear
+      Prosopite.scan { example.run }
+
+      unknown = []
+      until PROSOPITE_FOUND.empty?
+        notification = PROSOPITE_FOUND.pop
+        entry = ProsopiteTodo.entry_for(notification)
+        next unless entry
+
+        seen[ProsopiteTodo.key(entry)] = entry
+        unknown << Prosopite.notification_message(notification) unless known.key?(ProsopiteTodo.key(entry))
       end
 
-      raise Prosopite::NPlusOneQueriesError, reporter.message if reporter.app_n_plus_one?
+      raise Prosopite::NPlusOneQueriesError, unknown.join if unknown.any?
     end
-  end
-end
-
-# :off      - not scanned at all, so nothing is detected or logged
-# :log_only - scanned and any N+1 is logged, but the example still passes
-# :enforce  - scanned, and an N+1 attributable to app/ or lib/ fails the example
-def prosopite_mode(example)
-  # Explicit metadata takes precedence
-  return :off if example.metadata[:disable_prosopite]
-  return :enforce if example.metadata[:enable_prosopite]
-
-  prosopite_ignored?(example) ? :log_only : :enforce
-end
-
-def prosopite_ignored?(example)
-  PROSOPITE_IGNORE.any? do |path|
-    File.fnmatch?("./#{path}/*", example.metadata[:rerun_file_path].to_s)
   end
 end

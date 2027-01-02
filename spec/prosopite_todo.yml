@@ -1,0 +1,253 @@
+# Known N+1 queries. Fix one, then delete its entry (or run bin/prosopite_todo prune).
+# Do not add entries: CI rejects them. See spec/support/prosopite_todo.rb.
+- location: app/components/notification_component.html.erb
+  fingerprint: 61a3ca57adc6e2bb
+  query: SELECT "noticed_events".* FROM "noticed_events" WHERE "noticed_events"."id" = $1 LIMIT $2
+- location: app/controllers/application_controller.rb
+  fingerprint: 5c2cc3ffd9c5777f
+  query: SELECT "banners".* FROM "banners" WHERE "banners"."casa_org_id" = $1 AND "banners"."active" = $2 ORDER BY "banners"."id" ASC LIMIT $3
+- location: app/controllers/casa_cases_controller.rb
+  fingerprint: e743c05200bb0587
+  query: SELECT COUNT(*) FROM "casa_cases" WHERE "casa_cases"."casa_org_id" = $1 AND "casa_cases"."casa_org_id" = $2
+- location: app/controllers/concerns/organizational.rb
+  fingerprint: 7fe6b759d4b710d1
+  query: SELECT "casa_orgs".* FROM "casa_orgs" WHERE "casa_orgs"."id" = $1 LIMIT $2
+- location: app/decorators/casa_case_decorator.rb
+  fingerprint: a293f6743c2c0a21
+  query: SELECT "users".* FROM "users" INNER JOIN "case_assignments" ON "users"."id" = "case_assignments"."volunteer_id" WHERE "users"."type" = $1 AND "case_assignments"."casa_case_id" = $2 AND "case_assignments"."active" = $3 AND "users"."active" = $4
+- location: app/decorators/case_contact_decorator.rb
+  fingerprint: 5fd91905fefcf89e
+  query: SELECT 1 AS one FROM "contact_types" INNER JOIN "case_contact_contact_types" ON "contact_types"."id" = "case_contact_contact_types"."contact_type_id" WHERE "case_contact_contact_types"."case_contact_id" = $1 LIMIT $2
+- location: app/decorators/case_contact_decorator.rb
+  fingerprint: cd4b195ee09bf6c4
+  query: SELECT "addresses".* FROM "addresses" WHERE "addresses"."user_id" = $1 LIMIT $2
+- location: app/decorators/contact_type_decorator.rb
+  fingerprint: 25c07542a9ef3fed
+  query: SELECT "contact_type_groups".* FROM "contact_type_groups" WHERE "contact_type_groups"."id" = $1 LIMIT $2
+- location: app/decorators/contact_type_decorator.rb
+  fingerprint: 5a67ccbe53e13ad6
+  query: SELECT "case_contacts".* FROM "case_contacts" INNER JOIN "case_contact_contact_types" ON "case_contact_contact_types"."case_contact_id" = "case_contacts"."id" INNER JOIN "contact_types" ON "contact_types"."id" = "case_contact_contact_types"."contact_type_id" WHERE "case_contacts"."deleted_at" IS NULL AND "case_contacts"."casa_case_id" IS NULL AND "contact_types"."id" = $1 ORDER BY "case_contacts"."occurred_at" DESC LIMIT $2
+- location: app/decorators/contact_type_decorator.rb
+  fingerprint: cc8d04917ed5fa33
+  query: SELECT "case_contacts".* FROM "case_contacts" INNER JOIN "case_contact_contact_types" ON "case_contact_contact_types"."case_contact_id" = "case_contacts"."id" INNER JOIN "contact_types" ON "contact_types"."id" = "case_contact_contact_types"."contact_type_id" WHERE "case_contacts"."deleted_at" IS NULL AND "case_contacts"."casa_case_id" = $1 AND "contact_types"."id" = $2 ORDER BY "case_contacts"."occurred_at" DESC LIMIT $3
+- location: app/helpers/case_contacts_helper.rb
+  fingerprint: 392a91b566909ad3
+  query: SELECT "case_assignments".* FROM "case_assignments" WHERE "case_assignments"."casa_case_id" = $1 AND "case_assignments"."volunteer_id" = $2 ORDER BY "case_assignments"."id" ASC LIMIT $3
+- location: app/helpers/emancipations_helper.rb
+  fingerprint: 8526a81c6599afff
+  query: SELECT 1 AS one FROM "emancipation_options" INNER JOIN "casa_case_emancipation_options" ON "emancipation_options"."id" = "casa_case_emancipation_options"."emancipation_option_id" WHERE "casa_case_emancipation_options"."casa_case_id" = $1 AND "emancipation_options"."id" = $2 LIMIT $3
+- location: app/helpers/emancipations_helper.rb
+  fingerprint: fac42217e6bca883
+  query: SELECT 1 AS one FROM "emancipation_categories" INNER JOIN "casa_case_emancipation_categories" ON "emancipation_categories"."id" = "casa_case_emancipation_categories"."emancipation_category_id" WHERE "casa_case_emancipation_categories"."casa_case_id" = $1 AND "emancipation_categories"."id" = $2 LIMIT $3
+- location: app/helpers/notifications_helper.rb
+  fingerprint: 7ccc13a68a84c70c
+  query: SELECT "patch_note_types".* FROM "patch_note_types" WHERE "patch_note_types"."id" = $1 LIMIT $2
+- location: app/models/all_casa_admins/casa_org_metrics.rb
+  fingerprint: 6b5fd68b52628a1c
+  query: SELECT "users".* FROM "users" INNER JOIN "supervisor_volunteers" ON "users"."id" = "supervisor_volunteers"."supervisor_id" WHERE "supervisor_volunteers"."volunteer_id" = $1 AND "supervisor_volunteers"."is_active" = $2 LIMIT $3
+- location: app/models/casa_case.rb
+  fingerprint: 25d34fb3b84aca25
+  query: SELECT "active_storage_attachments".* FROM "active_storage_attachments" WHERE "active_storage_attachments"."record_id" = $1 AND "active_storage_attachments"."record_type" = $2 AND "active_storage_attachments"."name" = $3 ORDER BY created_at DESC LIMIT $4
+- location: app/models/casa_case.rb
+  fingerprint: d16b386990bf2105
+  query: SELECT "court_dates".* FROM "court_dates" WHERE "court_dates"."casa_case_id" = $1 AND (date < $2) ORDER BY "court_dates"."date" DESC LIMIT $3
+- location: app/models/casa_case.rb
+  fingerprint: eb5c7c63a4a01072
+  query: SELECT "court_dates".* FROM "court_dates" WHERE "court_dates"."casa_case_id" = $1 AND (date >= $2) ORDER BY "court_dates"."date" ASC LIMIT $3
+- location: app/models/case_contact.rb
+  fingerprint: '083d0f3e0536d2ee'
+  query: SELECT "contact_types".* FROM "contact_types" INNER JOIN "case_contact_contact_types" ON "contact_types"."id" = "case_contact_contact_types"."contact_type_id" WHERE "case_contact_contact_types"."case_contact_id" = $1
+- location: app/models/case_contact.rb
+  fingerprint: 115d7b082bc529ed
+  query: SELECT "followups".* FROM "followups" WHERE "followups"."case_contact_id" = $1
+- location: app/models/case_contact.rb
+  fingerprint: 25c07542a9ef3fed
+  query: SELECT "contact_type_groups".* FROM "contact_type_groups" WHERE "contact_type_groups"."id" = $1 LIMIT $2
+- location: app/models/case_contact.rb
+  fingerprint: 5207518b0381698d
+  query: SELECT "contact_topic_answers".* FROM "contact_topic_answers" WHERE "contact_topic_answers"."case_contact_id" = $1 ORDER BY "contact_topic_answers"."id" ASC LIMIT $2
+- location: app/models/case_contact.rb
+  fingerprint: 5221c02c7731abea
+  query: SELECT "case_contact_contact_types".* FROM "case_contact_contact_types" WHERE "case_contact_contact_types"."case_contact_id" = $1
+- location: app/models/case_contact.rb
+  fingerprint: b8c9c6a35e0eb17b
+  query: SELECT "contact_topic_answers".* FROM "contact_topic_answers" WHERE "contact_topic_answers"."case_contact_id" = $1
+- location: app/models/case_contact.rb
+  fingerprint: db851c06b6416088
+  query: SELECT "additional_expenses".* FROM "additional_expenses" WHERE "additional_expenses"."case_contact_id" = $1
+- location: app/models/case_contact.rb
+  fingerprint: ea847a3bd90775e4
+  query: SELECT "contact_topic_answers".* FROM "contact_topic_answers" WHERE "contact_topic_answers"."deleted_at" IS NULL AND "contact_topic_answers"."case_contact_id" = $1
+- location: app/models/case_court_report_context.rb
+  fingerprint: 0e2badfa6d84797a
+  query: SELECT "users".* FROM "users" WHERE "users"."type" = $1 AND "users"."id" = $2 LIMIT $3
+- location: app/models/case_court_report_context.rb
+  fingerprint: 15ab4a15a66b3c96
+  query: SELECT COUNT(*) FROM "case_contact_contact_types" INNER JOIN "contact_types" ON "contact_types"."id" = "case_contact_contact_types"."contact_type_id" INNER JOIN "contact_type_groups" ON "contact_type_groups"."id" = "contact_types"."contact_type_group_id" INNER JOIN "case_contacts" ON "case_contacts"."deleted_at" IS NULL AND "case_contacts"."id" = "case_contact_contact_types"."case_contact_id" INNER JOIN "casa_cases" ON "casa_cases"."id" = "case_contacts"."casa_case_id" WHERE "case_contacts"."casa_case_id" = $1 AND 1=1
+- location: app/models/case_court_report_context.rb
+  fingerprint: 33bbc136aaf5c6fc
+  query: SELECT "case_assignments".* FROM "case_assignments" WHERE "case_assignments"."casa_case_id" = $1 AND "case_assignments"."volunteer_id" = $2 LIMIT $3
+- location: app/models/case_court_report_context.rb
+  fingerprint: 481de14f1c16df27
+  query: SELECT "case_court_orders".* FROM "case_court_orders" WHERE "case_court_orders"."casa_case_id" = $1 ORDER BY id asc
+- location: app/models/case_court_report_context.rb
+  fingerprint: 6b5fd68b52628a1c
+  query: SELECT "users".* FROM "users" INNER JOIN "supervisor_volunteers" ON "users"."id" = "supervisor_volunteers"."supervisor_id" WHERE "supervisor_volunteers"."volunteer_id" = $1 AND "supervisor_volunteers"."is_active" = $2 LIMIT $3
+- location: app/models/case_court_report_context.rb
+  fingerprint: 7fe6b759d4b710d1
+  query: SELECT "casa_orgs".* FROM "casa_orgs" WHERE "casa_orgs"."id" = $1 LIMIT $2
+- location: app/models/case_court_report_context.rb
+  fingerprint: 82db47c324e865e8
+  query: SELECT DISTINCT "contact_topics"."id", "occurred_at", "value", "contact_made", STRING_AGG(contact_types.name, ', ' ORDER BY contact_types.name) AS medium_types FROM "contact_topics" INNER JOIN "contact_topic_answers" ON "contact_topic_answers"."deleted_at" IS NULL AND "contact_topic_answers"."contact_topic_id" = "contact_topics"."id" INNER JOIN "case_contacts" ON "case_contacts"."deleted_at" IS NULL AND "case_contacts"."id" = "contact_topic_answers"."case_contact_id" INNER JOIN "casa_cases" ON "casa_cases"."id" = "case_contacts"."casa_case_id" INNER JOIN "case_contact_contact_types" ON "case_contact_contact_types"."case_contact_id" = "case_contacts"."id" INNER JOIN "contact_types" ON "contact_types"."id" = "case_contact_contact_types"."contact_type_id" WHERE "casa_cases"."id" = $1 AND "case_contacts"."occurred_at" >= $2 GROUP BY "contact_topics"."id", "occurred_at", "value", "contact_made" ORDER BY "occurred_at" ASC, "value" ASC
+- location: app/models/case_court_report_context.rb
+  fingerprint: 9728ad1b85b9be18
+  query: SELECT "casa_cases"."id", "casa_cases"."active", "casa_cases"."birth_month_year_youth", "casa_cases"."casa_org_id", "casa_cases"."case_number", "casa_cases"."court_report_status", "casa_cases"."court_report_submitted_at", "casa_cases"."created_at", "casa_cases"."date_in_care", "casa_cases"."slug", "casa_cases"."updated_at" FROM "casa_cases" WHERE "casa_cases"."id" = $1 LIMIT $2
+- location: app/models/case_court_report_context.rb
+  fingerprint: ab8a6bcb5af75cad
+  query: SELECT DISTINCT "contact_topics"."id", "occurred_at", "value", "contact_made", STRING_AGG(contact_types.name, ', ' ORDER BY contact_types.name) AS medium_types FROM "contact_topics" INNER JOIN "contact_topic_answers" ON "contact_topic_answers"."deleted_at" IS NULL AND "contact_topic_answers"."contact_topic_id" = "contact_topics"."id" INNER JOIN "case_contacts" ON "case_contacts"."deleted_at" IS NULL AND "case_contacts"."id" = "contact_topic_answers"."case_contact_id" INNER JOIN "casa_cases" ON "casa_cases"."id" = "case_contacts"."casa_case_id" INNER JOIN "case_contact_contact_types" ON "case_contact_contact_types"."case_contact_id" = "case_contacts"."id" INNER JOIN "contact_types" ON "contact_types"."id" = "case_contact_contact_types"."contact_type_id" WHERE "casa_cases"."id" = $1 AND 1=1 GROUP BY "contact_topics"."id", "occurred_at", "value", "contact_made" ORDER BY "occurred_at" ASC, "value" ASC
+- location: app/models/case_court_report_context.rb
+  fingerprint: f2388054d9a48619
+  query: SELECT COUNT(*) FROM "case_contact_contact_types" INNER JOIN "contact_types" ON "contact_types"."id" = "case_contact_contact_types"."contact_type_id" INNER JOIN "contact_type_groups" ON "contact_type_groups"."id" = "contact_types"."contact_type_group_id" INNER JOIN "case_contacts" ON "case_contacts"."deleted_at" IS NULL AND "case_contacts"."id" = "case_contact_contact_types"."case_contact_id" INNER JOIN "casa_cases" ON "casa_cases"."id" = "case_contacts"."casa_case_id" WHERE "case_contacts"."casa_case_id" = $1 AND "case_contacts"."occurred_at" >= $2
+- location: app/models/case_court_report_context.rb
+  fingerprint: fd8e57f058a7823c
+  query: SELECT "contact_topics".* FROM "contact_topics" WHERE "contact_topics"."casa_org_id" = $1 AND "contact_topics"."exclude_from_court_report" = $2 AND "contact_topics"."id" = $3 ORDER BY "contact_topics"."question" ASC
+- location: app/models/court_date.rb
+  fingerprint: d16b386990bf2105
+  query: SELECT "court_dates".* FROM "court_dates" WHERE "court_dates"."casa_case_id" = $1 AND (date < $2) ORDER BY "court_dates"."date" DESC LIMIT $3
+- location: app/models/court_date.rb
+  fingerprint: e0ff616e2a1964fa
+  query: SELECT "active_storage_attachments".* FROM "active_storage_attachments" WHERE "active_storage_attachments"."record_id" = $1 AND "active_storage_attachments"."record_type" = $2 AND "active_storage_attachments"."name" = $3 AND (created_at > $4) AND (created_at < $5) ORDER BY "active_storage_attachments"."created_at" DESC LIMIT $6
+- location: app/models/user.rb
+  fingerprint: 13cdbedba9e2c784
+  query: SELECT COUNT(*) FROM (SELECT DISTINCT "users"."id" FROM "users" INNER JOIN "supervisor_volunteers" ON "users"."id" = "supervisor_volunteers"."volunteer_id" LEFT OUTER JOIN "supervisor_volunteers" "supervisor_volunteers_users" ON "supervisor_volunteers_users"."is_active" = $1 AND "supervisor_volunteers_users"."volunteer_id" = "users"."id" LEFT OUTER JOIN "users" "supervisors_users" ON "supervisors_users"."id" = "supervisor_volunteers_users"."supervisor_id" LEFT OUTER JOIN "case_assignments" ON "case_assignments"."volunteer_id" = "users"."id" LEFT OUTER JOIN "casa_cases" ON "casa_cases"."id" = "case_assignments"."casa_case_id" WHERE "supervisor_volunteers"."supervisor_id" = $2 AND "supervisor_volunteers"."is_active" = $3 AND "case_assignments"."active" = $4 AND "casa_cases"."active" = $5 AND "casa_cases"."birth_month_year_youth" <= $6) subquery_for_count
+- location: app/models/user.rb
+  fingerprint: b12ab3edeaa1d404
+  query: |-
+    SELECT COUNT(*) FROM "noticed_notifications" INNER JOIN "noticed_events" ON "noticed_events"."id" = "noticed_notifications"."event_id" WHERE "noticed_notifications"."recipient_id" = $1 AND "noticed_notifications"."recipient_type" = $2 AND (noticed_events.type NOT IN ($3, $4) OR EXISTS (
+      SELECT 1 FROM followups
+      WHERE followups.id = substring(noticed_events.params #>> '{followup,_aj_globalid}' FROM '/Followup/([0-9]+)$')::bigint
+    )
+    ) AND "noticed_notifications"."read_at" IS NULL
+- location: app/models/user.rb
+  fingerprint: c0d4dbff39d2c13c
+  query: SELECT "case_assignments".* FROM "case_assignments" WHERE "case_assignments"."volunteer_id" = $1
+- location: app/models/user.rb
+  fingerprint: daba6e781fc73596
+  query: SELECT COUNT(*) FROM "users" INNER JOIN "supervisor_volunteers" ON "users"."id" = "supervisor_volunteers"."volunteer_id" WHERE "supervisor_volunteers"."supervisor_id" = $1 AND "supervisor_volunteers"."is_active" = $2 AND "users"."active" = $3
+- location: app/models/volunteer.rb
+  fingerprint: 70bec99c935da28c
+  query: SELECT COUNT(*) FROM "casa_cases" INNER JOIN "case_assignments" ON "casa_cases"."id" = "case_assignments"."casa_case_id" WHERE "case_assignments"."volunteer_id" = $1 AND "casa_cases"."active" = $2 AND "case_assignments"."active" = $3
+- location: app/models/volunteer.rb
+  fingerprint: 8b6edcda84b7d37c
+  query: SELECT COUNT(*) FROM "casa_cases" INNER JOIN "case_assignments" ON "casa_cases"."id" = "case_assignments"."casa_case_id" INNER JOIN "case_contacts" ON "case_contacts"."deleted_at" IS NULL AND "case_contacts"."casa_case_id" = "casa_cases"."id" WHERE "case_assignments"."volunteer_id" = $1 AND "casa_cases"."active" = $2 AND "case_assignments"."active" = $3 AND "case_contacts"."contact_made" = $4 AND "case_contacts"."occurred_at" >= $5
+- location: app/models/volunteer.rb
+  fingerprint: 9728ad1b85b9be18
+  query: SELECT "casa_cases"."id", "casa_cases"."active", "casa_cases"."birth_month_year_youth", "casa_cases"."casa_org_id", "casa_cases"."case_number", "casa_cases"."court_report_status", "casa_cases"."court_report_submitted_at", "casa_cases"."created_at", "casa_cases"."date_in_care", "casa_cases"."slug", "casa_cases"."updated_at" FROM "casa_cases" WHERE "casa_cases"."id" = $1 LIMIT $2
+- location: app/models/volunteer.rb
+  fingerprint: bfdd4000702d41ac
+  query: SELECT SUM(duration_minutes) FROM "casa_cases" INNER JOIN "case_assignments" ON "casa_cases"."id" = "case_assignments"."casa_case_id" LEFT OUTER JOIN "case_contacts" ON "case_contacts"."deleted_at" IS NULL AND "case_contacts"."casa_case_id" = "casa_cases"."id" WHERE "case_assignments"."volunteer_id" = $1 AND "casa_cases"."active" = $2 AND "case_assignments"."active" = $3 AND "case_contacts"."contact_made" = $4 AND "case_contacts"."occurred_at" >= $5
+- location: app/models/volunteer.rb
+  fingerprint: e16fd58f217f0d04
+  query: SELECT "court_dates".* FROM "court_dates" WHERE "court_dates"."casa_case_id" = $1 ORDER BY "court_dates"."date" DESC LIMIT $2
+- location: app/models/volunteer.rb
+  fingerprint: fa4e35a45b547920
+  query: SELECT "case_assignments".* FROM "case_assignments" WHERE "case_assignments"."volunteer_id" = $1 AND "case_assignments"."active" = $2
+- location: app/policies/additional_expense_policy.rb
+  fingerprint: 19ea5bc88769f84f
+  query: SELECT 1 AS one FROM "case_contacts" WHERE "case_contacts"."deleted_at" IS NULL AND "case_contacts"."creator_id" = $1 AND "case_contacts"."id" = $2 LIMIT $3
+- location: app/policies/casa_case_policy.rb
+  fingerprint: 78487a944407ce6b
+  query: SELECT 1 AS one FROM "case_assignments" WHERE "case_assignments"."casa_case_id" IS NULL AND (1=0) AND "case_assignments"."volunteer_id" IS NULL AND "case_assignments"."active" = $1 LIMIT $2
+- location: app/policies/casa_case_policy.rb
+  fingerprint: 7869f39b65fb079e
+  query: SELECT 1 AS one FROM "case_assignments" WHERE "case_assignments"."casa_case_id" = $1 AND "case_assignments"."volunteer_id" = $2 AND "case_assignments"."active" = $3 LIMIT $4
+- location: app/policies/casa_case_policy.rb
+  fingerprint: b92ee4e6be8b9aba
+  query: SELECT 1 AS one FROM "case_assignments" WHERE "case_assignments"."casa_case_id" = $1 AND "case_assignments"."volunteer_id" IS NULL AND "case_assignments"."active" = $2 LIMIT $3
+- location: app/policies/contact_topic_answer_policy.rb
+  fingerprint: 19ea5bc88769f84f
+  query: SELECT 1 AS one FROM "case_contacts" WHERE "case_contacts"."deleted_at" IS NULL AND "case_contacts"."creator_id" = $1 AND "case_contacts"."id" = $2 LIMIT $3
+- location: app/services/emancipation_checklist_reminder_service.rb
+  fingerprint: 9728ad1b85b9be18
+  query: SELECT "casa_cases"."id", "casa_cases"."active", "casa_cases"."birth_month_year_youth", "casa_cases"."casa_org_id", "casa_cases"."case_number", "casa_cases"."court_report_status", "casa_cases"."court_report_submitted_at", "casa_cases"."created_at", "casa_cases"."date_in_care", "casa_cases"."slug", "casa_cases"."updated_at" FROM "casa_cases" WHERE "casa_cases"."id" = $1 LIMIT $2
+- location: app/services/inactive_messages_service.rb
+  fingerprint: 9728ad1b85b9be18
+  query: SELECT "casa_cases"."id", "casa_cases"."active", "casa_cases"."birth_month_year_youth", "casa_cases"."casa_org_id", "casa_cases"."case_number", "casa_cases"."court_report_status", "casa_cases"."court_report_submitted_at", "casa_cases"."created_at", "casa_cases"."date_in_care", "casa_cases"."slug", "casa_cases"."updated_at" FROM "casa_cases" WHERE "casa_cases"."id" = $1 LIMIT $2
+- location: app/services/inactive_messages_service.rb
+  fingerprint: e55d5c8dd661bc63
+  query: SELECT "case_assignments".* FROM "case_assignments" WHERE (updated_at > $1) AND "case_assignments"."active" = $2 AND "case_assignments"."volunteer_id" = $3
+- location: app/services/missing_data_export_csv_service.rb
+  fingerprint: 908b0993736514e5
+  query: SELECT 1 AS one FROM "case_court_orders" WHERE "case_court_orders"."casa_case_id" = $1 LIMIT $2
+- location: app/services/no_contact_made_reminder.rb
+  fingerprint: 4378943c6d669725
+  query: SELECT "name" FROM "case_contacts" INNER JOIN "case_contact_contact_types" ON "case_contact_contact_types"."case_contact_id" = "case_contacts"."id" INNER JOIN "contact_types" ON "contact_types"."id" = "case_contact_contact_types"."contact_type_id" WHERE "case_contacts"."deleted_at" IS NULL AND "case_contacts"."creator_id" = $1 AND (occurred_at > $2) AND "case_contacts"."contact_made" = $3
+- location: app/services/supervisor_dashboard.rb
+  fingerprint: '09964bbb8039b057'
+  query: SELECT MAX("case_contacts"."occurred_at") FROM "case_contacts" WHERE "case_contacts"."deleted_at" IS NULL AND "case_contacts"."creator_id" = $1 AND "case_contacts"."contact_made" = $2
+- location: app/services/supervisor_dashboard.rb
+  fingerprint: 6b5b525eb83943a4
+  query: SELECT SUM("case_contacts"."duration_minutes") FROM "case_contacts" WHERE "case_contacts"."deleted_at" IS NULL AND "case_contacts"."creator_id" = $1 AND "case_contacts"."contact_made" = $2 AND "case_contacts"."occurred_at" >= $3
+- location: app/services/supervisor_dashboard.rb
+  fingerprint: 70bec99c935da28c
+  query: SELECT COUNT(*) FROM "casa_cases" INNER JOIN "case_assignments" ON "casa_cases"."id" = "case_assignments"."casa_case_id" WHERE "case_assignments"."volunteer_id" = $1 AND "casa_cases"."active" = $2 AND "case_assignments"."active" = $3
+- location: app/services/supervisor_dashboard.rb
+  fingerprint: fc356fbe1aa225b0
+  query: SELECT COUNT(*) FROM "case_contacts" WHERE "case_contacts"."deleted_at" IS NULL AND "case_contacts"."creator_id" = $1 AND "case_contacts"."contact_made" = $2 AND "case_contacts"."occurred_at" >= $3
+- location: app/services/volunteer_birthday_reminder_service.rb
+  fingerprint: 0e2badfa6d84797a
+  query: SELECT "users".* FROM "users" WHERE "users"."type" = $1 AND "users"."id" = $2 LIMIT $3
+- location: app/services/volunteer_birthday_reminder_service.rb
+  fingerprint: 6b5fd68b52628a1c
+  query: SELECT "users".* FROM "users" INNER JOIN "supervisor_volunteers" ON "users"."id" = "supervisor_volunteers"."supervisor_id" WHERE "supervisor_volunteers"."volunteer_id" = $1 AND "supervisor_volunteers"."is_active" = $2 LIMIT $3
+- location: app/views/casa_cases/_court_dates.html.erb
+  fingerprint: 9194df73d324e486
+  query: SELECT "active_storage_blobs".* FROM "active_storage_blobs" WHERE "active_storage_blobs"."id" = $1 LIMIT $2
+- location: app/views/casa_cases/_volunteer_assignment.html.erb
+  fingerprint: ab5c9fe6aa2ccaed
+  query: SELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2
+- location: app/views/casa_cases/index.html.erb
+  fingerprint: 8a7c3eb9a33156d5
+  query: SELECT 1 AS one FROM "casa_cases" WHERE "casa_cases"."casa_org_id" = $1 AND "casa_cases"."casa_org_id" = $2 LIMIT $3 OFFSET $4
+- location: app/views/casa_cases/show.html.erb
+  fingerprint: 9194df73d324e486
+  query: SELECT "active_storage_blobs".* FROM "active_storage_blobs" WHERE "active_storage_blobs"."id" = $1 LIMIT $2
+- location: app/views/casa_org/_contact_types.html.erb
+  fingerprint: 25c07542a9ef3fed
+  query: SELECT "contact_type_groups".* FROM "contact_type_groups" WHERE "contact_type_groups"."id" = $1 LIMIT $2
+- location: app/views/case_contacts/_case_contact.html.erb
+  fingerprint: ea847a3bd90775e4
+  query: SELECT "contact_topic_answers".* FROM "contact_topic_answers" WHERE "contact_topic_answers"."deleted_at" IS NULL AND "contact_topic_answers"."case_contact_id" = $1
+- location: app/views/emancipations/download.html.erb
+  fingerprint: 252f930b975d07d7
+  query: SELECT 1 AS one FROM "emancipation_options" WHERE "emancipation_options"."emancipation_category_id" = $1 LIMIT $2
+- location: app/views/emancipations/show.html.erb
+  fingerprint: 5f9e64b53508c1b8
+  query: SELECT "emancipation_options".* FROM "emancipation_options" WHERE "emancipation_options"."emancipation_category_id" = $1
+- location: app/views/emancipations/show.html.erb
+  fingerprint: 95e4fa0b786cbeb3
+  query: SELECT COUNT(*) FROM "emancipation_options" WHERE "emancipation_options"."emancipation_category_id" = $1
+- location: app/views/layouts/casa_app.html.erb
+  fingerprint: 4dcaa7f8cd5e9ab0
+  query: SELECT "custom_org_links".* FROM "custom_org_links" WHERE "custom_org_links"."casa_org_id" = $1 AND "custom_org_links"."active" = $2
+- location: app/views/reimbursements/index.html.erb
+  fingerprint: cd4b195ee09bf6c4
+  query: SELECT "addresses".* FROM "addresses" WHERE "addresses"."user_id" = $1 LIMIT $2
+- location: app/views/static/index.html.erb
+  fingerprint: a161c376a5fbda56
+  query: SELECT "casa_orgs".* FROM "casa_orgs" INNER JOIN "active_storage_attachments" ON "active_storage_attachments"."record_type" = $1 AND "active_storage_attachments"."name" = $2 AND "active_storage_attachments"."record_id" = "casa_orgs"."id" WHERE "casa_orgs"."name" NOT IN ($3, $4)
+- location: app/views/supervisors/index.html.erb
+  fingerprint: a293f6743c2c0a21
+  query: SELECT "users".* FROM "users" INNER JOIN "case_assignments" ON "users"."id" = "case_assignments"."volunteer_id" WHERE "users"."type" = $1 AND "case_assignments"."casa_case_id" = $2 AND "case_assignments"."active" = $3 AND "users"."active" = $4
+- location: lib/tasks/data_post_processors/contact_topic_populator.rb
+  fingerprint: 10b9c2672a581efd
+  query: SELECT "contact_topics".* FROM "contact_topics" WHERE "contact_topics"."casa_org_id" = $1
+- location: lib/tasks/data_post_processors/contact_topic_populator.rb
+  fingerprint: 976fe0d9192bbd6d
+  query: SELECT "case_contacts".* FROM "case_contacts" INNER JOIN "casa_cases" "casa_case" ON "casa_case"."id" = "case_contacts"."casa_case_id" WHERE "case_contacts"."deleted_at" IS NULL AND "casa_case"."casa_org_id" = $1
+- location: lib/tasks/youth_birthday_reminder.rake
+  fingerprint: 0e2badfa6d84797a
+  query: SELECT "users".* FROM "users" WHERE "users"."type" = $1 AND "users"."id" = $2 LIMIT $3
+- location: lib/tasks/youth_birthday_reminder.rake
+  fingerprint: 9728ad1b85b9be18
+  query: SELECT "casa_cases"."id", "casa_cases"."active", "casa_cases"."birth_month_year_youth", "casa_cases"."casa_org_id", "casa_cases"."case_number", "casa_cases"."court_report_status", "casa_cases"."court_report_submitted_at", "casa_cases"."created_at", "casa_cases"."date_in_care", "casa_cases"."slug", "casa_cases"."updated_at" FROM "casa_cases" WHERE "casa_cases"."id" = $1 LIMIT $2

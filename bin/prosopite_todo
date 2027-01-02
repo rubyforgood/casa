@@ -1,0 +1,39 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Keeps spec/prosopite_todo.yml honest, using what the last test run detected (tmp/prosopite/).
+# Run the whole suite first: after a partial run, everything it did not exercise looks fixed.
+#
+#   bin/prosopite_todo check [BASE_TODO]  fail on fixed entries, and on entries that BASE_TODO lacks
+#   bin/prosopite_todo prune              delete fixed entries
+#   bin/prosopite_todo record             rewrite the list from the run (only to seed it)
+
+Dir.chdir(File.expand_path("..", __dir__))
+require_relative "../spec/support/prosopite_todo"
+
+command, base = ARGV
+seen_files = Dir["#{ProsopiteTodo::SEEN_DIR}/seen*.yml"]
+abort "No results in #{ProsopiteTodo::SEEN_DIR}/. Run the test suite first." if seen_files.empty?
+
+seen = seen_files.flat_map { |path| ProsopiteTodo.load(path) }
+todo = ProsopiteTodo.load
+fixed = ProsopiteTodo.difference(todo, seen)
+describe = ->(entries) { entries.map { |entry| "  #{entry["location"]}: #{entry["query"]}" }.join("\n") }
+
+case command
+when "check"
+  added = (base && File.exist?(base)) ? ProsopiteTodo.difference(todo, ProsopiteTodo.load(base)) : []
+  problems = []
+  problems << "Fixed N+1s still listed. Delete them from #{ProsopiteTodo::PATH}:\n#{describe.call(fixed)}" if fixed.any?
+  problems << "New entries in #{ProsopiteTodo::PATH}. Fix the N+1 instead of listing it:\n#{describe.call(added)}" if added.any?
+  abort problems.join("\n\n") if problems.any?
+  puts "#{todo.size} known N+1s remain."
+when "prune"
+  ProsopiteTodo.write(ProsopiteTodo.difference(todo, fixed))
+  puts "Removed #{fixed.size} entries."
+when "record"
+  ProsopiteTodo.write(seen)
+  puts "Recorded #{ProsopiteTodo.load.size} entries."
+else
+  abort "Usage: bin/prosopite_todo check [BASE_TODO] | prune | record"
+end
