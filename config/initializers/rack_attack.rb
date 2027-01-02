@@ -66,8 +66,18 @@ class Rack::Attack
     if req.path =~ /sign_in/ && req.post?
       # return the email if present, nil otherwise
       req.params.dig("user", "email").presence ||
-        req.params.dig("all_casa_admin", "email").presence
+        req.params.dig("all_casa_admin", "email").presence ||
+        api_sign_in_email(req)
     end
+  end
+
+  # The API sign-in sends a top-level email in a JSON body, which Rack's
+  # req.params does not parse. ActionDispatch::Request does, and caches the
+  # parsed body in the env so the controller does not parse it again.
+  def self.api_sign_in_email(req)
+    return unless req.path == "/api/v1/users/sign_in"
+
+    ActionDispatch::Request.new(req.env).params["email"].presence
   end
 
   Rack::Attack.blocklist("fail2ban pentesters") do |req|

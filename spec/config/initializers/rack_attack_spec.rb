@@ -101,6 +101,19 @@ RSpec.describe Rack::Attack do
         }
       }
     end
+
+    context "API sign-in with a JSON body (#6211)" do
+      let(:volunteer) { create(:volunteer, email: "baz@example.com") }
+
+      it "changes the request status to 429 when greater than limit", disable_prosopite: true do
+        (limit * 2).times do |i|
+          header = {"REMOTE_ADDR" => "209.23.45.1#{i}", "CONTENT_TYPE" => "application/json"}
+          post "/api/v1/users/sign_in", {email: volunteer.email, password: "badpassword"}.to_json, header
+          expect(last_response.status).to eq(401) if i < limit
+          expect(last_response.status).to eq(429) if i >= limit
+        end
+      end
+    end
   end
 
   context "blocklist" do

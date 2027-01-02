@@ -258,10 +258,10 @@
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
       <h2 id="lp3-orgs-title" class="lp3-display mx-auto max-w-2xl text-center text-[clamp(1.75rem,1.4rem+1.3vw,2.45rem)] font-semibold leading-tight text-(--lp3-ink)">CASA organizations powered by our app</h2>
       <ul class="mt-10 flex flex-wrap justify-center gap-4 sm:gap-5">
-        <% landing_organization_cards(@casa_logos).each do |name, logo| %>
+        <% @casa_logos.each do |org| %>
           <li class="flex w-[calc(50%-0.5rem)] flex-col items-center gap-3 rounded-2xl bg-white p-4 text-center ring-1 ring-(--lp3-line) sm:w-48 sm:p-5">
-            <%= image_tag logo, class: "org_logo h-14 w-full object-contain", alt: "" %>
-            <span class="text-sm font-medium text-slate-800"><%= name %></span>
+            <%= image_tag org.logo, class: "org_logo h-14 w-full object-contain", alt: "" %>
+            <span class="text-sm font-medium text-slate-800"><%= org.display_name %></span>
           </li>
         <% end %>
       </ul>

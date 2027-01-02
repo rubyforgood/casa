@@ -36,11 +36,7 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :health, only: %i[index] do
-    collection do
-      get :old_objects
-    end
-  end
+  resources :health, only: %i[index]
 
   get "/.well-known/assetlinks.json", to: "android_app_associations#index"
   resources :casa_cases, except: %i[destroy] do

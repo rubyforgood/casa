@@ -56,6 +56,9 @@ RSpec.describe VolunteerMailerPreview do
       let(:email) { preview.case_contacts_reminder }
 
       it { expect(email.to).to eq [volunteer.email] }
+      # The recipient alone does not distinguish this preview from the
+      # court report reminder, which it once rendered by mistake.
+      it { expect(email.subject).to eq "Reminder to input case contacts" }
     end
 
     context "When passed ID is valid" do
@@ -63,6 +66,7 @@ RSpec.describe VolunteerMailerPreview do
       let(:email) { preview.case_contacts_reminder }
 
       it { expect(email.to).to eq [volunteer.email] }
+      it { expect(email.subject).to eq "Reminder to input case contacts" }
     end
 
     context "When passed ID is invalid" do

@@ -5,10 +5,6 @@ RSpec.describe EmancipationChecklistReminderService do
 
   let(:send_reminders) { described_class.new.send_reminders }
 
-  before do
-    travel_to Date.new(2022, 10, 1)
-  end
-
   after do
     clear_enqueued_jobs
   end

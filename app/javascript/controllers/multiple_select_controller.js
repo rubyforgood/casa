@@ -209,9 +209,8 @@ export default class extends Controller {
       },
       plugins: {
         remove_button: {
-          title: 'Remove this item',
-          className: 'btn text-white rounded-circle',
-          label: '<i class="lni lni-cross-circle"></i>'
+          // `html` rather than `label`: the plugin renders `label` as plain text.
+          html: () => '<a href="javascript:void(0)" class="btn text-white rounded-circle" title="Remove this item" tabindex="-1"><i class="lni lni-cross-circle" aria-hidden="true"></i></a>'
         },
         clear_button: {
           title: 'Clear all selections'

@@ -57,11 +57,6 @@ class CasaCasePolicy < ApplicationPolicy
 
   alias_method :update_case_number?, :is_admin_same_org?
   alias_method :update_case_status?, :is_admin_same_org?
-  alias_method :update_court_date?, :admin_or_supervisor_or_volunteer_same_org?
-  alias_method :update_hearing_type?, :admin_or_supervisor_or_volunteer_same_org?
-  alias_method :update_judge?, :admin_or_supervisor_or_volunteer_same_org?
-  alias_method :update_court_report_due_date?, :admin_or_supervisor_or_volunteer_same_org?
-  alias_method :update_court_orders?, :admin_or_supervisor_or_volunteer_same_org?
 
   def permitted_attributes
     common_attrs = [
@@ -94,6 +89,12 @@ class CasaCasePolicy < ApplicationPolicy
   def same_org_supervisor_admin?
     admin_or_supervisor_same_org?
   end
+
+  alias_method :update_court_date?, :same_org_supervisor_admin_or_assigned?
+  alias_method :update_hearing_type?, :same_org_supervisor_admin_or_assigned?
+  alias_method :update_judge?, :same_org_supervisor_admin_or_assigned?
+  alias_method :update_court_report_due_date?, :same_org_supervisor_admin_or_assigned?
+  alias_method :update_court_orders?, :same_org_supervisor_admin_or_assigned?
 
   def index?
     admin_or_supervisor_or_volunteer?

@@ -1458,6 +1458,11 @@ with the data-viz method:
   CVD deltaE 31.3, all AA on white). The legend shows the line + marker key, not a swatch.
 - **A table twin per chart:** a `<details>` "View as table" with a real `<table>` (scope
   headers); the SVG carries `role="img"` + `<title>` / `<desc>`; no value is color-only.
+- **The current month is partial and says so.** Monthly charts end on the month in progress, so
+  its axis label reads "to date", the segment leading into it is faded, its markers are hollow,
+  and hover text and the table say "(month to date)".
+- **Time-of-day data names its zone.** The contact-timing heatmap converts to the chapter's
+  `casa_orgs.time_zone` (Eastern on the platform-wide console) and the card says which.
 - **Heatmaps are accessible tables:** a day x hour grid as a `<table>` with a sequential
   single-hue background and the count in every cell (color plus number).
 - **Marks:** 2px lines, hairline solid gridlines, markers with a 2px surface ring, direct
@@ -2042,7 +2047,7 @@ its job (persuade a CASA program, get a volunteer to "Log in") and its weight bu
   `new_user_session_path`; the `#contact` text "Want to use the CASA volunteer tracking app?" and a
   link reading `casa@rubyforgood.org` to exactly `mailto:casa@rubyforgood.org?Subject=CASA%20Interest`;
   and `#organizations` with the heading "CASA organizations powered by our app" and one logo per card.
-  Featured programs use the bundled CASA logo; other programs with an uploaded logo keep theirs.
+  Each program with an uploaded logo uses its own logo from the database.
   Hide the two seed example programs from the landing page without changing their records. Logos
   are decorative (`alt: ""`) because each card renders the program name as text.
 - **Copy** may only claim what the product does; the verified fact sheet behind the current copy

@@ -29,6 +29,11 @@ RSpec.describe "AllCasaAdmins::Metrics", type: :request do
         expect(response).to have_http_status(:ok)
       end
 
+      it "says the heatmap is in Eastern time" do
+        get all_casa_admins_metrics_path
+        expect(response.body).to include("hour of day, in Eastern Time (America/New_York).")
+      end
+
       it "aggregates case contacts across every chapter" do
         org_a = create(:casa_org)
         org_b = create(:casa_org)

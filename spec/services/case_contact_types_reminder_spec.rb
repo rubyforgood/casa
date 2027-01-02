@@ -46,6 +46,21 @@ RSpec.describe CaseContactTypesReminder do
     end
   end
 
+  context "contact types belonging to another organization" do
+    it "leaves them out of the sms reminder" do
+      other_group = create(:contact_type_group, casa_org: create(:casa_org))
+      create(:contact_type, name: "other org type", contact_type_group: other_group)
+
+      CaseContactTypesReminder.new.send!
+
+      messages_url = "https://api.twilio.com/2010-04-01/Accounts/articuno34/Messages.json"
+      expect(a_request(:post, messages_url).with { |request| URI.decode_www_form(request.body).to_h["Body"] == "• test" })
+        .to have_been_made.once
+      expect(a_request(:post, messages_url).with { |request| URI.decode_www_form(request.body).to_h["Body"].include?("other org type") })
+        .not_to have_been_made
+    end
+  end
+
   context "volunteer with contacted contact types within last 60 days, sms notifications on, and no reminder in last quarter" do
     it "does not send sms reminder" do
       CaseContact.update_all(occurred_at: 1.months.ago)

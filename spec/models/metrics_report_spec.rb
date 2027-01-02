@@ -41,6 +41,54 @@ RSpec.describe MetricsReport do
     end
   end
 
+  describe "#contact_creation_heatmap time zones" do
+    let(:org) { create(:casa_org, time_zone: "America/Los_Angeles") }
+    let(:kase) { create(:casa_case, casa_org: org) }
+    # Grid keys are [day of week, hour], with Sunday as day 0.
+    let(:wednesday) { 3 }
+    let(:thursday) { 4 }
+
+    before { travel_to Time.utc(2026, 8, 15, 12) }
+
+    def log_contact(utc_time)
+      create(:case_contact, :active, casa_case: kase, created_at: utc_time)
+    end
+
+    def grid(casa_org)
+      described_class.new(casa_org: casa_org).contact_creation_heatmap(12)[:grid]
+    end
+
+    it "uses the chapter's zone in standard time, moving the contact back a day" do
+      log_contact(Time.utc(2026, 1, 15, 1, 30)) # Thursday 01:30 UTC
+
+      expect(grid(org)).to eq([wednesday, 17] => 1) # PST, UTC-8
+    end
+
+    it "uses the chapter's zone in daylight saving time" do
+      log_contact(Time.utc(2026, 7, 16, 1, 30)) # Thursday 01:30 UTC
+
+      expect(grid(org)).to eq([wednesday, 18] => 1) # PDT, UTC-7
+    end
+
+    it "uses Eastern time for the platform-wide report, whatever the chapter's zone" do
+      log_contact(Time.utc(2026, 1, 15, 1, 30))
+      log_contact(Time.utc(2026, 7, 16, 1, 30))
+
+      expect(grid(nil)).to eq([wednesday, 20] => 1, [wednesday, 21] => 1) # EST, then EDT
+    end
+
+    it "keeps the day when the local time does not cross midnight" do
+      log_contact(Time.utc(2026, 7, 16, 18, 0))
+
+      expect(grid(org)).to eq([thursday, 11] => 1)
+    end
+
+    it "reports which zone it used" do
+      expect(described_class.new(casa_org: org).contact_creation_heatmap(3)[:time_zone]).to eq("America/Los_Angeles")
+      expect(described_class.new.contact_creation_heatmap(3)[:time_zone]).to eq("America/New_York")
+    end
+  end
+
   describe "#contacts_this_month / #contacts_previous_month" do
     let(:org) { create(:casa_org) }
     let(:kase) { create(:casa_case, casa_org: org) }
