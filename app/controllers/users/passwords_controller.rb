@@ -109,16 +109,6 @@ class Users::PasswordsController < Devise::PasswordsController
     email.blank? && phone_number.blank?
   end
 
-  def user_exists
-    !@resource.nil?
-  end
-
-  def no_user_found_error
-    resource.errors.add(:base, "User does not exist.")
-
-    false
-  end
-
   def create_short_url
     @short_io_service = ShortUrlService.new
     @short_io_service.create_short_url(request.base_url + "/users/password/edit?reset_password_token=#{@reset_token}")

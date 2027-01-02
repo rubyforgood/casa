@@ -8,7 +8,6 @@ class EmancipationsController < ApplicationController
   DELETE_CATEGORY = "delete_category"
   DELETE_OPTION = "delete_option"
   SET_OPTION = "set_option"
-  CHECK_ITEM_ACTIONS = [ADD_CATEGORY, ADD_OPTION, DELETE_CATEGORY, DELETE_OPTION, SET_OPTION].freeze
 
   def show
     @current_case = current_organization.casa_cases.friendly.find(params[:casa_case_id])
