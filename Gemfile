@@ -55,7 +55,7 @@ gem "rswag-api" # Swagger API documentation
 gem "rswag-ui" # Swagger UI
 gem "sablon" # Word document templating tool for Case Court Reports
 gem "scout_apm" # Application performance monitoring
-gem "scout_apm_logging", "~> 2.1" # Scout APM logging integration
+gem "scout_apm_logging", "~> 2.2" # Scout APM logging integration
 gem "sprockets-rails" # Asset pipeline for Rails
 gem "stimulus-rails" # Stimulus JavaScript framework
 gem "strong_migrations" # Catch unsafe database migrations
