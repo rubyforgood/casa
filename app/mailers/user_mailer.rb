@@ -9,7 +9,9 @@ class UserMailer < ApplicationMailer
   def followup_notification(user, followup)
     @user = user
     @followup = followup
-    @case_contact = followup.case_contact
+    @case_contact = followup&.case_contact
+    return if @case_contact.nil? # deleted before the email was sent
+
     @casa_organization = user.try(:casa_org)
     mail(to: @user.email, subject: "A case contact needs follow-up")
   end
@@ -17,7 +19,9 @@ class UserMailer < ApplicationMailer
   def followup_resolved(user, followup)
     @user = user
     @followup = followup
-    @case_contact = followup.case_contact
+    @case_contact = followup&.case_contact
+    return if @case_contact.nil? # deleted before the email was sent
+
     @casa_organization = user.try(:casa_org)
     mail(to: @user.email, subject: "A case contact follow-up was resolved")
   end
