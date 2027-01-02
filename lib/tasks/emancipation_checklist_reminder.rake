@@ -1,6 +1,6 @@
-desc "Create a notification for volunteers with transition aged youth to utilize the Emancipation Checklist, scheduled once per month in Heroku Scheduler"
-task emancipation_checklist_reminder: :environment do
-  if Time.now.utc.to_date.day == 1
-    EmancipationChecklistReminderService.new.send_reminders
-  end
+desc "Create a notification for volunteers with transition aged youth to utilize the Emancipation Checklist; run by Heroku Scheduler, only acts on the 1st"
+task emancipation_checklist_reminder: :wait_for_database do
+  next unless Time.now.utc.to_date.day == 1 || ENV["FORCE"] == "true"
+
+  EmancipationChecklistReminderService.new.send_reminders
 end
