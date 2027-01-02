@@ -1,5 +1,5 @@
 desc "Create a notification for volunteers when a youth has a birthday coming in the next month; run daily in Heroku Scheduler, only acts on the 15th"
-task youth_birthday_reminder: :environment do
+task youth_birthday_reminder: :wait_for_database do
   next unless Date.current.day == 15 || ENV["FORCE"] == "true"
 
   CasaCase.birthday_next_month.find_each do |casa_case|

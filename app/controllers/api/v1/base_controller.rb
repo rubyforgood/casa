@@ -4,8 +4,9 @@ class Api::V1::BaseController < ActionController::API
 
   def authenticate_user!
     api_token, options = ActionController::HttpAuthentication::Token.token_and_options(request)
-    user = User.find_by(email: options[:email])
-    if user && api_token && ActiveSupport::SecurityUtils.secure_compare(user.api_credential.api_token_digest, Digest::SHA256.hexdigest(api_token))
+    user = User.find_by(email: options[:email]) if api_token
+    credential = user&.api_credential
+    if credential&.authenticate_api_token(api_token) && !credential.is_api_token_expired?
       @current_user = user
     else
       render json: {message: "Incorrect email or password."}, status: 401

@@ -30,6 +30,14 @@ RSpec.describe ApiCredential, type: :model do
   end
 
   describe "#return_new_api_token!" do
+    it "gives the new token a fresh expiry time" do
+      api_credential.update_column(:token_expires_at, 1.day.ago)
+
+      api_credential.return_new_api_token!
+
+      expect(api_credential.reload.token_expires_at).to be_within(1.minute).of(7.hours.from_now)
+    end
+
     it "updates the api_token digest" do
       old_digest = api_credential.api_token_digest
       api_credential.return_new_api_token![:api_token]

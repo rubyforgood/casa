@@ -103,6 +103,27 @@ RSpec.describe "/supervisor_volunteers", type: :request do
         expect(association.is_active?).to be(true)
       end
     end
+
+    context "when the logged in user is a volunteer" do
+      let!(:volunteer_user) { create(:volunteer, casa_org: casa_org) }
+      let!(:other_supervisor) { create(:supervisor, casa_org: casa_org) }
+      let!(:association) do
+        create(:supervisor_volunteer, supervisor: supervisor, volunteer: volunteer)
+      end
+
+      it "does not reassign a peer to another supervisor" do
+        sign_in volunteer_user
+
+        expect {
+          post supervisor_volunteers_url,
+            params: {supervisor_volunteer: {volunteer_id: volunteer.id}, supervisor_id: other_supervisor.id},
+            headers: {HTTP_REFERER: root_path}
+        }.not_to change(SupervisorVolunteer, :count)
+
+        expect(association.reload.is_active?).to be(true)
+        expect(flash[:alert]).to match(/not authorized/)
+      end
+    end
   end
 
   describe "PATCH /unassign" do
