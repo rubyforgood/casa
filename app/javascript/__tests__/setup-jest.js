@@ -1,5 +1,7 @@
-import $ from 'jquery'
-global.$ = global.jQuery = $
+// jQuery 4 throws when loaded without a window, so skip it in `@jest-environment node` suites.
+if (typeof window !== 'undefined') {
+  global.$ = global.jQuery = require('jquery')
+}
 
 // jsdom doesn't implement matchMedia; sweetalert2 (>=11.16) calls it during render
 // to detect prefers-reduced-motion. Stub it so popups can be exercised in tests.
