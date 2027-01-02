@@ -141,6 +141,24 @@ RSpec.describe "/casa_cases", type: :request do
 
     describe "GET /index" do
       include_examples "casa_case index access control"
+
+      context "when page exceeds the total number of pages" do
+        it "renders the last page" do
+          casa_case
+
+          get casa_cases_url(page: 999)
+
+          expect(response).to have_http_status(:success)
+          expect(response.body).to include(casa_case.case_number)
+        end
+
+        it "renders the empty state when there are no cases" do
+          get casa_cases_url(page: 999)
+
+          expect(response).to have_http_status(:success)
+          expect(response.body).to include("No cases found")
+        end
+      end
     end
 
     describe "GET /show" do
