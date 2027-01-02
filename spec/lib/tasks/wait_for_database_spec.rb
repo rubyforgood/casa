@@ -15,34 +15,35 @@ RSpec.describe "wait_for_database rake task" do
     tasks.each(&:reenable)
   end
 
-  %w[
-    clear_passed_dates
-    court_report_due_reminder
-    emancipation_checklist_reminder
-    expire_case_contact_drafts
-    prune_login_activities
-    send_case_contact_types_reminder
-    send_learning_hour_reports
-    send_no_contact_made_reminder
-    send_supervisor_digest
-    volunteer_birthday_reminder
-    youth_birthday_reminder
-  ].each do |name|
+  developer_tasks = %w[test_checker wait_for_database]
+  scheduled_tasks = Rails.root.glob("lib/tasks/*.rake").flat_map { |file| file.read.scan(/^task[ (]+[:"']?(\w+)/).flatten } - developer_tasks
+
+  it "finds the scheduled tasks" do
+    expect(scheduled_tasks).to include("emancipation_checklist_reminder", "clear_passed_dates")
+  end
+
+  scheduled_tasks.each do |name|
     it "runs before #{name}" do
       expect(Rake::Task[name].prerequisites).to include("wait_for_database")
     end
   end
 
-  it "tells Bugsnag which task was asked for" do
+  it "keeps the outages of each requested task apart in Bugsnag" do
     allow(Rake.application).to receive(:top_level_tasks).and_return(["send_supervisor_digest"])
-    allow(Bugsnag).to receive(:add_metadata)
+    allow_any_instance_of(WaitForDatabaseService).to receive(:perform).and_raise(ActiveRecord::ConnectionNotEstablished)
+    callback = nil
+    allow(Bugsnag).to receive(:add_on_error) { |on_error| callback = on_error }
 
-    Rake::Task["wait_for_database"].invoke
+    expect { Rake::Task["wait_for_database"].invoke }.to raise_error(ActiveRecord::ConnectionNotEstablished)
 
-    expect(Bugsnag).to have_received(:add_metadata).with(:scheduled_task, :name, "send_supervisor_digest")
+    event = Struct.new(:context, :grouping_hash).new
+    callback.call(event)
+    expect(event.context).to eq("send_supervisor_digest")
+    expect(event.grouping_hash).to eq("wait_for_database: send_supervisor_digest")
   end
 
   it "stops a scheduled task before it does any work when the database stays down" do
+    allow(Bugsnag).to receive(:add_on_error)
     allow_any_instance_of(WaitForDatabaseService).to receive(:perform).and_raise(ActiveRecord::ConnectionNotEstablished)
     allow(SupervisorWeeklyDigest).to receive(:new)
 

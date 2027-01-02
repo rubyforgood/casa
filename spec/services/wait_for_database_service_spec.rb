@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe WaitForDatabaseService do
   subject(:service) { described_class.new(backoff: [2, 5]) }
 
-  let(:connection) { ActiveRecord::Base.connection }
+  let(:connection) { ActiveRecord::Base.lease_connection }
   let(:error) { ActiveRecord::ConnectionNotEstablished.new("timeout expired") }
 
   before { allow(service).to receive(:sleep) }
@@ -43,7 +43,7 @@ RSpec.describe WaitForDatabaseService do
       allow(connection).to receive(:verify!).and_raise(error)
 
       expect { service.perform }.to raise_error(error)
-      expect(service).to have_received(:sleep).exactly(3).times
+      expect(service).to have_received(:sleep).exactly(described_class::BACKOFF.size).times
     end
 
     it "raises after the last attempt, backing off between attempts" do
