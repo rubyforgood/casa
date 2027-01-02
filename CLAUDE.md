@@ -86,7 +86,7 @@ The UI is Tailwind CSS v4; the Bootstrap migration is finished (`MIGRATION-MAP.m
 - **Show user names without honorific prefixes (first + last only):** `display_person` for new UI, `formatted_name` at existing `.display_name` sites. Never mutate the stored `display_name`.
 
 ## Where to look for more
-- `.github/instructions/ruby.instructions.md` and `.github/instructions/copilot-review.instructions.md` — the project's own review checklist; the source of truth for "what is a bug-shaped change here." Their tech-stack, styling and STI statements are out of date; where they disagree with this file, trust this file.
+- `.github/instructions/ruby.instructions.md` and `.github/instructions/copilot-review.instructions.md` — the project's own review checklist; the source of truth for "what is a bug-shaped change here."
 - `doc/architecture-decisions/` — ADRs (especially 0002 no-UI-signup, 0003 two-user-tables, 0006 few-controller-tests, 0007 inline-email-CSS).
 - `doc/productsense.md` — product philosophy.
 - `MIGRATION-MAP.md` — record of the Bootstrap → Tailwind migration; `design-todo.md` — the live design backlog.

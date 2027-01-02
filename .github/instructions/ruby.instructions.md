@@ -20,7 +20,7 @@ def show
 end
 ```
 
-- Controllers must include `after_action :verify_authorized` (with exceptions listed in `except:`).
+- `ApplicationController` already runs `after_action :verify_authorized` (and `verify_policy_scoped` on `index`). Flag any new `skip_after_action` or `skip_authorization`.
 - Index actions must use `policy_scope` to scope records to the current organization.
 - Custom policy methods are called with `authorize @record, :custom_action?`.
 - Policy files live in `app/policies/`. Permission changes must update the corresponding policy.
@@ -61,7 +61,7 @@ Flag: queries that could return records from another organization.
 - Use `find_each` (not `each`) when iterating over ActiveRecord collections.
 - Wrap multi-record writes in `ActiveRecord::Base.transaction`.
 - Enums use the prefix syntax: `enum :status, {active: 0, inactive: 1}, prefix: :status`.
-- Soft deletes via Paranoia — `destroy` marks as deleted, does not hard-delete.
+- Soft deletes via Paranoia apply only to `CaseContact` and `ContactTopicAnswer`; `destroy` on other models hard-deletes.
 - Extract complex validations into concern modules (e.g., `CasaCase::Validations`).
 - Associations with conditions use lambdas:
   ```ruby
@@ -117,7 +117,7 @@ Flag: presentation logic (formatting dates, conditional display text) in models 
 - **`html_safe` / `raw` on user input**: XSS risk.
 - **Missing authorization**: Controller actions without `authorize`.
 - **`.each` on AR collections**: Use `find_each` for batch processing.
-- **Unscoped `destroy`**: Verify soft-delete behavior is intended; Paranoia intercepts `destroy`.
+- **Unintended `destroy`**: Verify the deletion is intended. It is permanent except on the Paranoia models (`CaseContact`, `ContactTopicAnswer`).
 
 ## Testing (RSpec)
 
