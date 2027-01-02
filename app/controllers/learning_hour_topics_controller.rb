@@ -39,7 +39,7 @@ class LearningHourTopicsController < ApplicationController
   private
 
   def set_learning_hour_topic
-    @learning_hour_topic = LearningHourTopic.find(params[:id])
+    @learning_hour_topic = current_organization.learning_hour_topics.find(params[:id])
   end
 
   def learning_hour_topic_params

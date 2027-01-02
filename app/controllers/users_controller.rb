@@ -90,7 +90,7 @@ class UsersController < ApplicationController
   private
 
   def set_language
-    @language = Language.find_by(id: params[:id] || params[:language_id])
+    @language = current_organization.languages.find_by(id: params[:id] || params[:language_id])
   end
 
   def set_initial_address
