@@ -13,9 +13,8 @@ RSpec.describe EmancipationChecklistReminderNotifier, type: :model do
   end
 
   describe "url" do
-    it "contains the case id" do
-      case_id = casa_case.id.to_s
-      expect(notification.url).to include case_id
+    it "identifies the case by its slug" do
+      expect(notification.url).to eq "/casa_cases/#{casa_case.slug}/emancipation"
     end
   end
 end

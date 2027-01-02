@@ -74,7 +74,7 @@
                 <%= button_to "Unassign volunteer", unassign_case_assignment_path(assignment), method: :patch, form_class: "contents", class: button_classes(:danger_outline) %>
               <% else %>
                 <% if !volunteer.active? && policy(volunteer).activate? %>
-                  <%= button_to "Activate volunteer", activate_volunteer_path(volunteer, redirect_to_path: "casa_case", casa_case_id: @casa_case.id), method: :patch, form_class: "contents", class: button_classes(:secondary) %>
+                  <%= button_to "Activate volunteer", activate_volunteer_path(volunteer, redirect_to_path: "casa_case", casa_case_id: @casa_case), method: :patch, form_class: "contents", class: button_classes(:secondary) %>
                 <% end %>
                 <% if assignment.hide_old_contacts? %>
                   <%= button_to "Show old contacts", show_hide_contacts_case_assignment_path(assignment), method: :patch, form_class: "contents", class: button_classes(:secondary) %>
@@ -95,7 +95,7 @@
 
   <div class="border-t border-slate-100 p-4">
     <h3 class="text-sm font-semibold text-slate-900">Assign a volunteer to this case</h3>
-    <%= form_with model: CaseAssignment.new, url: case_assignments_path(casa_case_id: @casa_case.id) do |form| %>
+    <%= form_with model: CaseAssignment.new, url: case_assignments_path(casa_case_id: @casa_case) do |form| %>
       <fieldset class="m-0 border-0 p-0" <%= "disabled" unless available_volunteers.any? %>>
         <div class="mt-2 flex flex-wrap items-end gap-3">
           <div class="min-w-0 flex-1">

@@ -14,7 +14,7 @@
     <p class="mt-1 text-sm text-slate-500">Please check that you didn't enter any youth names.</p>
   </div>
   <% if siblings_casa_cases && siblings_casa_cases.count >= 1 %>
-    <div data-controller="copy-court-orders" data-copy-court-orders-casa-case-id-value="<%= casa_case.id %>" class="contents">
+    <div data-controller="copy-court-orders" data-copy-court-orders-casa-case-id-value="<%= casa_case.to_param %>" class="contents">
       <%= button_tag type: "button", id: "copy-court-button", data: {action: "copy-court-orders#open"}, class: "#{button_classes(:secondary)} shrink-0" do %>
         <i class="bi bi-files" aria-hidden="true"></i> Copy from another case
       <% end %>
