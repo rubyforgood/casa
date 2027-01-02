@@ -148,10 +148,10 @@ RSpec.describe "/notifications", type: :request do
         expect(notification.reload.read_at).to be_nil
       end
 
-      it "redirects to root" do
+      it "is not found" do
         post mark_as_read_notification_path(notification)
 
-        expect(response).to redirect_to(root_path)
+        expect(response).to have_http_status(:not_found)
       end
     end
 

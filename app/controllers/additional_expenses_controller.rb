@@ -13,7 +13,7 @@ class AdditionalExpensesController < ApplicationController
   end
 
   def destroy
-    @additional_expense = AdditionalExpense.find(params[:id])
+    @additional_expense = AdditionalExpense.where(case_contact_id: CaseContact.with_deleted.where(creator_id: current_organization.users.select(:id))).find(params[:id])
     authorize @additional_expense
 
     @additional_expense.destroy!

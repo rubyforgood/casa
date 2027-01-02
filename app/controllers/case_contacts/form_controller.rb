@@ -110,6 +110,7 @@ class CaseContacts::FormController < ApplicationController
       # belongs_to :contact_topic, which is satisfied from the loaded record instead of a query
       # per answer.
       .includes(:creator, contact_topic_answers: :contact_topic)
+      .where(creator_id: current_organization.users.select(:id))
       .find(params[:case_contact_id])
   end
 
