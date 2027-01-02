@@ -21,6 +21,26 @@ RSpec.describe CasaOrg, type: :model do
     expect(new_org.valid?).to be false
   end
 
+  describe "slug" do
+    it "numbers organizations whose names give the same slug" do
+      slugs = ["Pima CASA", "Pima-CASA", "pima casa"].map { |name| create(:casa_org, name: name).slug }
+
+      expect(slugs).to eq(["pima-casa", "pima-casa-2", "pima-casa-3"])
+    end
+
+    it "gives a slug to a name with no letters or digits to use" do
+      expect(create(:casa_org, name: "???").slug).to eq("casa-org")
+    end
+
+    it "keeps the slug when the organization is renamed" do
+      org = create(:casa_org, name: "Pima CASA")
+
+      org.update!(name: "Pima County CASA")
+
+      expect(org.reload.slug).to eq("pima-casa")
+    end
+  end
+
   describe "time_zone validation" do
     subject(:casa_org) { build(:casa_org) }
 

@@ -103,8 +103,15 @@ class CasaOrg < ApplicationRecord
     users.count
   end
 
+  # Names that differ only in punctuation or case parameterize the same, so number the later ones
   def set_slug
-    self.slug = name.parameterize
+    base = name.parameterize.presence || "casa-org"
+    self.slug = base
+    number = 1
+    while CasaOrg.where.not(id: id).exists?(slug: slug)
+      number += 1
+      self.slug = "#{base}-#{number}"
+    end
   end
 
   def generate_defaults
