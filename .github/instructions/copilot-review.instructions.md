@@ -8,8 +8,8 @@ You are reviewing pull requests for CASA (Court Appointed Special Advocates), a 
 
 ## Tech Stack
 
-- **Backend**: Rails 7.2, Ruby 3.x, PostgreSQL
-- **Frontend**: Stimulus (Hotwire) + Turbo, Bootstrap 5, ESBuild
+- **Backend**: Rails 8.1, Ruby 4.0, PostgreSQL
+- **Frontend**: Stimulus (Hotwire) + Turbo, Tailwind CSS v4, ESBuild
 - **Auth**: Devise + Devise-Invitable (no UI sign-ups; admin invitation only)
 - **Authorization**: Pundit (policy-based)
 - **Background Jobs**: Delayed Job
@@ -24,27 +24,28 @@ You are reviewing pull requests for CASA (Court Appointed Special Advocates), a 
 
 - All controller actions must be authorized via Pundit (`authorize` / `policy_scope`).
 - Data must be scoped to the current user's `casa_org`. Never allow cross-organization data access.
-- User roles: `AllCasaAdmin`, `CasaAdmin`, `Supervisor`, `Volunteer`. Each has a separate model (not STI).
+- User roles: `AllCasaAdmin`, `CasaAdmin`, `Supervisor`, `Volunteer`. `CasaAdmin`, `Supervisor` and `Volunteer` are STI subclasses of `User`; `AllCasaAdmin` is a separate model and table (ADR 0003).
 - Permission changes must include or update the corresponding Pundit policy file in `app/policies/`.
 
 ### Controllers
 
 - Controllers should be thin. Complex logic belongs in service objects or models.
-- Controllers must call `authorize` and typically use `after_action :verify_authorized`.
+- Controllers must call `authorize`. `ApplicationController` enforces this with `verify_authorized` (and `verify_policy_scoped` on `index`), so flag any new `skip_after_action` or `skip_authorization`.
 - Use `policy_scope` for index actions to scope records to the current org/user.
 
 ### Models
 
 - Models use `include ByOrganizationScope` for org-scoped queries where applicable.
 - Prefer scopes over class methods for query logic.
-- Soft deletes via the Paranoia gem: `destroy` marks records deleted, does not hard-delete.
+- Soft deletes via the Paranoia gem apply only to `CaseContact` and `ContactTopicAnswer`; `destroy` on other models hard-deletes.
 - Use Strong Migrations: flag any unsafe migration operations (e.g., removing a column without `safety_assured`, adding an index without `algorithm: :concurrently`).
 
 ### Views & Frontend
 
 - Use ERB (not HAML). Complex view logic should live in a Draper decorator (`app/decorators/`), not in the template.
 - Use ViewComponent (`app/components/`) for reusable UI elements.
-- Style with Bootstrap 5 utility classes and existing project SCSS. UI changes should match the rest of the site.
+- Style with Tailwind CSS v4, following `design.md` (the source of truth for the design system). Don't add Bootstrap classes.
+- Show user names without honorific prefixes (`display_person`, or `formatted_name` at existing `.display_name` sites).
 - JavaScript should use Stimulus controllers. Avoid inline `<script>` tags or jQuery for new code.
 - Email views require inline CSS (email client compatibility — see ADR 0007).
 
