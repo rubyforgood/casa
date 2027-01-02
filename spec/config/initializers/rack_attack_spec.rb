@@ -228,5 +228,28 @@ RSpec.describe Rack::Attack do
         let(:path) { "/etc/services" }
       end
     end
+
+    context "wp-content" do
+      it_behaves_like "bans successfully" do
+        let(:remote_ip) { "44.88.77.99" }
+        let(:path) { "/wp-content/plugins/pods/readme.txt" }
+      end
+    end
+
+    context "wp-includes" do
+      it_behaves_like "bans successfully" do
+        let(:remote_ip) { "44.87.77.99" }
+        let(:path) { "/wp-includes/wlwmanifest.xml" }
+      end
+    end
+
+    context "normal path" do
+      let(:remote_ip) { "44.86.77.99" }
+
+      it "does not block the request" do
+        get "/users/sign_in", params, header
+        expect(last_response.status).not_to eq(403)
+      end
+    end
   end
 end
