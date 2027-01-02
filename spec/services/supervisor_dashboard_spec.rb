@@ -29,6 +29,15 @@ RSpec.describe SupervisorDashboard do
 
       expect(described_class.new(supervisor).volunteers).to be_empty
     end
+
+    it "excludes deactivated volunteers with an active supervisor assignment" do
+      active = create(:volunteer, casa_org: organization)
+      deactivated = create(:volunteer, :inactive, casa_org: organization)
+      assign(active)
+      assign(deactivated)
+
+      expect(described_class.new(supervisor).volunteers).to contain_exactly(active)
+    end
   end
 
   describe "#rows" do
@@ -107,6 +116,30 @@ RSpec.describe SupervisorDashboard do
     it "reports 0h when there are no recent contact minutes" do
       assign(create(:volunteer, casa_org: organization))
       expect(described_class.new(supervisor).stats[:hours_label]).to eq("0h")
+    end
+  end
+
+  context "with an active and a deactivated volunteer" do
+    it "excludes the deactivated volunteer from rows, stats, and needs_attention" do
+      active = create(:volunteer, casa_org: organization)
+      assign(active)
+      active_case_for(active)
+
+      deactivated = create(:volunteer, casa_org: organization)
+      assign(deactivated)
+      active_case_for(deactivated)
+      deactivated.update!(active: false)
+
+      dashboard = described_class.new(supervisor)
+
+      expect(dashboard.rows.map(&:volunteer)).to contain_exactly(active)
+      expect(dashboard.needs_attention.map(&:volunteer)).to contain_exactly(active)
+      expect(dashboard.stats).to eq(
+        active: supervisor.active_volunteers,
+        needs_followup: 1,
+        no_cases: 0,
+        hours_label: "0h"
+      )
     end
   end
 
