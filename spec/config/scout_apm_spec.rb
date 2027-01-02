@@ -23,4 +23,10 @@ RSpec.describe "Scout APM config" do
   it "still reports other errors" do
     expect(ignored_exceptions.ignored?(StandardError.new)).to be false
   end
+
+  it "reports errors from staging, including failed background jobs" do
+    staging = ScoutApm::Config.with_file(context, Rails.root.join("config/scout_apm.yml").to_s, environment: "staging")
+
+    expect(staging.value("errors_enabled")).to be true
+  end
 end

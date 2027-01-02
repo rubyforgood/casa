@@ -601,7 +601,7 @@ GEM
     sanitize (7.0.4)
       crass (~> 1.0.9)
       nokogiri (>= 1.19.7)
-    scout_apm (6.3.3)
+    scout_apm (7.1.1)
       parser
     scout_apm_logging (2.1.0)
       google-protobuf (>= 3.18)
